@@ -10,9 +10,10 @@
 
   interface Props {
     readonly lesson: Lesson;
+    readonly onComplete?: (lesson: Lesson) => void;
   }
 
-  let { lesson }: Props = $props();
+  let { lesson, onComplete }: Props = $props();
   let attemptState = $state<{
     lessonId: string;
     entries: Record<string, CheckAttemptResult>;
@@ -25,11 +26,16 @@
   let complete = $derived(isLessonComplete(lesson, attempts));
 
   function handleSelectOption(check: KnowledgeCheck, optionId: string) {
+    const wasComplete = isLessonComplete(lesson, attempts);
     const result = evaluateKnowledgeCheck(check, optionId);
     if (attemptState.lessonId !== lesson.id) {
       attemptState = { lessonId: lesson.id, entries: { [check.id]: result } };
     } else {
       attemptState.entries[check.id] = result;
+    }
+
+    if (!wasComplete && isLessonComplete(lesson, attemptState.entries)) {
+      onComplete?.(lesson);
     }
   }
 

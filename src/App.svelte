@@ -2,6 +2,7 @@
   import { onMount, type Component } from 'svelte';
   import { NAV_ITEMS, type ViewId } from './lib/navigation';
   import { initPlugins } from './lib/plugins';
+  import { progressStore } from './lib/progress/store.svelte';
   import HomeView from './views/HomeView.svelte';
   import LibraryView from './views/LibraryView.svelte';
   import LessonView from './views/LessonView.svelte';
@@ -19,10 +20,12 @@
   let ActiveView = $derived(VIEW_COMPONENTS[activeView]);
 
   onMount(() => {
-    void initPlugins().then((status) => {
+    void initPlugins().then(async (status) => {
       if (!status.ready) {
         pluginError = status.error;
+        return;
       }
+      await progressStore.hydrate();
     });
   });
 </script>
