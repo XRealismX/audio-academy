@@ -10,19 +10,21 @@
 
   let { progress = progressStore, totalLessons = ALL_LESSONS.length }: Props = $props();
   let resetting = $state(false);
+  let resetError = $state<string | null>(null);
 
-  let completedCount = $derived(progress.completedLessons.length);
+  let completedCount = $derived(Math.min(progress.completedLessons.length, totalLessons));
   let completionPercent = $derived(
     totalLessons > 0 ? Math.min(100, Math.round((completedCount / totalLessons) * 100)) : 0,
   );
-  let unlockedBadgeById = $derived(
-    new Map(progress.badges.map((record) => [record.badgeId, record])),
-  );
+  let unlockedBadgeIds = $derived(new Set(progress.badges.map((record) => record.badgeId)));
 
   async function handleReset(): Promise<void> {
     resetting = true;
+    resetError = null;
     try {
       await progress.reset();
+    } catch (err) {
+      resetError = err instanceof Error ? err.message : String(err);
     } finally {
       resetting = false;
     }
@@ -48,6 +50,15 @@
       Reset progress
     </button>
   </header>
+
+  {#if resetError}
+    <p
+      role="alert"
+      class="rounded-lg border border-red-900/70 bg-red-950/50 px-4 py-3 text-sm text-red-200"
+    >
+      Could not reset Progress: {resetError}
+    </p>
+  {/if}
 
   <div class="grid gap-4 sm:grid-cols-2">
     <div class="rounded-xl border border-zinc-800 bg-zinc-900/60 p-6">
@@ -77,13 +88,13 @@
     <div class="grid gap-3 sm:grid-cols-2">
       {#each BADGE_DEFINITIONS as badge (badge.id)}
         <div
-          class="flex items-start justify-between gap-4 rounded-xl border p-5 {unlockedBadgeById.has(badge.id)
+          class="flex items-start justify-between gap-4 rounded-xl border p-5 {unlockedBadgeIds.has(badge.id)
             ? 'border-amber-400/50 bg-amber-400/5'
             : 'border-zinc-800 bg-zinc-900/40'}"
         >
           <div class="space-y-1">
             <h3
-              class="text-sm font-semibold {unlockedBadgeById.has(badge.id)
+              class="text-sm font-semibold {unlockedBadgeIds.has(badge.id)
                 ? 'text-zinc-100'
                 : 'text-zinc-400'}"
             >
@@ -92,11 +103,11 @@
             <p class="text-xs leading-5 text-zinc-400">{badge.description}</p>
           </div>
           <span
-            class="shrink-0 rounded-full border px-2.5 py-0.5 text-xs font-medium {unlockedBadgeById.has(badge.id)
+            class="shrink-0 rounded-full border px-2.5 py-0.5 text-xs font-medium {unlockedBadgeIds.has(badge.id)
               ? 'border-amber-400/40 bg-amber-400/15 text-amber-300'
               : 'border-zinc-700 bg-zinc-800 text-zinc-400'}"
           >
-            {unlockedBadgeById.has(badge.id) ? 'Unlocked' : 'Locked'}
+            {unlockedBadgeIds.has(badge.id) ? 'Unlocked' : 'Locked'}
           </span>
         </div>
       {/each}

@@ -59,46 +59,28 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
-function parseCompletedLessons(raw: unknown): LessonCompletionRecord[] {
-  if (!Array.isArray(raw)) {
-    return [];
-  }
-
-  const seen = new Set<string>();
-  const records: LessonCompletionRecord[] = [];
-  for (const item of raw) {
-    if (
-      !isRecord(item) ||
-      typeof item.lessonId !== 'string' ||
-      typeof item.completedAt !== 'string' ||
-      seen.has(item.lessonId)
-    ) {
-      continue;
-    }
-    seen.add(item.lessonId);
-    records.push({ lessonId: item.lessonId, completedAt: item.completedAt });
-  }
-  return records;
+export function hasAward(award: LessonCompletionAward): boolean {
+  return award.xpAwarded > 0 || award.newlyUnlockedBadges.length > 0;
 }
 
-function parseBadgeRecords(raw: unknown): BadgeRecord[] {
-  if (!Array.isArray(raw)) {
-    return [];
-  }
-
+function parseTimestampedRecords<TKey extends string, TTimeKey extends string>(
+  raw: readonly unknown[],
+  idKey: TKey,
+  timeKey: TTimeKey,
+): Array<Record<TKey | TTimeKey, string>> {
   const seen = new Set<string>();
-  const records: BadgeRecord[] = [];
+  const records: Array<Record<TKey | TTimeKey, string>> = [];
   for (const item of raw) {
-    if (
-      !isRecord(item) ||
-      typeof item.badgeId !== 'string' ||
-      typeof item.unlockedAt !== 'string' ||
-      seen.has(item.badgeId)
-    ) {
+    if (!isRecord(item)) {
       continue;
     }
-    seen.add(item.badgeId);
-    records.push({ badgeId: item.badgeId, unlockedAt: item.unlockedAt });
+    const id = item[idKey];
+    const timestamp = item[timeKey];
+    if (typeof id !== 'string' || typeof timestamp !== 'string' || seen.has(id)) {
+      continue;
+    }
+    seen.add(id);
+    records.push({ [idKey]: id, [timeKey]: timestamp } as Record<TKey | TTimeKey, string>);
   }
   return records;
 }
@@ -115,7 +97,11 @@ export function parseProgressProfile(
     return createEmptyProgress(fallbackNow);
   }
 
-  if (typeof raw.xp !== 'number' || !Number.isFinite(raw.xp) || raw.xp < 0) {
+  if (typeof raw.xp !== 'number' || !Number.isInteger(raw.xp) || raw.xp < 0) {
+    return createEmptyProgress(fallbackNow);
+  }
+
+  if (!Array.isArray(raw.completedLessons) || !Array.isArray(raw.badges)) {
     return createEmptyProgress(fallbackNow);
   }
 
@@ -124,8 +110,8 @@ export function parseProgressProfile(
   return {
     schemaVersion: PROGRESS_SCHEMA_VERSION,
     xp: raw.xp,
-    completedLessons: parseCompletedLessons(raw.completedLessons),
-    badges: parseBadgeRecords(raw.badges),
+    completedLessons: parseTimestampedRecords(raw.completedLessons, 'lessonId', 'completedAt'),
+    badges: parseTimestampedRecords(raw.badges, 'badgeId', 'unlockedAt'),
     updatedAt,
   };
 }

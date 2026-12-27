@@ -100,6 +100,9 @@ describe('progress engine', () => {
     expect(parseProgressProfile(undefined, T1)).toEqual(empty);
     expect(parseProgressProfile('bad', T1)).toEqual(empty);
     expect(parseProgressProfile({ ...raw, xp: -5 }, T1)).toEqual(empty);
+    expect(parseProgressProfile({ ...raw, xp: 12.5 }, T1)).toEqual(empty);
+    expect(parseProgressProfile({ ...raw, completedLessons: 'invalid' }, T1)).toEqual(empty);
+    expect(parseProgressProfile({ ...raw, badges: null }, T1)).toEqual(empty);
     expect(parseProgressProfile({ ...raw, schemaVersion: 99 }, T1)).toEqual(empty);
   });
 });

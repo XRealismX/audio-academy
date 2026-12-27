@@ -20,13 +20,17 @@
   let ActiveView = $derived(VIEW_COMPONENTS[activeView]);
 
   onMount(() => {
-    void initPlugins().then(async (status) => {
-      if (!status.ready) {
-        pluginError = status.error;
-        return;
-      }
-      await progressStore.hydrate();
-    });
+    void initPlugins()
+      .then(async (status) => {
+        if (!status.ready) {
+          pluginError = status.error;
+          return;
+        }
+        await progressStore.hydrate();
+      })
+      .catch((err: unknown) => {
+        pluginError = err instanceof Error ? err.message : String(err);
+      });
   });
 </script>
 

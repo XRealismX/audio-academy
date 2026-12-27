@@ -11,11 +11,15 @@ export interface ProgressStorage {
   clearProfile(): Promise<void>;
 }
 
-export function createTauriProgressStorage(): ProgressStorage {
+export async function loadProgressStore() {
+  return await load(PROGRESS_STORE_FILE, { autoSave: false, defaults: {} });
+}
+
+export function createLocalProgressStorage(): ProgressStorage {
   return {
     async loadProfile(): Promise<unknown> {
       if (isTauri()) {
-        const store = await load(PROGRESS_STORE_FILE, { autoSave: false, defaults: {} });
+        const store = await loadProgressStore();
         return await store.get<unknown>(PROGRESS_PROFILE_KEY);
       }
 
@@ -29,24 +33,32 @@ export function createTauriProgressStorage(): ProgressStorage {
 
     async saveProfile(profile: ProgressProfile): Promise<void> {
       if (isTauri()) {
-        const store = await load(PROGRESS_STORE_FILE, { autoSave: false, defaults: {} });
+        const store = await loadProgressStore();
         await store.set(PROGRESS_PROFILE_KEY, profile);
         await store.save();
         return;
       }
 
-      globalThis.localStorage?.setItem(PROGRESS_PROFILE_KEY, JSON.stringify(profile));
+      try {
+        globalThis.localStorage?.setItem(PROGRESS_PROFILE_KEY, JSON.stringify(profile));
+      } catch {
+        // Ignore browser preview storage errors (e.g. quota exceeded or disabled)
+      }
     },
 
     async clearProfile(): Promise<void> {
       if (isTauri()) {
-        const store = await load(PROGRESS_STORE_FILE, { autoSave: false, defaults: {} });
+        const store = await loadProgressStore();
         await store.delete(PROGRESS_PROFILE_KEY);
         await store.save();
         return;
       }
 
-      globalThis.localStorage?.removeItem(PROGRESS_PROFILE_KEY);
+      try {
+        globalThis.localStorage?.removeItem(PROGRESS_PROFILE_KEY);
+      } catch {
+        // Ignore browser preview storage errors
+      }
     },
   };
 }

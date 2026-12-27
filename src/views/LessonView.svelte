@@ -2,7 +2,7 @@
   import LessonEngine from '../components/LessonEngine.svelte';
   import { whatIsSoundModule } from '../content/modules/what-is-sound';
   import type { Lesson } from '../lib/content/schema';
-  import { BADGE_DEFINITIONS, type LessonCompletionAward } from '../lib/progress/engine';
+  import { BADGE_DEFINITIONS, hasAward, type LessonCompletionAward } from '../lib/progress/engine';
   import { progressStore, type ProgressStore } from '../lib/progress/store.svelte';
 
   interface Props {
@@ -16,7 +16,7 @@
 
   async function handleLessonComplete(lesson: Lesson): Promise<void> {
     const award = await progress.completeLesson(lesson);
-    if (award.xpAwarded > 0 || award.newlyUnlockedBadges.length > 0) {
+    if (hasAward(award)) {
       lastAward = award;
     }
   }

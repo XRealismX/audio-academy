@@ -1,6 +1,7 @@
 import type { Lesson } from '../content/schema';
 import {
   createEmptyProgress,
+  hasAward,
   parseProgressProfile,
   recordLessonCompletion,
   type BadgeRecord,
@@ -8,15 +9,13 @@ import {
   type LessonCompletionRecord,
   type ProgressProfile,
 } from './engine';
-import { createTauriProgressStorage, type ProgressStorage } from './persistence';
+import { createLocalProgressStorage, type ProgressStorage } from './persistence';
 
 export interface ProgressStore {
-  readonly profile: ProgressProfile;
   readonly xp: number;
   readonly completedLessons: readonly LessonCompletionRecord[];
   readonly completedLessonIds: ReadonlySet<string>;
   readonly badges: readonly BadgeRecord[];
-  readonly hydrated: boolean;
   hydrate(): Promise<void>;
   completeLesson(lesson: Lesson): Promise<LessonCompletionAward>;
   reset(): Promise<void>;
@@ -27,15 +26,12 @@ export function createProgressStore(
   now: () => string = () => new Date().toISOString(),
 ): ProgressStore {
   let profile = $state<ProgressProfile>(createEmptyProgress(now()));
-  let hydrated = $state(false);
+  let mutationVersion = 0;
   let completedLessonIds = $derived(
     new Set(profile.completedLessons.map((entry) => entry.lessonId)),
   );
 
   return {
-    get profile(): ProgressProfile {
-      return profile;
-    },
     get xp(): number {
       return profile.xp;
     },
@@ -48,13 +44,13 @@ export function createProgressStore(
     get badges(): readonly BadgeRecord[] {
       return profile.badges;
     },
-    get hydrated(): boolean {
-      return hydrated;
-    },
     async hydrate(): Promise<void> {
+      const startVersion = mutationVersion;
       const raw = await storage.loadProfile();
+      if (mutationVersion !== startVersion) {
+        return;
+      }
       profile = parseProgressProfile(raw, now());
-      hydrated = true;
     },
     async completeLesson(lesson: Lesson): Promise<LessonCompletionAward> {
       const result = recordLessonCompletion(
@@ -66,19 +62,22 @@ export function createProgressStore(
         now(),
       );
 
-      if (result.award.xpAwarded === 0 && result.award.newlyUnlockedBadges.length === 0) {
+      if (!hasAward(result.award)) {
         return result.award;
       }
 
+      mutationVersion += 1;
+      await storage.saveProfile(result.profile);
       profile = result.profile;
-      await storage.saveProfile(profile);
       return result.award;
     },
     async reset(): Promise<void> {
-      profile = createEmptyProgress(now());
+      const empty = createEmptyProgress(now());
+      mutationVersion += 1;
       await storage.clearProfile();
+      profile = empty;
     },
   };
 }
 
-export const progressStore: ProgressStore = createProgressStore(createTauriProgressStorage());
+export const progressStore: ProgressStore = createProgressStore(createLocalProgressStorage());
