@@ -12,6 +12,23 @@
   let { modules = MODULES, progress = progressStore, onOpenLesson }: Props = $props();
   let selectedModuleId = $state<string | null>(null);
 
+  const STATUS_STYLES = {
+    completed: {
+      buttonClass: 'border-emerald-500/30 bg-emerald-500/5 hover:border-emerald-400/50',
+      labelClass: 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300',
+      label: 'Completed',
+    },
+    open: {
+      buttonClass: 'border-zinc-700 bg-zinc-900/70 hover:border-amber-400/60',
+      labelClass: 'border-zinc-700 bg-zinc-800 text-zinc-300',
+      label: 'Open',
+    },
+  } as const;
+
+  let filterOptions = $derived([
+    { id: null, label: 'All Modules' },
+    ...modules.map((module) => ({ id: module.id, label: module.title })),
+  ]);
   let visibleModules = $derived(
     selectedModuleId ? modules.filter((module) => module.id === selectedModuleId) : modules,
   );
@@ -23,6 +40,10 @@
       ]),
     ),
   );
+
+  function lessonStatusStyle(lessonId: string) {
+    return progress.completedLessonIds.has(lessonId) ? STATUS_STYLES.completed : STATUS_STYLES.open;
+  }
 </script>
 
 <section class="mx-auto max-w-3xl space-y-8">
@@ -36,28 +57,17 @@
     </div>
 
     <div class="flex flex-wrap gap-2" role="group" aria-label="Filter Modules">
-      <button
-        type="button"
-        onclick={() => (selectedModuleId = null)}
-        aria-pressed={selectedModuleId === null}
-        class="rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-400 {selectedModuleId ===
-        null
-          ? 'border-amber-400/70 bg-amber-400/15 text-amber-200'
-          : 'border-zinc-700 bg-zinc-900/60 text-zinc-300 hover:border-zinc-500 hover:text-zinc-100'}"
-      >
-        All Modules
-      </button>
-      {#each modules as module (module.id)}
+      {#each filterOptions as option (option.id ?? '__all__')}
         <button
           type="button"
-          onclick={() => (selectedModuleId = module.id)}
-          aria-pressed={selectedModuleId === module.id}
+          onclick={() => (selectedModuleId = option.id)}
+          aria-pressed={selectedModuleId === option.id}
           class="rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-400 {selectedModuleId ===
-          module.id
+          option.id
             ? 'border-amber-400/70 bg-amber-400/15 text-amber-200'
             : 'border-zinc-700 bg-zinc-900/60 text-zinc-300 hover:border-zinc-500 hover:text-zinc-100'}"
         >
-          {module.title}
+          {option.label}
         </button>
       {/each}
     </div>
@@ -88,24 +98,20 @@
             <button
               type="button"
               onclick={() => onOpenLesson?.(lesson.id)}
-              class="flex w-full items-center justify-between gap-4 rounded-lg border px-4 py-3 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-400 {progress.completedLessonIds.has(
+              class="flex w-full items-center justify-between gap-4 rounded-lg border px-4 py-3 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-400 {lessonStatusStyle(
                 lesson.id,
-              )
-                ? 'border-emerald-500/30 bg-emerald-500/5 hover:border-emerald-400/50'
-                : 'border-zinc-700 bg-zinc-900/70 hover:border-amber-400/60'}"
+              ).buttonClass}"
             >
               <div>
                 <div class="text-sm font-medium text-zinc-100">{lesson.title}</div>
                 <div class="text-xs text-zinc-400">{lesson.summary}</div>
               </div>
               <span
-                class="shrink-0 rounded-full border px-2.5 py-0.5 text-[11px] font-medium {progress.completedLessonIds.has(
+                class="shrink-0 rounded-full border px-2.5 py-0.5 text-[11px] font-medium {lessonStatusStyle(
                   lesson.id,
-                )
-                  ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300'
-                  : 'border-zinc-700 bg-zinc-800 text-zinc-300'}"
+                ).labelClass}"
               >
-                {progress.completedLessonIds.has(lesson.id) ? 'Completed' : 'Open'}
+                {lessonStatusStyle(lesson.id).label}
               </span>
             </button>
           {/each}
