@@ -79,7 +79,7 @@
     {#if activeView === 'home'}
       <HomeView onOpenLesson={openLesson} />
     {:else if activeView === 'library'}
-      <LibraryView />
+      <LibraryView onOpenLesson={openLesson} />
     {:else if activeView === 'lesson'}
       <LessonView lessonId={activeLessonId} onSelectLesson={(id) => (activeLessonId = id)} />
     {:else if activeView === 'profile'}
