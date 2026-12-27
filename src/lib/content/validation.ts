@@ -3,7 +3,28 @@ import type { Module } from './schema';
 export function validateModule(module: Module): readonly string[] {
   const errors: string[] = [];
 
+  if (!Number.isInteger(module.completionAward.xp) || module.completionAward.xp < 0) {
+    errors.push(`Module "${module.id}" completionAward.xp must be a non-negative integer.`);
+  }
+
+  const rewardBadge = module.completionAward.badge;
+  if (
+    rewardBadge.id.trim().length === 0 ||
+    rewardBadge.name.trim().length === 0 ||
+    rewardBadge.description.trim().length === 0
+  ) {
+    errors.push(
+      `Module "${module.id}" completionAward.badge must define non-empty id, name, and description.`,
+    );
+  }
+
+  const seenLessonIds = new Set<string>();
   for (const lesson of module.lessons) {
+    if (seenLessonIds.has(lesson.id)) {
+      errors.push(`Module "${module.id}" has duplicate Lesson ID "${lesson.id}".`);
+    }
+    seenLessonIds.add(lesson.id);
+
     for (const block of lesson.explainer) {
       if (block.kind === 'diagram') {
         const markup = block.svg.trim().toLowerCase();

@@ -25,20 +25,23 @@ describe('createOscillatorController', () => {
 
     expect(rig.createContext).toHaveBeenCalledTimes(1);
     expect(rig.oscillators).toHaveLength(1);
-    expect(rig.gains).toHaveLength(1);
+    expect(rig.gains).toHaveLength(2);
     expect(rig.analysers).toHaveLength(1);
 
     const osc = rig.oscillators[0];
-    const gain = rig.gains[0];
+    const amplitudeGain = rig.gains[0];
+    const outputGain = rig.gains[1];
     const analyser = rig.analysers[0];
 
     expect(osc.type).toBe('sine');
     expect(osc.frequency.setValueAtTime).toHaveBeenCalledWith(440, rig.context.currentTime);
-    expect(gain.gain.value).toBe(0.25);
+    expect(amplitudeGain.gain.value).toBe(1);
+    expect(outputGain.gain.value).toBe(0.25);
     expect(analyser.fftSize).toBe(2048);
-    expect(osc.connections).toEqual([analyser, gain]);
-    expect(gain.connections).toEqual([rig.context.destination]);
-    expect(analyser.connections).toEqual([]);
+    expect(osc.connections).toEqual([amplitudeGain]);
+    expect(amplitudeGain.connections).toEqual([analyser]);
+    expect(analyser.connections).toEqual([outputGain]);
+    expect(outputGain.connections).toEqual([rig.context.destination]);
     expect(osc.start).toHaveBeenCalledTimes(1);
     expect(controller.isPlaying()).toBe(true);
   });
@@ -139,5 +142,41 @@ describe('createOscillatorController', () => {
 
     expect(rig.oscillators).toHaveLength(1);
     expect(controller.isPlaying()).toBe(false);
+  });
+
+  it('switches waveform type live and remembers selection when stopped', async () => {
+    const rig = createFakeAudioRig();
+    const controller = createOscillatorController(rig.audioService);
+
+    controller.setWaveform('sawtooth');
+    expect(controller.getWaveform()).toBe('sawtooth');
+    expect(rig.createContext).not.toHaveBeenCalled();
+
+    await controller.start();
+    expect(rig.oscillators[0].type).toBe('sawtooth');
+
+    controller.setWaveform('square');
+    expect(controller.getWaveform()).toBe('square');
+    expect(rig.oscillators[0].type).toBe('square');
+  });
+
+  it('adjusts amplitude gain live, clamps to [0, 1], and remembers selection when stopped', async () => {
+    const rig = createFakeAudioRig();
+    const controller = createOscillatorController(rig.audioService);
+
+    controller.setAmplitude(0.5);
+    expect(controller.getAmplitude()).toBe(0.5);
+    expect(rig.createContext).not.toHaveBeenCalled();
+
+    await controller.start();
+    expect(rig.gains[0].gain.setValueAtTime).toHaveBeenCalledWith(0.5, rig.context.currentTime);
+
+    controller.setAmplitude(1.8);
+    expect(controller.getAmplitude()).toBe(1);
+    expect(rig.gains[0].gain.setValueAtTime).toHaveBeenLastCalledWith(1, rig.context.currentTime);
+
+    controller.setAmplitude(-0.3);
+    expect(controller.getAmplitude()).toBe(0);
+    expect(rig.gains[0].gain.setValueAtTime).toHaveBeenLastCalledWith(0, rig.context.currentTime);
   });
 });

@@ -7,7 +7,7 @@
     MAX_FREQUENCY_HZ,
     MIN_FREQUENCY_HZ,
   } from '../../lib/audio/oscillator';
-  import { findRisingZeroCrossing } from '../../lib/audio/waveform';
+  import { drawWaveformCanvas } from '../../lib/audio/waveform';
   import type { WidgetProps } from '../../lib/content/schema';
 
   interface Props extends WidgetProps {
@@ -28,49 +28,7 @@
   let rafId: number | null = null;
 
   function drawFrame(): void {
-    if (!canvasEl) {
-      return;
-    }
-
-    const ctx = canvasEl.getContext('2d');
-    if (!ctx) {
-      return;
-    }
-
-    const { width, height } = canvasEl;
-    const midY = height / 2;
-
-    ctx.fillStyle = '#09090b';
-    ctx.fillRect(0, 0, width, height);
-
-    // Subtle centerline reference
-    ctx.strokeStyle = '#27272a';
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.moveTo(0, midY);
-    ctx.lineTo(width, midY);
-    ctx.stroke();
-
-    const samples = controller.getWaveformSamples();
-    const triggerIndex = playing ? findRisingZeroCrossing(samples) : 0;
-    const drawCount = Math.min(samples.length - triggerIndex, 1024);
-
-    ctx.strokeStyle = playing ? '#fbbf24' : '#52525b';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-
-    for (let i = 0; i < drawCount; i++) {
-      const x = (i / (drawCount - 1)) * width;
-      const sample = samples[triggerIndex + i];
-      const y = midY - sample * (height * 0.42);
-      if (i === 0) {
-        ctx.moveTo(x, y);
-      } else {
-        ctx.lineTo(x, y);
-      }
-    }
-
-    ctx.stroke();
+    drawWaveformCanvas(canvasEl, controller.getWaveformSamples(), playing);
   }
 
   function startRenderLoop(): void {

@@ -9,9 +9,17 @@ import type {
 export const MIN_FREQUENCY_HZ = 110;
 export const MAX_FREQUENCY_HZ = 1760;
 export const DEFAULT_FREQUENCY_HZ = 440;
+export const DEFAULT_WAVEFORM: OscillatorType = 'sine';
+export const DEFAULT_AMPLITUDE = 1;
 
-const SAFE_GAIN = 0.25;
+const SAFE_OUTPUT_GAIN = 0.25;
 const ANALYSER_FFT_SIZE = 2048;
+
+export interface OscillatorControllerOptions {
+  readonly frequencyHz?: number;
+  readonly waveform?: OscillatorType;
+  readonly amplitude?: number;
+}
 
 export interface OscillatorController {
   start(): Promise<void>;
@@ -19,6 +27,10 @@ export interface OscillatorController {
   dispose(): void;
   setFrequency(frequencyHz: number): void;
   getFrequency(): number;
+  setWaveform(waveform: OscillatorType): void;
+  getWaveform(): OscillatorType;
+  setAmplitude(amplitude: number): void;
+  getAmplitude(): number;
   isPlaying(): boolean;
   getWaveformSamples(): Float32Array<ArrayBuffer>;
 }
@@ -30,18 +42,31 @@ function clampFrequency(frequencyHz: number): number {
   return Math.min(MAX_FREQUENCY_HZ, Math.max(MIN_FREQUENCY_HZ, Math.round(frequencyHz)));
 }
 
+function clampAmplitude(amplitude: number): number {
+  if (!Number.isFinite(amplitude)) {
+    return DEFAULT_AMPLITUDE;
+  }
+  return Math.min(1, Math.max(0, amplitude));
+}
+
 function allocateSampleBuffer(length: number): Float32Array<ArrayBuffer> {
   return new Float32Array(new ArrayBuffer(length * Float32Array.BYTES_PER_ELEMENT));
 }
 
-export function createOscillatorController(audioService: AudioService): OscillatorController {
-  let frequencyHz = DEFAULT_FREQUENCY_HZ;
+export function createOscillatorController(
+  audioService: AudioService,
+  options: OscillatorControllerOptions = {},
+): OscillatorController {
+  let frequencyHz = clampFrequency(options.frequencyHz ?? DEFAULT_FREQUENCY_HZ);
+  let waveform: OscillatorType = options.waveform ?? DEFAULT_WAVEFORM;
+  let amplitude = clampAmplitude(options.amplitude ?? DEFAULT_AMPLITUDE);
   let playing = false;
   let starting = false;
   let generation = 0;
   let context: AudioContextLike | null = null;
   let oscillator: OscillatorNodeLike | null = null;
-  let gain: GainNodeLike | null = null;
+  let amplitudeGain: GainNodeLike | null = null;
+  let outputGain: GainNodeLike | null = null;
   let analyser: AnalyserNodeLike | null = null;
   let waveformBuffer = allocateSampleBuffer(ANALYSER_FFT_SIZE);
 
@@ -49,7 +74,7 @@ export function createOscillatorController(audioService: AudioService): Oscillat
     generation += 1;
     starting = false;
 
-    if (!playing && !oscillator && !gain && !analyser) {
+    if (!playing && !oscillator && !amplitudeGain && !outputGain && !analyser) {
       return;
     }
 
@@ -63,14 +88,19 @@ export function createOscillatorController(audioService: AudioService): Oscillat
       oscillator = null;
     }
 
-    if (gain) {
-      gain.disconnect();
-      gain = null;
+    if (amplitudeGain) {
+      amplitudeGain.disconnect();
+      amplitudeGain = null;
     }
 
     if (analyser) {
       analyser.disconnect();
       analyser = null;
+    }
+
+    if (outputGain) {
+      outputGain.disconnect();
+      outputGain = null;
     }
 
     playing = false;
@@ -95,24 +125,30 @@ export function createOscillatorController(audioService: AudioService): Oscillat
         context = ctx;
 
         const osc = ctx.createOscillator();
-        osc.type = 'sine';
+        osc.type = waveform;
         osc.frequency.setValueAtTime(frequencyHz, ctx.currentTime);
 
-        const gainNode = ctx.createGain();
-        gainNode.gain.value = SAFE_GAIN;
+        const ampNode = ctx.createGain();
+        ampNode.gain.value = amplitude;
+        ampNode.gain.setValueAtTime(amplitude, ctx.currentTime);
 
         const analyserNode = ctx.createAnalyser();
         analyserNode.fftSize = ANALYSER_FFT_SIZE;
 
-        // Tap analyser pre-gain so the visualizer shows full oscillation amplitude
-        // while speaker output remains safely attenuated through gainNode.
-        osc.connect(analyserNode);
-        osc.connect(gainNode);
-        gainNode.connect(ctx.destination);
+        const outNode = ctx.createGain();
+        outNode.gain.value = SAFE_OUTPUT_GAIN;
+
+        // Tap analyser after amplitudeGain so amplitude changes show visibly
+        // while SAFE_OUTPUT_GAIN keeps speaker output comfortable.
+        osc.connect(ampNode);
+        ampNode.connect(analyserNode);
+        analyserNode.connect(outNode);
+        outNode.connect(ctx.destination);
 
         oscillator = osc;
-        gain = gainNode;
+        amplitudeGain = ampNode;
         analyser = analyserNode;
+        outputGain = outNode;
 
         if (waveformBuffer.length !== analyserNode.fftSize) {
           waveformBuffer = allocateSampleBuffer(analyserNode.fftSize);
@@ -143,6 +179,28 @@ export function createOscillatorController(audioService: AudioService): Oscillat
 
     getFrequency(): number {
       return frequencyHz;
+    },
+
+    setWaveform(nextWaveform: OscillatorType): void {
+      waveform = nextWaveform;
+      if (oscillator) {
+        oscillator.type = nextWaveform;
+      }
+    },
+
+    getWaveform(): OscillatorType {
+      return waveform;
+    },
+
+    setAmplitude(nextAmplitude: number): void {
+      amplitude = clampAmplitude(nextAmplitude);
+      if (amplitudeGain && context) {
+        amplitudeGain.gain.setValueAtTime(amplitude, context.currentTime);
+      }
+    },
+
+    getAmplitude(): number {
+      return amplitude;
     },
 
     isPlaying(): boolean {

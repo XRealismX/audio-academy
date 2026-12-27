@@ -1,9 +1,12 @@
-import type { Lesson } from '../content/schema';
+import { MODULES } from '../../content';
+import type { Lesson, Module } from '../content/schema';
 import {
   createEmptyProgress,
+  getBadgeDefinitions,
   hasAward,
   parseProgressProfile,
   recordLessonCompletion,
+  type BadgeDefinition,
   type BadgeRecord,
   type LessonCompletionAward,
   type LessonCompletionRecord,
@@ -16,15 +19,25 @@ export interface ProgressStore {
   readonly completedLessons: readonly LessonCompletionRecord[];
   readonly completedLessonIds: ReadonlySet<string>;
   readonly badges: readonly BadgeRecord[];
+  readonly badgeDefinitions: readonly BadgeDefinition[];
   hydrate(): Promise<void>;
   completeLesson(lesson: Lesson): Promise<LessonCompletionAward>;
   reset(): Promise<void>;
 }
 
+export interface ProgressStoreOptions {
+  readonly modules?: readonly Module[];
+  readonly now?: () => string;
+}
+
 export function createProgressStore(
   storage: ProgressStorage,
-  now: () => string = () => new Date().toISOString(),
+  options: ProgressStoreOptions = {},
 ): ProgressStore {
+  const modules = options.modules ?? MODULES;
+  const now = options.now ?? (() => new Date().toISOString());
+  const badgeDefinitions = getBadgeDefinitions(modules);
+
   let profile = $state<ProgressProfile>(createEmptyProgress(now()));
   let mutationVersion = 0;
   let completedLessonIds = $derived(
@@ -44,6 +57,9 @@ export function createProgressStore(
     get badges(): readonly BadgeRecord[] {
       return profile.badges;
     },
+    get badgeDefinitions(): readonly BadgeDefinition[] {
+      return badgeDefinitions;
+    },
     async hydrate(): Promise<void> {
       const startVersion = mutationVersion;
       const raw = await storage.loadProfile();
@@ -60,6 +76,7 @@ export function createProgressStore(
           knowledgeCheckCount: lesson.knowledgeChecks.length,
         },
         now(),
+        modules,
       );
 
       if (!hasAward(result.award)) {

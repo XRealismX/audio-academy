@@ -7,6 +7,14 @@ const validBaseModule: Module = {
   id: 'valid-module',
   title: 'Valid Module',
   description: 'A valid Module for validation checks.',
+  completionAward: {
+    xp: 100,
+    badge: {
+      id: 'valid-badge',
+      name: 'Valid Badge',
+      description: 'Awarded for completing Valid Module.',
+    },
+  },
   lessons: [
     {
       id: 'valid-lesson',
@@ -37,14 +45,41 @@ const validBaseModule: Module = {
 };
 
 describe('validateModule', () => {
-  it('accepts the authored whatIsSoundModule with Frequency & Pitch Lesson', () => {
+  it('accepts the authored whatIsSoundModule with all three Lessons in order', () => {
     expect(validateModule(whatIsSoundModule)).toEqual([]);
+    expect(whatIsSoundModule.lessons.map((entry) => entry.title)).toEqual([
+      'Frequency & Pitch',
+      'Waveforms & Timbre',
+      'Amplitude & Loudness',
+    ]);
+    expect(whatIsSoundModule.completionAward.xp).toBe(100);
+    expect(whatIsSoundModule.completionAward.badge.id).toBe('sound-foundations');
 
-    const lesson = whatIsSoundModule.lessons.find((entry) => entry.title === 'Frequency & Pitch');
-    expect(lesson).toBeDefined();
-    expect(lesson?.explainer.some((block) => block.kind === 'diagram')).toBe(true);
-    expect(lesson?.widgets.length).toBeGreaterThanOrEqual(1);
-    expect(lesson?.knowledgeChecks).toHaveLength(2);
+    for (const lesson of whatIsSoundModule.lessons) {
+      expect(lesson.explainer.some((block) => block.kind === 'diagram')).toBe(true);
+      expect(lesson.widgets.length).toBeGreaterThanOrEqual(1);
+      expect(lesson.widgets[0].component).toBeDefined();
+      expect(lesson.knowledgeChecks).toHaveLength(2);
+    }
+  });
+
+  it('reports errors for invalid Module completionAward and duplicate Lesson IDs', () => {
+    const badAward: Module = {
+      ...validBaseModule,
+      completionAward: {
+        xp: -10,
+        badge: { id: '  ', name: '', description: '' },
+      },
+    };
+    const awardErrors = validateModule(badAward);
+    expect(awardErrors.some((error) => error.includes('completionAward'))).toBe(true);
+    expect(awardErrors.some((error) => error.includes('badge'))).toBe(true);
+
+    const dupLesson: Module = {
+      ...validBaseModule,
+      lessons: [validBaseModule.lessons[0], validBaseModule.lessons[0]],
+    };
+    expect(validateModule(dupLesson).some((error) => error.includes('duplicate'))).toBe(true);
   });
 
   it('reports an error when correctOptionId does not match any option', () => {

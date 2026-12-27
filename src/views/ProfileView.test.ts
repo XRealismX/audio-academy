@@ -1,5 +1,6 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/svelte';
 import { describe, expect, it } from 'vitest';
+import { whatIsSoundModule } from '../content/modules/what-is-sound';
 import type { ProgressProfile } from '../lib/progress/engine';
 import type { ProgressStorage } from '../lib/progress/persistence';
 import { createProgressStore } from '../lib/progress/store.svelte';
@@ -22,39 +23,66 @@ function createMemoryStorage(): ProgressStorage {
 }
 
 describe('ProfileView and Lesson completion integration', () => {
-  it('shows initial zero XP, incomplete progress, and locked First Steps Badge', () => {
-    const progress = createProgressStore(createMemoryStorage(), () => '2026-12-27T22:15:00.000Z');
-    render(ProfileView, { props: { progress, totalLessons: 1 } });
+  it('shows initial zero XP, incomplete progress, and locked Module Badges', () => {
+    const progress = createProgressStore(createMemoryStorage(), {
+      modules: [whatIsSoundModule],
+      now: () => '2026-12-27T22:15:00.000Z',
+    });
+    render(ProfileView, { props: { progress, totalLessons: 3 } });
 
     expect(screen.getByText('0 XP')).toBeInTheDocument();
-    expect(screen.getByText('0 of 1 Lessons completed')).toBeInTheDocument();
+    expect(screen.getByText('0 of 3 Lessons completed')).toBeInTheDocument();
     expect(screen.getByText('First Steps')).toBeInTheDocument();
-    expect(screen.getByText('Locked')).toBeInTheDocument();
+    expect(screen.getByText('Sound Foundations')).toBeInTheDocument();
+    expect(screen.getAllByText('Locked')).toHaveLength(2);
   });
 
-  it('awards XP and First Steps on completing Lesson 1, reflects them in Profile, and resets to zero', async () => {
-    const progress = createProgressStore(createMemoryStorage(), () => '2026-12-27T22:15:00.000Z');
+  it('awards Sound Foundations and +100 XP exactly once when all three Module 1 Lessons complete', async () => {
+    const progress = createProgressStore(createMemoryStorage(), {
+      modules: [whatIsSoundModule],
+      now: () => '2026-12-27T22:15:00.000Z',
+    });
 
     const lessonRender = render(LessonView, { props: { progress } });
+
+    // Lesson 1: Frequency & Pitch -> +60 XP + First Steps
     await fireEvent.click(screen.getByRole('button', { name: /how many full vibration cycles/i }));
     await fireEvent.click(screen.getByRole('button', { name: /it rises by one octave/i }));
-
     await waitFor(() => {
       expect(screen.getByText(/\+60 XP/i)).toBeInTheDocument();
       expect(screen.getByText(/First Steps/i)).toBeInTheDocument();
     });
+    expect(progress.xp).toBe(60);
+
+    // Lesson 2: Waveforms & Timbre -> +60 XP (total 120), no Module Badge yet
+    await fireEvent.click(screen.getByRole('button', { name: /Waveforms & Timbre/i }));
+    await fireEvent.click(screen.getByRole('button', { name: /fundamental with no added overtones/i }));
+    await fireEvent.click(screen.getByRole('button', { name: /strong harmonic overtones/i }));
+    await waitFor(() => {
+      expect(progress.xp).toBe(120);
+    });
+    expect(progress.badges.map((b) => b.badgeId)).toEqual(['first-steps']);
+
+    // Lesson 3: Amplitude & Loudness -> +160 XP (60 + 100 bonus) + Sound Foundations
+    await fireEvent.click(screen.getByRole('button', { name: /Amplitude & Loudness/i }));
+    await fireEvent.click(screen.getByRole('button', { name: /peak displacement from the centerline/i }));
+    await fireEvent.click(screen.getByRole('button', { name: /higher amplitude and louder playback/i }));
+    await waitFor(() => {
+      expect(screen.getByText(/\+160 XP/i)).toBeInTheDocument();
+      expect(screen.getByText(/Sound Foundations/i)).toBeInTheDocument();
+    });
     lessonRender.unmount();
 
-    render(ProfileView, { props: { progress, totalLessons: 1 } });
-    expect(screen.getByText('60 XP')).toBeInTheDocument();
-    expect(screen.getByText('1 of 1 Lessons completed')).toBeInTheDocument();
-    expect(screen.getByText('Unlocked')).toBeInTheDocument();
+    render(ProfileView, { props: { progress, totalLessons: 3 } });
+    expect(screen.getByText('280 XP')).toBeInTheDocument();
+    expect(screen.getByText('3 of 3 Lessons completed')).toBeInTheDocument();
+    expect(screen.getAllByText('Unlocked')).toHaveLength(2);
 
     await fireEvent.click(screen.getByRole('button', { name: /reset progress/i }));
     await waitFor(() => {
       expect(screen.getByText('0 XP')).toBeInTheDocument();
-      expect(screen.getByText('0 of 1 Lessons completed')).toBeInTheDocument();
-      expect(screen.getByText('Locked')).toBeInTheDocument();
+      expect(screen.getByText('0 of 3 Lessons completed')).toBeInTheDocument();
+      expect(screen.getAllByText('Locked')).toHaveLength(2);
     });
   });
 });

@@ -1,3 +1,5 @@
+import type { Module } from '../content/schema';
+
 export const PROGRESS_SCHEMA_VERSION = 1;
 export const XP_PER_KNOWLEDGE_CHECK = 10;
 export const LESSON_COMPLETION_BONUS_XP = 40;
@@ -9,13 +11,27 @@ export interface BadgeDefinition {
   readonly description: string;
 }
 
-export const BADGE_DEFINITIONS: readonly BadgeDefinition[] = [
-  {
-    id: FIRST_STEPS_BADGE_ID,
-    name: 'First Steps',
-    description: 'Complete your first Lesson.',
-  },
-];
+export const FIRST_STEPS_BADGE: BadgeDefinition = {
+  id: FIRST_STEPS_BADGE_ID,
+  name: 'First Steps',
+  description: 'Complete your first Lesson.',
+};
+
+export function getBadgeDefinitions(modules: readonly Module[]): readonly BadgeDefinition[] {
+  const seen = new Set<string>([FIRST_STEPS_BADGE.id]);
+  const badges: BadgeDefinition[] = [FIRST_STEPS_BADGE];
+
+  for (const module of modules) {
+    const reward = module.completionAward.badge;
+    if (seen.has(reward.id)) {
+      continue;
+    }
+    seen.add(reward.id);
+    badges.push(reward);
+  }
+
+  return badges;
+}
 
 export interface BadgeRecord {
   readonly badgeId: string;
@@ -120,6 +136,7 @@ export function recordLessonCompletion(
   profile: ProgressProfile,
   input: LessonCompletionInput,
   now: string = new Date().toISOString(),
+  modules: readonly Module[] = [],
 ): { readonly profile: ProgressProfile; readonly award: LessonCompletionAward } {
   const alreadyCompleted = profile.completedLessons.some(
     (entry) => entry.lessonId === input.lessonId,
@@ -131,16 +148,32 @@ export function recordLessonCompletion(
     };
   }
 
-  const xpAwarded = input.knowledgeCheckCount * XP_PER_KNOWLEDGE_CHECK + LESSON_COMPLETION_BONUS_XP;
+  let xpAwarded = input.knowledgeCheckCount * XP_PER_KNOWLEDGE_CHECK + LESSON_COMPLETION_BONUS_XP;
   const completedLessons: LessonCompletionRecord[] = [
     ...profile.completedLessons,
     { lessonId: input.lessonId, completedAt: now },
   ];
+  const completedLessonIds = new Set(completedLessons.map((entry) => entry.lessonId));
 
   const newlyUnlockedBadges: BadgeRecord[] = [];
-  const hasFirstSteps = profile.badges.some((badge) => badge.badgeId === FIRST_STEPS_BADGE_ID);
-  if (!hasFirstSteps && completedLessons.length >= 1) {
+  const badgeIds = new Set(profile.badges.map((badge) => badge.badgeId));
+
+  if (!badgeIds.has(FIRST_STEPS_BADGE_ID) && completedLessons.length >= 1) {
     newlyUnlockedBadges.push({ badgeId: FIRST_STEPS_BADGE_ID, unlockedAt: now });
+    badgeIds.add(FIRST_STEPS_BADGE_ID);
+  }
+
+  for (const module of modules) {
+    const badgeId = module.completionAward.badge.id;
+    if (
+      module.lessons.length > 0 &&
+      !badgeIds.has(badgeId) &&
+      module.lessons.every((lesson) => completedLessonIds.has(lesson.id))
+    ) {
+      xpAwarded += module.completionAward.xp;
+      newlyUnlockedBadges.push({ badgeId, unlockedAt: now });
+      badgeIds.add(badgeId);
+    }
   }
 
   return {

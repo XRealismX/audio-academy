@@ -37,9 +37,21 @@ export interface Lesson {
   readonly knowledgeChecks: readonly KnowledgeCheck[];
 }
 
+export interface ModuleBadgeReward {
+  readonly id: string;
+  readonly name: string;
+  readonly description: string;
+}
+
+export interface ModuleCompletionAward {
+  readonly xp: number;
+  readonly badge: ModuleBadgeReward;
+}
+
 export interface Module {
   readonly id: string;
   readonly title: string;
   readonly description: string;
   readonly lessons: readonly Lesson[];
+  readonly completionAward: ModuleCompletionAward;
 }

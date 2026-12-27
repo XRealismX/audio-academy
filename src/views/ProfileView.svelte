@@ -1,6 +1,5 @@
 <script lang="ts">
   import { ALL_LESSONS } from '../content';
-  import { BADGE_DEFINITIONS } from '../lib/progress/engine';
   import { progressStore, type ProgressStore } from '../lib/progress/store.svelte';
 
   interface Props {
@@ -86,7 +85,7 @@
   <div class="space-y-4">
     <h2 class="text-lg font-semibold text-zinc-100">Badges</h2>
     <div class="grid gap-3 sm:grid-cols-2">
-      {#each BADGE_DEFINITIONS as badge (badge.id)}
+      {#each progress.badgeDefinitions as badge (badge.id)}
         <div
           class="flex items-start justify-between gap-4 rounded-xl border p-5 {unlockedBadgeIds.has(badge.id)
             ? 'border-amber-400/50 bg-amber-400/5'

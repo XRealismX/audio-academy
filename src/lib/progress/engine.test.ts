@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
+import type { Module } from '../content/schema';
 import {
   createEmptyProgress,
   FIRST_STEPS_BADGE_ID,
+  getBadgeDefinitions,
   parseProgressProfile,
   PROGRESS_SCHEMA_VERSION,
   recordLessonCompletion,
@@ -104,5 +106,101 @@ describe('progress engine', () => {
     expect(parseProgressProfile({ ...raw, completedLessons: 'invalid' }, T1)).toEqual(empty);
     expect(parseProgressProfile({ ...raw, badges: null }, T1)).toEqual(empty);
     expect(parseProgressProfile({ ...raw, schemaVersion: 99 }, T1)).toEqual(empty);
+  });
+
+  it('awards Module bonus XP and Badge exactly once when every Lesson in any Module completes', () => {
+    const soundModule: Module = {
+      id: 'what-is-sound',
+      title: 'What is Sound?',
+      description: 'Core sound physics.',
+      completionAward: {
+        xp: 100,
+        badge: {
+          id: 'sound-foundations',
+          name: 'Sound Foundations',
+          description: 'Complete every Lesson in What is Sound?',
+        },
+      },
+      lessons: [
+        { id: 'l1', title: 'L1', summary: '', explainer: [], widgets: [], knowledgeChecks: [] },
+        { id: 'l2', title: 'L2', summary: '', explainer: [], widgets: [], knowledgeChecks: [] },
+        { id: 'l3', title: 'L3', summary: '', explainer: [], widgets: [], knowledgeChecks: [] },
+      ],
+    };
+
+    const gainModule: Module = {
+      id: 'gain-and-decibels',
+      title: 'Gain & Decibels',
+      description: 'Levels and headroom.',
+      completionAward: {
+        xp: 100,
+        badge: {
+          id: 'level-headed',
+          name: 'Level Headed',
+          description: 'Complete every Lesson in Gain & Decibels.',
+        },
+      },
+      lessons: [
+        { id: 'g1', title: 'G1', summary: '', explainer: [], widgets: [], knowledgeChecks: [] },
+      ],
+    };
+
+    const modules = [soundModule, gainModule];
+    expect(getBadgeDefinitions(modules).map((b) => b.id)).toEqual([
+      FIRST_STEPS_BADGE_ID,
+      'sound-foundations',
+      'level-headed',
+    ]);
+
+    const afterL1 = recordLessonCompletion(
+      createEmptyProgress(T1),
+      { lessonId: 'l1', knowledgeCheckCount: 2 },
+      T1,
+      modules,
+    );
+    expect(afterL1.award.xpAwarded).toBe(60);
+    expect(afterL1.award.newlyUnlockedBadges.map((b) => b.badgeId)).toEqual([FIRST_STEPS_BADGE_ID]);
+
+    const afterL2 = recordLessonCompletion(
+      afterL1.profile,
+      { lessonId: 'l2', knowledgeCheckCount: 2 },
+      T1,
+      modules,
+    );
+    expect(afterL2.award.xpAwarded).toBe(60);
+    expect(afterL2.award.newlyUnlockedBadges).toEqual([]);
+
+    const afterL3 = recordLessonCompletion(
+      afterL2.profile,
+      { lessonId: 'l3', knowledgeCheckCount: 2 },
+      T2,
+      modules,
+    );
+    expect(afterL3.award.xpAwarded).toBe(160);
+    expect(afterL3.award.newlyUnlockedBadges).toEqual([
+      { badgeId: 'sound-foundations', unlockedAt: T2 },
+    ]);
+    expect(afterL3.profile.xp).toBe(280);
+
+    // Repeating L3 is idempotent
+    const repeatL3 = recordLessonCompletion(
+      afterL3.profile,
+      { lessonId: 'l3', knowledgeCheckCount: 2 },
+      T2,
+      modules,
+    );
+    expect(repeatL3.award).toEqual({ xpAwarded: 0, newlyUnlockedBadges: [] });
+
+    // Second Module fires its own configured Badge + 100 XP with zero engine changes
+    const afterG1 = recordLessonCompletion(
+      afterL3.profile,
+      { lessonId: 'g1', knowledgeCheckCount: 2 },
+      T2,
+      modules,
+    );
+    expect(afterG1.award.xpAwarded).toBe(160);
+    expect(afterG1.award.newlyUnlockedBadges).toEqual([
+      { badgeId: 'level-headed', unlockedAt: T2 },
+    ]);
   });
 });

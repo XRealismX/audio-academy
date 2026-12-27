@@ -26,7 +26,10 @@ function createMemoryStorage() {
 describe('createProgressStore', () => {
   it('awards XP and First Steps Badge once, persists JSON, and survives restart', async () => {
     const { storage, getRawJson } = createMemoryStorage();
-    const store = createProgressStore(storage, () => '2026-12-27T22:10:00.000Z');
+    const store = createProgressStore(storage, {
+      modules: [],
+      now: () => '2026-12-27T22:10:00.000Z',
+    });
 
     const award = await store.completeLesson(frequencyAndPitchLesson);
 
@@ -49,7 +52,7 @@ describe('createProgressStore', () => {
     expect(storage.saveProfile).toHaveBeenCalledTimes(1);
 
     // Simulate app restart with a fresh store instance backed by the same persisted storage
-    const reloaded = createProgressStore(storage, () => '2026-12-28T00:00:00.000Z');
+    const reloaded = createProgressStore(storage, { now: () => '2026-12-28T00:00:00.000Z' });
     await reloaded.hydrate();
 
     expect(reloaded.xp).toBe(60);
@@ -61,7 +64,10 @@ describe('createProgressStore', () => {
 
   it('resets Progress back to zero and clears persisted state across restart', async () => {
     const { storage, getRawJson } = createMemoryStorage();
-    const store = createProgressStore(storage, () => '2026-12-27T22:10:00.000Z');
+    const store = createProgressStore(storage, {
+      modules: [],
+      now: () => '2026-12-27T22:10:00.000Z',
+    });
 
     await store.completeLesson(frequencyAndPitchLesson);
     await store.reset();
@@ -72,7 +78,7 @@ describe('createProgressStore', () => {
     expect(storage.clearProfile).toHaveBeenCalledTimes(1);
     expect(getRawJson()).toBeNull();
 
-    const afterRestart = createProgressStore(storage, () => '2026-12-28T00:00:00.000Z');
+    const afterRestart = createProgressStore(storage, { now: () => '2026-12-28T00:00:00.000Z' });
     await afterRestart.hydrate();
 
     expect(afterRestart.xp).toBe(0);

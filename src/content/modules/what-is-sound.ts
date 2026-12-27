@@ -1,4 +1,6 @@
+import LoudnessWidget from '../../components/widgets/LoudnessWidget.svelte';
 import OscillatorWidget from '../../components/widgets/OscillatorWidget.svelte';
+import WaveformWidget from '../../components/widgets/WaveformWidget.svelte';
 import type { Lesson, Module } from '../../lib/content/schema';
 
 const lowVsHighFrequencySvg = `<svg viewBox="0 0 640 180" role="img" aria-label="Comparison of a low-frequency sine wave and a high-frequency sine wave over the same time window" xmlns="http://www.w3.org/2000/svg" class="w-full h-auto">
@@ -34,6 +36,31 @@ const octaveDoublingSvg = `<svg viewBox="0 0 640 160" role="img" aria-label="Oct
   <text x="480" y="42" text-anchor="middle" fill="#93c5fd" font-size="12" font-family="ui-sans-serif, system-ui, sans-serif">×2 (+1 octave)</text>
 </svg>`;
 
+const fourWaveformsSvg = `<svg viewBox="0 0 640 190" role="img" aria-label="Comparison of sine, triangle, square, and sawtooth waveforms each showing two full cycles" xmlns="http://www.w3.org/2000/svg" class="w-full h-auto">
+  <rect width="640" height="190" rx="10" fill="#18181b" />
+  <line x1="28" y1="54" x2="268" y2="54" stroke="#27272a" stroke-width="1" stroke-dasharray="4 4" />
+  <line x1="368" y1="54" x2="608" y2="54" stroke="#27272a" stroke-width="1" stroke-dasharray="4 4" />
+  <line x1="28" y1="142" x2="268" y2="142" stroke="#27272a" stroke-width="1" stroke-dasharray="4 4" />
+  <line x1="368" y1="142" x2="608" y2="142" stroke="#27272a" stroke-width="1" stroke-dasharray="4 4" />
+  <text x="28" y="24" fill="#a1a1aa" font-size="12" font-family="ui-sans-serif, system-ui, sans-serif">Sine — fundamental only</text>
+  <path d="M28 54 C48 24, 68 24, 88 54 S128 84, 148 54 S188 24, 208 54 S248 84, 268 54" fill="none" stroke="#fbbf24" stroke-width="2.5" stroke-linecap="round" />
+  <text x="368" y="24" fill="#a1a1aa" font-size="12" font-family="ui-sans-serif, system-ui, sans-serif">Triangle — soft odd harmonics</text>
+  <path d="M368 54 L398 32 L458 76 L488 54 L518 32 L578 76 L608 54" fill="none" stroke="#60a5fa" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" />
+  <text x="28" y="112" fill="#a1a1aa" font-size="12" font-family="ui-sans-serif, system-ui, sans-serif">Square — strong odd harmonics</text>
+  <path d="M28 142 L28 120 L88 120 L88 164 L148 164 L148 120 L208 120 L208 164 L268 164 L268 142" fill="none" stroke="#34d399" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" />
+  <text x="368" y="112" fill="#a1a1aa" font-size="12" font-family="ui-sans-serif, system-ui, sans-serif">Sawtooth — all harmonics</text>
+  <path d="M368 164 L488 120 L488 164 L608 120 L608 164" fill="none" stroke="#f472b6" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" />
+</svg>`;
+
+const amplitudeComparisonSvg = `<svg viewBox="0 0 640 160" role="img" aria-label="Comparison of low amplitude and high amplitude sine waves at the same frequency" xmlns="http://www.w3.org/2000/svg" class="w-full h-auto">
+  <rect width="640" height="160" rx="10" fill="#18181b" />
+  <line x1="20" y1="80" x2="620" y2="80" stroke="#27272a" stroke-width="1" stroke-dasharray="4 4" />
+  <path d="M20 80 C70 16, 120 16, 170 80 S270 144, 320 80 S420 16, 470 80 S570 144, 620 80" fill="none" stroke="#fbbf24" stroke-width="2.5" stroke-linecap="round" />
+  <path d="M20 80 C70 59, 120 59, 170 80 S270 101, 320 80 S420 59, 470 80 S570 101, 620 80" fill="none" stroke="#60a5fa" stroke-width="2.5" stroke-linecap="round" />
+  <text x="20" y="24" fill="#fbbf24" font-size="12" font-family="ui-sans-serif, system-ui, sans-serif">High amplitude (taller peaks — louder)</text>
+  <text x="20" y="148" fill="#60a5fa" font-size="12" font-family="ui-sans-serif, system-ui, sans-serif">Low amplitude (shorter peaks — quieter, same pitch)</text>
+</svg>`;
+
 export const frequencyAndPitchLesson: Lesson = {
   id: 'frequency-and-pitch',
   title: 'Frequency & Pitch',
@@ -58,7 +85,7 @@ export const frequencyAndPitchLesson: Lesson = {
     {
       kind: 'callout',
       title: 'Pitch is logarithmic, not linear',
-      text: 'Moving up one octave always doubles the frequency. The jump from 110 Hz to 220 Hz sounds like the exact same musical interval as jumping from 440 Hz to 880 Hz, even though the second step adds four times as many Hertz.',
+      text: 'Moving up one octave always doubles the frequency. The jump from 110 Hz to 220 Hz sounds like the exact same musical interval as jumping from 440 Hz to 880 Hz, even though the second jump adds four times as many Hertz.',
     },
     {
       kind: 'diagram',
@@ -135,10 +162,183 @@ export const frequencyAndPitchLesson: Lesson = {
   ],
 };
 
+export const waveformsAndTimbreLesson: Lesson = {
+  id: 'waveforms-and-timbre',
+  title: 'Waveforms & Timbre',
+  summary:
+    'Hear and see why a sine, triangle, square, and sawtooth wave at the exact same pitch still have distinct tonal characters.',
+  explainer: [
+    {
+      kind: 'paragraph',
+      text: 'Two instruments playing the exact same 220 Hz note share the same pitch, yet you can instantly tell them apart. That tonal color is called timbre, and it comes from the shape of the repeating waveform — specifically, which overtones (harmonics) sit above the fundamental frequency.',
+    },
+    {
+      kind: 'diagram',
+      title: 'Four Classic Waveforms (2 Cycles Each)',
+      caption:
+        'Each shape repeats at the exact same rate, so pitch is identical — only the harmonic recipe changes.',
+      svg: fourWaveformsSvg,
+    },
+    {
+      kind: 'callout',
+      title: 'Harmonics shape brightness',
+      text: 'A sine wave contains only the fundamental frequency. Triangle waves add gentle odd harmonics, square waves carry strong odd harmonics for a hollow bite, and sawtooth waves include both even and odd harmonics for a bright, buzzy tone.',
+    },
+  ],
+  widgets: [
+    {
+      id: 'waveform-switcher',
+      title: 'Waveform Switcher',
+      description:
+        'Hold a constant 220 Hz pitch and toggle between sine, triangle, square, and sawtooth waves to compare timbre.',
+      component: WaveformWidget,
+    },
+  ],
+  knowledgeChecks: [
+    {
+      id: 'waveform-pure-tone',
+      prompt: 'Which waveform consists of a pure fundamental with no added overtones?',
+      options: [
+        {
+          id: 'sine',
+          label: 'A sine wave — fundamental with no added overtones',
+          feedback: 'Correct — a sine wave is a single frequency with zero extra harmonics.',
+        },
+        {
+          id: 'sawtooth',
+          label: 'A sawtooth wave',
+          feedback: 'Not quite — sawtooth waves are rich with both even and odd harmonics.',
+        },
+        {
+          id: 'square',
+          label: 'A square wave',
+          feedback: 'Not quite — square waves carry strong odd harmonics that create a hollow tone.',
+        },
+        {
+          id: 'triangle',
+          label: 'A triangle wave',
+          feedback: 'Close, though triangle waves still add soft odd harmonics above the fundamental.',
+        },
+      ],
+      correctOptionId: 'sine',
+    },
+    {
+      id: 'waveform-timbre-cause',
+      prompt: 'Why does a square wave sound brighter and harsher than a sine wave at the same 220 Hz pitch?',
+      options: [
+        {
+          id: 'harmonic-overtones',
+          label: 'Its sharp corners add strong harmonic overtones above the fundamental',
+          feedback: 'Correct — timbre comes from the extra harmonics riding above the shared fundamental pitch.',
+        },
+        {
+          id: 'higher-frequency',
+          label: 'It vibrates at a higher fundamental frequency',
+          feedback: 'Not quite — both waves are at 220 Hz, so their fundamental pitch is identical.',
+        },
+        {
+          id: 'longer-duration',
+          label: 'Each cycle lasts longer than a sine cycle',
+          feedback: 'Not quite — if the cycle lasted longer, the pitch would be lower.',
+        },
+      ],
+      correctOptionId: 'harmonic-overtones',
+    },
+  ],
+};
+
+export const amplitudeAndLoudnessLesson: Lesson = {
+  id: 'amplitude-and-loudness',
+  title: 'Amplitude & Loudness',
+  summary:
+    'Connect wave height (amplitude) to perceived loudness while keeping frequency and pitch unchanged.',
+  explainer: [
+    {
+      kind: 'paragraph',
+      text: 'While frequency counts how fast a wave repeats left-to-right, amplitude measures how far the wave rises above and drops below its resting centerline. Greater peak displacement moves more air pressure and generally sounds louder to our ears.',
+    },
+    {
+      kind: 'diagram',
+      title: 'Low vs. High Amplitude at the Same Frequency',
+      caption:
+        'Both waves complete two full cycles in the same time window, so pitch stays constant while peak height changes loudness.',
+      svg: amplitudeComparisonSvg,
+    },
+    {
+      kind: 'callout',
+      title: 'Amplitude vs. perceived loudness',
+      text: 'Our ears do not perceive amplitude linearly — small changes at quiet levels can feel dramatic, and large changes near high levels feel smaller. Next, Module 2 introduces decibels (dB) to measure level changes in a way that matches human hearing.',
+    },
+  ],
+  widgets: [
+    {
+      id: 'loudness-demo',
+      title: 'Amplitude & Loudness Demo',
+      description:
+        'Slide amplitude from silent to maximum demo level to watch wave height and perceived loudness move together.',
+      component: LoudnessWidget,
+    },
+  ],
+  knowledgeChecks: [
+    {
+      id: 'amplitude-definition',
+      prompt: 'What does a sound wave’s amplitude measure?',
+      options: [
+        {
+          id: 'peak-displacement',
+          label: 'Its peak displacement from the centerline',
+          feedback: 'Correct — taller peaks above and below zero represent greater amplitude.',
+        },
+        {
+          id: 'cycles-count',
+          label: 'How many cycles finish each second',
+          feedback: 'Not quite — cycles per second is frequency (Hz), which determines pitch.',
+        },
+        {
+          id: 'harmonic-count',
+          label: 'How many overtones sit above the fundamental',
+          feedback: 'Not quite — overtone balance determines timbre rather than amplitude.',
+        },
+      ],
+      correctOptionId: 'peak-displacement',
+    },
+    {
+      id: 'amplitude-height-effect',
+      prompt: 'If you keep frequency fixed and double a wave’s height on a visualizer, you hear:',
+      options: [
+        {
+          id: 'louder-same-pitch',
+          label: 'Higher amplitude and louder playback at the same pitch',
+          feedback: 'Correct — changing height affects amplitude and loudness without changing frequency or pitch.',
+        },
+        {
+          id: 'one-octave-higher',
+          label: 'A pitch one octave higher',
+          feedback: 'Not quite — doubling frequency raises pitch by an octave; doubling height increases amplitude.',
+        },
+        {
+          id: 'different-waveform',
+          label: 'A switch from a sine wave to a square wave',
+          feedback: 'Not quite — scaling height uniformly leaves the wave shape and timbre intact.',
+        },
+      ],
+      correctOptionId: 'louder-same-pitch',
+    },
+  ],
+};
+
 export const whatIsSoundModule: Module = {
   id: 'what-is-sound',
   title: 'What is Sound?',
   description:
     'Learn the core physics behind audio signals — frequency, waveforms, and amplitude — in a DAW-agnostic way.',
-  lessons: [frequencyAndPitchLesson],
+  lessons: [frequencyAndPitchLesson, waveformsAndTimbreLesson, amplitudeAndLoudnessLesson],
+  completionAward: {
+    xp: 100,
+    badge: {
+      id: 'sound-foundations',
+      name: 'Sound Foundations',
+      description: 'Complete every Lesson in the "What is Sound?" Module.',
+    },
+  },
 };
