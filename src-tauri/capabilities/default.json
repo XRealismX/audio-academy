@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "Default capabilities for Audio Academy",
+  "windows": ["main"],
+  "permissions": ["core:default", "log:default", "store:default"]
+}
