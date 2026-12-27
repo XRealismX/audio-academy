@@ -267,15 +267,15 @@ export const amplitudeAndLoudnessLesson: Lesson = {
     {
       kind: 'callout',
       title: 'Amplitude vs. perceived loudness',
-      text: 'Our ears do not perceive amplitude linearly — small changes at quiet levels can feel dramatic, and large changes near high levels feel smaller. Next, Module 2 introduces decibels (dB) to measure level changes in a way that matches human hearing.',
+      text: 'Our ears do not perceive amplitude linearly — small changes at quiet levels can feel dramatic, and large changes near high levels feel smaller. Decibels (dB) measure level changes in a way that matches human hearing.',
     },
   ],
   widgets: [
     {
-      id: 'loudness-demo',
-      title: 'Amplitude & Loudness Demo',
+      id: 'loudness-control',
+      title: 'Amplitude & Loudness Control',
       description:
-        'Slide amplitude from silent to maximum demo level to watch wave height and perceived loudness move together.',
+        'Slide amplitude from silent to maximum output level to watch wave height and perceived loudness move together.',
       component: LoudnessWidget,
     },
   ],

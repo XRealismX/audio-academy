@@ -1,15 +1,11 @@
-import type { Module } from '../content/schema';
+import type { BadgeDefinition, Module } from '../content/schema';
+
+export type { BadgeDefinition };
 
 export const PROGRESS_SCHEMA_VERSION = 1;
 export const XP_PER_KNOWLEDGE_CHECK = 10;
 export const LESSON_COMPLETION_BONUS_XP = 40;
 export const FIRST_STEPS_BADGE_ID = 'first-steps';
-
-export interface BadgeDefinition {
-  readonly id: string;
-  readonly name: string;
-  readonly description: string;
-}
 
 export const FIRST_STEPS_BADGE: BadgeDefinition = {
   id: FIRST_STEPS_BADGE_ID,
@@ -168,6 +164,7 @@ export function recordLessonCompletion(
     if (
       module.lessons.length > 0 &&
       !badgeIds.has(badgeId) &&
+      module.lessons.some((lesson) => lesson.id === input.lessonId) &&
       module.lessons.every((lesson) => completedLessonIds.has(lesson.id))
     ) {
       xpAwarded += module.completionAward.xp;

@@ -8,13 +8,13 @@ describe('LoudnessWidget', () => {
     const rig = createFakeAudioRig();
     render(LoudnessWidget, {
       props: {
-        title: 'Amplitude & Loudness Demo',
+        title: 'Amplitude & Loudness Control',
         description: 'Adjust wave height to hear perceived loudness change.',
         audioService: rig.audioService,
       },
     });
 
-    expect(screen.getByText('Amplitude & Loudness Demo')).toBeInTheDocument();
+    expect(screen.getByText('Amplitude & Loudness Control')).toBeInTheDocument();
     const slider = screen.getByRole('slider', { name: /amplitude/i });
     expect(slider).toHaveAttribute('min', '0');
     expect(slider).toHaveAttribute('max', '100');
@@ -28,7 +28,7 @@ describe('LoudnessWidget', () => {
     const rig = createFakeAudioRig();
     const { unmount } = render(LoudnessWidget, {
       props: {
-        title: 'Amplitude & Loudness Demo',
+        title: 'Amplitude & Loudness Control',
         description: 'Hear loudness change.',
         audioService: rig.audioService,
       },

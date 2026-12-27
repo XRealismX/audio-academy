@@ -37,7 +37,7 @@ export interface Lesson {
   readonly knowledgeChecks: readonly KnowledgeCheck[];
 }
 
-export interface ModuleBadgeReward {
+export interface BadgeDefinition {
   readonly id: string;
   readonly name: string;
   readonly description: string;
@@ -45,7 +45,7 @@ export interface ModuleBadgeReward {
 
 export interface ModuleCompletionAward {
   readonly xp: number;
-  readonly badge: ModuleBadgeReward;
+  readonly badge: BadgeDefinition;
 }
 
 export interface Module {

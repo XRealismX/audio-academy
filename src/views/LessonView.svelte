@@ -66,7 +66,7 @@
       <span class="font-semibold">+{lastAward.xpAwarded} XP earned</span>
       {#if lastAward.newlyUnlockedBadges.length > 0}
         <span class="ml-2 text-zinc-200">
-          · Unlocked Badge: {lastAward.newlyUnlockedBadges
+          · Unlocked Badge{lastAward.newlyUnlockedBadges.length > 1 ? 's' : ''}: {lastAward.newlyUnlockedBadges
             .map((badge) => badgeNameById.get(badge.badgeId) ?? badge.badgeId)
             .join(', ')}
         </span>
