@@ -15,6 +15,9 @@ describe('LessonEngine', () => {
     expect(screen.getByText(/repeating waves of compression/i)).toBeInTheDocument();
     expect(container.querySelectorAll('svg').length).toBeGreaterThanOrEqual(2);
     expect(screen.getByText('Oscillator & Waveform Visualizer')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /play/i })).toBeInTheDocument();
+    expect(screen.getByRole('slider', { name: /frequency/i })).toBeInTheDocument();
+    expect(screen.queryByText('Placeholder')).not.toBeInTheDocument();
     expect(
       screen.getByText(/What does a sound wave’s frequency in Hertz/i),
     ).toBeInTheDocument();

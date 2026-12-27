@@ -1,3 +1,4 @@
+import OscillatorWidget from '../../components/widgets/OscillatorWidget.svelte';
 import type { Lesson, Module } from '../../lib/content/schema';
 
 const lowVsHighFrequencySvg = `<svg viewBox="0 0 640 180" role="img" aria-label="Comparison of a low-frequency sine wave and a high-frequency sine wave over the same time window" xmlns="http://www.w3.org/2000/svg" class="w-full h-auto">
@@ -73,6 +74,7 @@ export const frequencyAndPitchLesson: Lesson = {
       title: 'Oscillator & Waveform Visualizer',
       description:
         'Sweep frequency in Hz to hear pitch change and watch the live waveform update in real time.',
+      component: OscillatorWidget,
     },
   ],
   knowledgeChecks: [
