@@ -22,7 +22,7 @@ Built with **Tauri v2**, **Svelte 5**, **TypeScript**, **Vite**, **Tailwind CSS 
 - **Library**: Free-browse view of every Module and Lesson, ignoring Path unlock order. Completing a Lesson from Library awards the same XP and Badges.
 - **Local Progress**:
   - Persists locally on disk via `tauri-plugin-store` in `progress.json` (key `profile`, `schemaVersion: 1`). When running outside Tauri (such as `npm run dev`), it falls back to `localStorage`.
-  - **XP**: `10 XP` per Knowledge Check plus `40 XP` Lesson completion bonus, plus Module completion bonuses (`+100 XP` each).
+  - **XP**: Awarded on Lesson completion — `10 XP` per Knowledge Check plus `40 XP` completion bonus, plus Module completion bonuses (`+100 XP` each).
   - **Badges**: *First Steps* (first completed Lesson), *Sound Foundations*, *Level Headed*, and *Pathfinder*.
   - **Profile view**: Displays earned XP, completed Lessons, Badges, and a **Reset progress** action.
 - **Dark-only desktop shell** with real-time Web Audio API synthesis and visualization (no native DSP).
@@ -37,10 +37,10 @@ Built with **Tauri v2**, **Svelte 5**, **TypeScript**, **Vite**, **Tailwind CSS 
 
 ## Prerequisites
 
-- **Node.js** 24+ and **npm**
+- **Node.js** 24+ (matching `@types/node`) and **npm**
 - **Rust** pinned to `1.101.0` via [`rust-toolchain.toml`](rust-toolchain.toml) (managed automatically by `rustup`)
 - **Windows**:
-  - Visual Studio Build Tools 2022 with the **Desktop development with C++** workload (so `vcvars64.bat` / MSVC linker is available)
+  - Visual Studio 2022 (Community or Build Tools) with the **Desktop development with C++** workload (so `vcvars64.bat` / MSVC linker is available)
   - Microsoft Edge WebView2 Runtime
 - **macOS / Linux**: Standard Tauri v2 system prerequisites for your platform.
 
@@ -55,6 +55,7 @@ npm install
 ### Verification & web build
 
 ```sh
+npm run dev     # Frontend-only Vite dev server (uses localStorage fallback)
 npm run check   # Svelte + TypeScript checks
 npm test        # Vitest suite (unit + component)
 npm run build   # Vite production bundle -> dist/
@@ -66,16 +67,18 @@ npm run build   # Vite production bundle -> dist/
 npx tauri dev
 ```
 
-On Windows, run `cargo` / `tauri` commands inside a Visual Studio 2022 x64 environment if `link.exe` is not already on your `PATH`:
+On Windows, run `cargo` / `tauri` commands inside a Visual Studio 2022 x64 `cmd.exe` environment if `link.exe` is not already on your `PATH` (adjust the `vcvars64.bat` path if using Build Tools under `C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\`):
 
 ```bat
-cmd /c "call ""C:\Program Files\Microsoft Visual Studio\2022\Community\VC\Auxiliary\Build\vcvars64.bat"" >nul && npx tauri dev"
+call "C:\Program Files\Microsoft Visual Studio\2022\Community\VC\Auxiliary\Build\vcvars64.bat" >nul && npx tauri dev
 ```
 
 ### Windows NSIS installer build
 
+`src-tauri/tauri.conf.json` keeps `"targets": "all"`; pass `--bundles nsis` to build only the Windows NSIS installer:
+
 ```bat
-cmd /c "call ""C:\Program Files\Microsoft Visual Studio\2022\Community\VC\Auxiliary\Build\vcvars64.bat"" >nul && npx tauri build --bundles nsis"
+call "C:\Program Files\Microsoft Visual Studio\2022\Community\VC\Auxiliary\Build\vcvars64.bat" >nul && npx tauri build --bundles nsis
 ```
 
 The installer is written to:
