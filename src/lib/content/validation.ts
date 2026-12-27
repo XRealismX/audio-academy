@@ -1,0 +1,47 @@
+import type { Module } from './schema';
+
+export function validateModule(module: Module): readonly string[] {
+  const errors: string[] = [];
+
+  for (const lesson of module.lessons) {
+    for (const block of lesson.explainer) {
+      if (block.kind === 'diagram' && !block.svg.trim().toLowerCase().includes('<svg')) {
+        errors.push(`Lesson "${lesson.id}" diagram "${block.title}" is missing <svg> markup.`);
+      }
+    }
+
+    if (lesson.knowledgeChecks.length === 0) {
+      errors.push(`Lesson "${lesson.id}" must include at least one Knowledge Check.`);
+    }
+
+    const seenCheckIds = new Set<string>();
+    for (const check of lesson.knowledgeChecks) {
+      if (seenCheckIds.has(check.id)) {
+        errors.push(`Lesson "${lesson.id}" has duplicate Knowledge Check ID "${check.id}".`);
+      }
+      seenCheckIds.add(check.id);
+
+      const optionIds = new Set<string>();
+      for (const option of check.options) {
+        if (optionIds.has(option.id)) {
+          errors.push(`Knowledge Check "${check.id}" has duplicate option ID "${option.id}".`);
+        }
+        optionIds.add(option.id);
+
+        if (option.feedback.trim().length === 0) {
+          errors.push(
+            `Knowledge Check "${check.id}" option "${option.id}" must include non-empty feedback.`,
+          );
+        }
+      }
+
+      if (!optionIds.has(check.correctOptionId)) {
+        errors.push(
+          `Knowledge Check "${check.id}" correctOptionId "${check.correctOptionId}" does not match any option.`,
+        );
+      }
+    }
+  }
+
+  return errors;
+}

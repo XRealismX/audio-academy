@@ -1,0 +1,117 @@
+import { fireEvent, render, screen } from '@testing-library/svelte';
+import { describe, expect, it } from 'vitest';
+import { frequencyAndPitchLesson } from '../content/modules/what-is-sound';
+import type { Lesson } from '../lib/content/schema';
+import TestWidget from './__fixtures__/TestWidget.svelte';
+import LessonEngine from './LessonEngine.svelte';
+
+describe('LessonEngine', () => {
+  it('renders explainer, Widget slot, and Knowledge Checks in order from Lesson content', () => {
+    const { container } = render(LessonEngine, {
+      props: { lesson: frequencyAndPitchLesson },
+    });
+
+    expect(screen.getByRole('heading', { name: 'Frequency & Pitch' })).toBeInTheDocument();
+    expect(screen.getByText(/repeating waves of compression/i)).toBeInTheDocument();
+    expect(container.querySelectorAll('svg').length).toBeGreaterThanOrEqual(2);
+    expect(screen.getByText('Oscillator & Waveform Visualizer')).toBeInTheDocument();
+    expect(
+      screen.getByText(/What does a sound wave’s frequency in Hertz/i),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/raise a tone from 440 Hz to 880 Hz/i),
+    ).toBeInTheDocument();
+
+    const explainerSection = screen.getByRole('region', { name: /explainer/i });
+    const widgetsSection = screen.getByRole('region', { name: /interactive widgets/i });
+    const checksSection = screen.getByRole('region', { name: /knowledge checks/i });
+
+    expect(
+      explainerSection.compareDocumentPosition(widgetsSection) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    expect(
+      widgetsSection.compareDocumentPosition(checksSection) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+  });
+
+  it('shows corrective feedback on wrong answers and requires both checks to pass to complete the Lesson', async () => {
+    render(LessonEngine, {
+      props: { lesson: frequencyAndPitchLesson },
+    });
+
+    expect(screen.queryByText(/lesson complete/i)).not.toBeInTheDocument();
+
+    // Wrong answer on Check 1
+    await fireEvent.click(screen.getByRole('button', { name: /how loud the sound feels/i }));
+    expect(screen.getByText(/loudness relates to amplitude/i)).toBeInTheDocument();
+    expect(screen.queryByText(/lesson complete/i)).not.toBeInTheDocument();
+
+    // Correct answer on Check 1 (still incomplete until Check 2 passes)
+    await fireEvent.click(screen.getByRole('button', { name: /how many full vibration cycles/i }));
+    expect(screen.getByText(/1 Hz means one full cycle per second/i)).toBeInTheDocument();
+    expect(screen.getByText(/1 of 2 checks passed/i)).toBeInTheDocument();
+    expect(screen.queryByText(/lesson complete/i)).not.toBeInTheDocument();
+
+    // Correct answer on Check 2 completes the Lesson
+    await fireEvent.click(screen.getByRole('button', { name: /it rises by one octave/i }));
+    expect(screen.getByText(/doubling frequency always moves the pitch up/i)).toBeInTheDocument();
+    expect(screen.getByText(/2 of 2 checks passed/i)).toBeInTheDocument();
+    expect(screen.getByText(/lesson complete/i)).toBeInTheDocument();
+  });
+
+  it('renders a different conforming Lesson and custom Widget with zero engine changes', async () => {
+    const customLesson: Lesson = {
+      id: 'synthetic-amplitude',
+      title: 'Amplitude Basics',
+      summary: 'Synthetic Lesson verifying generic rendering.',
+      explainer: [
+        { kind: 'paragraph', text: 'Amplitude describes how far a wave moves from rest.' },
+        {
+          kind: 'diagram',
+          title: 'Peak amplitude',
+          caption: 'Tall waves carry more energy.',
+          svg: '<svg viewBox="0 0 100 40"><path d="M0 20 L25 2 L75 38 L100 20" /></svg>',
+        },
+      ],
+      widgets: [
+        {
+          id: 'custom-meter',
+          title: 'Custom Level Widget',
+          description: 'Rendered directly into the Widget slot.',
+          component: TestWidget,
+        },
+      ],
+      knowledgeChecks: [
+        {
+          id: 'amp-1',
+          prompt: 'Which property corresponds most closely to loudness?',
+          options: [
+            { id: 'amplitude', label: 'Amplitude', feedback: 'Yes — amplitude maps to loudness.' },
+            { id: 'phase', label: 'Phase', feedback: 'Phase describes timing offset, not loudness.' },
+          ],
+          correctOptionId: 'amplitude',
+        },
+        {
+          id: 'amp-2',
+          prompt: 'A taller waveform usually has:',
+          options: [
+            { id: 'higher-peak', label: 'Higher peak level', feedback: 'Right — taller equals higher peak.' },
+            { id: 'higher-pitch', label: 'Higher pitch', feedback: 'Pitch comes from frequency, not height.' },
+          ],
+          correctOptionId: 'higher-peak',
+        },
+      ],
+    };
+
+    render(LessonEngine, { props: { lesson: customLesson } });
+
+    expect(screen.getByRole('heading', { name: 'Amplitude Basics' })).toBeInTheDocument();
+    expect(screen.getByTestId('custom-widget')).toHaveTextContent('Custom Level Widget');
+    expect(screen.queryByText('Placeholder')).not.toBeInTheDocument();
+
+    await fireEvent.click(screen.getByRole('button', { name: 'Amplitude' }));
+    await fireEvent.click(screen.getByRole('button', { name: 'Higher peak level' }));
+
+    expect(screen.getByText(/lesson complete/i)).toBeInTheDocument();
+  });
+});

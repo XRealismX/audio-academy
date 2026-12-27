@@ -1,0 +1,133 @@
+<script lang="ts">
+  import {
+    evaluateKnowledgeCheck,
+    isLessonComplete,
+    type CheckAttemptResult,
+  } from '../lib/content/evaluation';
+  import type { KnowledgeCheck, Lesson } from '../lib/content/schema';
+  import StubWidget from './StubWidget.svelte';
+
+  interface Props {
+    readonly lesson: Lesson;
+  }
+
+  let { lesson }: Props = $props();
+  let attempts = $state<Record<string, CheckAttemptResult>>({});
+  let trackedLessonId = $state<string | undefined>(undefined);
+
+  $effect(() => {
+    if (lesson.id !== trackedLessonId) {
+      trackedLessonId = lesson.id;
+      attempts = {};
+    }
+  });
+
+  let passedCount = $derived(
+    lesson.knowledgeChecks.filter((check) => attempts[check.id]?.isCorrect === true).length,
+  );
+  let complete = $derived(isLessonComplete(lesson, attempts));
+
+  function handleSelectOption(check: KnowledgeCheck, optionId: string) {
+    attempts[check.id] = evaluateKnowledgeCheck(check, optionId);
+  }
+
+  function optionClasses(attempt: CheckAttemptResult | undefined, optionId: string): string {
+    if (attempt?.selectedOptionId !== optionId) {
+      return 'border-zinc-700 bg-zinc-950/60 text-zinc-200 hover:border-zinc-500 hover:bg-zinc-800/70';
+    }
+    return attempt.isCorrect
+      ? 'border-emerald-500/70 bg-emerald-500/15 text-emerald-100'
+      : 'border-red-500/70 bg-red-500/15 text-red-100';
+  }
+</script>
+
+<article class="mx-auto max-w-3xl space-y-10">
+  <header class="space-y-2 border-b border-zinc-800 pb-6">
+    <p class="text-xs font-medium uppercase tracking-widest text-amber-400">Lesson</p>
+    <h1 class="text-3xl font-semibold tracking-tight text-zinc-100">{lesson.title}</h1>
+    <p class="text-sm leading-relaxed text-zinc-400">{lesson.summary}</p>
+  </header>
+
+  <section aria-labelledby="explainer-heading" class="space-y-5">
+    <h2 id="explainer-heading" class="text-lg font-semibold text-zinc-100">Explainer</h2>
+    {#each lesson.explainer as block, index (index)}
+      {#if block.kind === 'paragraph'}
+        <p class="text-sm leading-7 text-zinc-300">{block.text}</p>
+      {:else if block.kind === 'callout'}
+        <div class="rounded-xl border border-amber-500/30 bg-amber-500/5 p-5">
+          <h3 class="text-sm font-semibold text-amber-300">{block.title}</h3>
+          <p class="mt-1.5 text-sm leading-6 text-zinc-300">{block.text}</p>
+        </div>
+      {:else if block.kind === 'diagram'}
+        <figure class="space-y-2.5 rounded-xl border border-zinc-800 bg-zinc-900/60 p-4">
+          <div class="text-xs font-medium uppercase tracking-wide text-zinc-400">{block.title}</div>
+          <div class="overflow-hidden rounded-lg">
+            <!-- Inline SVG authored in typed TS content modules (ADR 0003) -->
+            {@html block.svg}
+          </div>
+          <figcaption class="text-xs leading-5 text-zinc-400">{block.caption}</figcaption>
+        </figure>
+      {/if}
+    {/each}
+  </section>
+
+  <section aria-labelledby="widgets-heading" class="space-y-4">
+    <h2 id="widgets-heading" class="text-lg font-semibold text-zinc-100">Interactive Widgets</h2>
+    {#each lesson.widgets as slot (slot.id)}
+      {#if slot.component}
+        <slot.component title={slot.title} description={slot.description} />
+      {:else}
+        <StubWidget title={slot.title} description={slot.description} />
+      {/if}
+    {/each}
+  </section>
+
+  <section aria-labelledby="checks-heading" class="space-y-5">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <h2 id="checks-heading" class="text-lg font-semibold text-zinc-100">Knowledge Checks</h2>
+      <p class="text-xs font-medium text-zinc-400">
+        {passedCount} of {lesson.knowledgeChecks.length} checks passed
+      </p>
+    </div>
+
+    {#each lesson.knowledgeChecks as check (check.id)}
+      <fieldset class="space-y-3 rounded-xl border border-zinc-800 bg-zinc-900/60 p-5">
+        <legend class="px-1 text-sm font-medium text-zinc-100">{check.prompt}</legend>
+        <div class="grid gap-2">
+          {#each check.options as option (option.id)}
+            <button
+              type="button"
+              onclick={() => handleSelectOption(check, option.id)}
+              aria-pressed={attempts[check.id]?.selectedOptionId === option.id}
+              class="rounded-lg border px-4 py-2.5 text-left text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-400 {optionClasses(
+                attempts[check.id],
+                option.id,
+              )}"
+            >
+              {option.label}
+            </button>
+          {/each}
+        </div>
+        {#if attempts[check.id]}
+          <p
+            role="status"
+            class="rounded-lg border px-3.5 py-2.5 text-sm {attempts[check.id].isCorrect
+              ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-200'
+              : 'border-red-500/40 bg-red-500/10 text-red-200'}"
+          >
+            {attempts[check.id].feedback}
+          </p>
+        {/if}
+      </fieldset>
+    {/each}
+
+    {#if complete}
+      <div
+        role="status"
+        class="rounded-xl border border-emerald-500/50 bg-emerald-500/10 px-5 py-4 text-sm font-medium text-emerald-200"
+      >
+        Lesson complete — you passed every Knowledge Check.
+      </div>
+    {/if}
+  </section>
+</article>
