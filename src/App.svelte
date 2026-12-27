@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
+  import { onMount, type Component } from 'svelte';
   import { NAV_ITEMS, type ViewId } from './lib/navigation';
   import { initPlugins } from './lib/plugins';
   import HomeView from './views/HomeView.svelte';
@@ -7,8 +7,16 @@
   import LessonView from './views/LessonView.svelte';
   import ProfileView from './views/ProfileView.svelte';
 
+  const VIEW_COMPONENTS: Record<ViewId, Component> = {
+    home: HomeView,
+    library: LibraryView,
+    lesson: LessonView,
+    profile: ProfileView,
+  };
+
   let activeView = $state<ViewId>('home');
   let pluginError = $state<string | null>(null);
+  let ActiveView = $derived(VIEW_COMPONENTS[activeView]);
 
   onMount(() => {
     void initPlugins().then((status) => {
@@ -19,7 +27,7 @@
   });
 </script>
 
-<div class="flex h-full bg-zinc-950 text-zinc-100">
+<div class="flex h-full">
   <aside class="flex w-60 shrink-0 flex-col border-r border-zinc-800 bg-zinc-900/40 p-4">
     <div class="mb-8 px-2">
       <div class="flex items-center gap-2.5">
@@ -62,14 +70,6 @@
       </div>
     {/if}
 
-    {#if activeView === 'home'}
-      <HomeView />
-    {:else if activeView === 'library'}
-      <LibraryView />
-    {:else if activeView === 'lesson'}
-      <LessonView />
-    {:else if activeView === 'profile'}
-      <ProfileView />
-    {/if}
+    <ActiveView />
   </main>
 </div>
