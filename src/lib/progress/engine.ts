@@ -1,5 +1,5 @@
-import { getOrderedPathLessons } from '../content/path';
-import type { BadgeDefinition, Module, Path } from '../content/schema';
+import { getOrderedPathLessons, isPathFullyResolved } from '../content/path';
+import type { BadgeDefinition, Lesson, Module, Path } from '../content/schema';
 
 export type { BadgeDefinition };
 
@@ -18,25 +18,23 @@ export function getBadgeDefinitions(
   modules: readonly Module[],
   paths: readonly Path[] = [],
 ): readonly BadgeDefinition[] {
-  const seen = new Set<string>([FIRST_STEPS_BADGE.id]);
-  const badges: BadgeDefinition[] = [FIRST_STEPS_BADGE];
+  const seen = new Set<string>();
+  const badges: BadgeDefinition[] = [];
 
-  for (const module of modules) {
-    const reward = module.completionAward.badge;
+  function addUnique(reward: BadgeDefinition): void {
     if (seen.has(reward.id)) {
-      continue;
+      return;
     }
     seen.add(reward.id);
     badges.push(reward);
   }
 
+  addUnique(FIRST_STEPS_BADGE);
+  for (const module of modules) {
+    addUnique(module.completionAward.badge);
+  }
   for (const path of paths) {
-    const reward = path.completionBadge;
-    if (seen.has(reward.id)) {
-      continue;
-    }
-    seen.add(reward.id);
-    badges.push(reward);
+    addUnique(path.completionBadge);
   }
 
   return badges;
@@ -173,32 +171,32 @@ export function recordLessonCompletion(
     badgeIds.add(FIRST_STEPS_BADGE_ID);
   }
 
-  for (const module of modules) {
-    const badgeId = module.completionAward.badge.id;
+  function tryUnlockMilestone(
+    badgeId: string,
+    lessons: readonly Lesson[],
+    bonusXp: number,
+  ): void {
     if (
-      module.lessons.length > 0 &&
+      lessons.length > 0 &&
       !badgeIds.has(badgeId) &&
-      module.lessons.some((lesson) => lesson.id === input.lessonId) &&
-      module.lessons.every((lesson) => completedLessonIds.has(lesson.id))
+      lessons.some((lesson) => lesson.id === input.lessonId) &&
+      lessons.every((lesson) => completedLessonIds.has(lesson.id))
     ) {
-      xpAwarded += module.completionAward.xp;
+      xpAwarded += bonusXp;
       newlyUnlockedBadges.push({ badgeId, unlockedAt: now });
       badgeIds.add(badgeId);
     }
   }
 
+  for (const module of modules) {
+    tryUnlockMilestone(module.completionAward.badge.id, module.lessons, module.completionAward.xp);
+  }
+
   for (const path of paths) {
-    const badgeId = path.completionBadge.id;
-    const orderedLessons = getOrderedPathLessons(path, modules);
-    if (
-      orderedLessons.length > 0 &&
-      !badgeIds.has(badgeId) &&
-      orderedLessons.some((lesson) => lesson.id === input.lessonId) &&
-      orderedLessons.every((lesson) => completedLessonIds.has(lesson.id))
-    ) {
-      newlyUnlockedBadges.push({ badgeId, unlockedAt: now });
-      badgeIds.add(badgeId);
+    if (!isPathFullyResolved(path, modules)) {
+      continue;
     }
+    tryUnlockMilestone(path.completionBadge.id, getOrderedPathLessons(path, modules), 0);
   }
 
   return {

@@ -84,7 +84,11 @@ describe('HomeView Path rendering and sequential unlock', () => {
     });
     expect(screen.getByText('6 of 6 Lessons completed')).toBeInTheDocument();
     expect(screen.getByTestId('path-badge-status')).toHaveTextContent('Unlocked');
-    expect(progress.badges.map((b) => b.badgeId)).toContain('pathfinder');
+    expect(progress.badges.filter((b) => b.badgeId === 'pathfinder')).toHaveLength(1);
+
+    const repeat = await progress.completeLesson(ALL_LESSONS[5]);
+    expect(repeat).toEqual({ xpAwarded: 0, newlyUnlockedBadges: [] });
+    expect(progress.badges.filter((b) => b.badgeId === 'pathfinder')).toHaveLength(1);
   });
 
   it('renders a different synthetic Path directly from data with reversed Module order', () => {

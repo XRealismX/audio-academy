@@ -4,14 +4,27 @@ export type LessonPathState = 'completed' | 'unlocked' | 'locked';
 
 export function resolvePathModules(path: Path, modules: readonly Module[]): readonly Module[] {
   const moduleById = new Map(modules.map((module) => [module.id, module]));
+  const seen = new Set<string>();
   const ordered: Module[] = [];
   for (const moduleId of path.moduleIds) {
+    if (seen.has(moduleId)) {
+      continue;
+    }
+    seen.add(moduleId);
     const found = moduleById.get(moduleId);
     if (found) {
       ordered.push(found);
     }
   }
   return ordered;
+}
+
+export function isPathFullyResolved(path: Path, modules: readonly Module[]): boolean {
+  if (path.moduleIds.length === 0) {
+    return false;
+  }
+  const availableIds = new Set(modules.map((module) => module.id));
+  return path.moduleIds.every((moduleId) => availableIds.has(moduleId));
 }
 
 export function getOrderedPathLessons(path: Path, modules: readonly Module[]): readonly Lesson[] {
