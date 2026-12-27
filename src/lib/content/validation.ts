@@ -5,8 +5,11 @@ export function validateModule(module: Module): readonly string[] {
 
   for (const lesson of module.lessons) {
     for (const block of lesson.explainer) {
-      if (block.kind === 'diagram' && !block.svg.trim().toLowerCase().includes('<svg')) {
-        errors.push(`Lesson "${lesson.id}" diagram "${block.title}" is missing <svg> markup.`);
+      if (block.kind === 'diagram') {
+        const markup = block.svg.trim().toLowerCase();
+        if (!markup.startsWith('<svg') || !markup.endsWith('</svg>')) {
+          errors.push(`Lesson "${lesson.id}" diagram "${block.title}" is missing <svg> markup.`);
+        }
       }
     }
 

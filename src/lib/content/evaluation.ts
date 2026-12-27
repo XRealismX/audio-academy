@@ -26,13 +26,19 @@ export function evaluateKnowledgeCheck(
   };
 }
 
+export function countPassedChecks(
+  lesson: Lesson,
+  attempts: Readonly<Record<string, CheckAttemptResult | undefined>>,
+): number {
+  return lesson.knowledgeChecks.filter((check) => attempts[check.id]?.isCorrect === true).length;
+}
+
 export function isLessonComplete(
   lesson: Lesson,
   attempts: Readonly<Record<string, CheckAttemptResult | undefined>>,
 ): boolean {
-  if (lesson.knowledgeChecks.length === 0) {
-    return false;
-  }
-
-  return lesson.knowledgeChecks.every((check) => attempts[check.id]?.isCorrect === true);
+  return (
+    lesson.knowledgeChecks.length > 0 &&
+    countPassedChecks(lesson, attempts) === lesson.knowledgeChecks.length
+  );
 }

@@ -10,10 +10,8 @@ export interface WidgetProps {
   readonly description: string;
 }
 
-export interface WidgetSlot {
+export interface WidgetSlot extends WidgetProps {
   readonly id: string;
-  readonly title: string;
-  readonly description: string;
   readonly component?: Component<WidgetProps>;
 }
 

@@ -2,12 +2,12 @@ import type { Lesson, Module } from '../../lib/content/schema';
 
 const lowVsHighFrequencySvg = `<svg viewBox="0 0 640 180" role="img" aria-label="Comparison of a low-frequency sine wave and a high-frequency sine wave over the same time window" xmlns="http://www.w3.org/2000/svg" class="w-full h-auto">
   <rect width="640" height="180" rx="10" fill="#18181b" />
-  <line x1="24" y1="52" x2="616" y2="52" stroke="#27272a" stroke-width="1" stroke-dasharray="4 4" />
-  <line x1="24" y1="128" x2="616" y2="128" stroke="#27272a" stroke-width="1" stroke-dasharray="4 4" />
-  <text x="24" y="24" fill="#a1a1aa" font-size="12" font-family="ui-sans-serif, system-ui, sans-serif">Low frequency (2 cycles) — lower pitch</text>
-  <path d="M24 52 C61 18, 98 18, 135 52 S209 86, 246 52 S320 18, 357 52 S431 86, 468 52 S542 18, 579 52 L616 52" fill="none" stroke="#60a5fa" stroke-width="2.5" stroke-linecap="round" />
-  <text x="24" y="100" fill="#a1a1aa" font-size="12" font-family="ui-sans-serif, system-ui, sans-serif">High frequency (6 cycles) — higher pitch</text>
-  <path d="M24 128 C48 96, 73 96, 98 128 S147 160, 172 128 S221 96, 246 128 S295 160, 320 128 S369 96, 394 128 S443 160, 468 128 S517 96, 542 128 S591 160, 616 128" fill="none" stroke="#fbbf24" stroke-width="2.5" stroke-linecap="round" />
+  <line x1="20" y1="52" x2="620" y2="52" stroke="#27272a" stroke-width="1" stroke-dasharray="4 4" />
+  <line x1="20" y1="128" x2="620" y2="128" stroke="#27272a" stroke-width="1" stroke-dasharray="4 4" />
+  <text x="20" y="24" fill="#a1a1aa" font-size="12" font-family="ui-sans-serif, system-ui, sans-serif">Low frequency (2 cycles) — lower pitch</text>
+  <path d="M20 52 C70 16, 120 16, 170 52 S270 88, 320 52 S420 16, 470 52 S570 88, 620 52" fill="none" stroke="#60a5fa" stroke-width="2.5" stroke-linecap="round" />
+  <text x="20" y="100" fill="#a1a1aa" font-size="12" font-family="ui-sans-serif, system-ui, sans-serif">High frequency (6 cycles) — higher pitch</text>
+  <path d="M20 128 C37 94, 53 94, 70 128 S103 162, 120 128 S153 94, 170 128 S203 162, 220 128 S253 94, 270 128 S303 162, 320 128 S353 94, 370 128 S403 162, 420 128 S453 94, 470 128 S503 162, 520 128 S553 94, 570 128 S603 162, 620 128" fill="none" stroke="#fbbf24" stroke-width="2.5" stroke-linecap="round" />
 </svg>`;
 
 const octaveDoublingSvg = `<svg viewBox="0 0 640 160" role="img" aria-label="Octave doubling from 110 Hz A2 to 220 Hz A3 to 440 Hz A4 to 880 Hz A5" xmlns="http://www.w3.org/2000/svg" class="w-full h-auto">

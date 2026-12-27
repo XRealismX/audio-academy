@@ -1,6 +1,6 @@
 <script lang="ts">
   import LessonEngine from '../components/LessonEngine.svelte';
-  import { frequencyAndPitchLesson } from '../content/modules/what-is-sound';
+  import { whatIsSoundModule } from '../content/modules/what-is-sound';
 </script>
 
-<LessonEngine lesson={frequencyAndPitchLesson} />
+<LessonEngine lesson={whatIsSoundModule.lessons[0]} />
