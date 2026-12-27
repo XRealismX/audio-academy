@@ -26,7 +26,7 @@
   });
 
   let driveDb = $state(CLEAN_DRIVE_DB);
-  let isClipping = $derived(driveDb > 0);
+  let isClipping = $derived(driveDb >= 0);
 
   function setDrive(nextDriveDb: number): void {
     driveDb = nextDriveDb;
@@ -46,22 +46,22 @@
         <button
           type="button"
           onclick={() => setDrive(CLEAN_DRIVE_DB)}
-          aria-pressed={!isClipping}
-          class="rounded-lg border px-3.5 py-2 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-400 {!isClipping
+          aria-pressed={driveDb === CLEAN_DRIVE_DB}
+          class="rounded-lg border px-3.5 py-2 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-400 {driveDb === CLEAN_DRIVE_DB
             ? 'border-emerald-500/60 bg-emerald-500/15 text-emerald-200'
             : 'border-zinc-700 bg-zinc-950/60 text-zinc-300 hover:border-zinc-500'}"
         >
-          Clean (-6 dB)
+          Clean ({formatDb(CLEAN_DRIVE_DB)})
         </button>
         <button
           type="button"
           onclick={() => setDrive(CLIPPED_DRIVE_DB)}
-          aria-pressed={isClipping}
-          class="rounded-lg border px-3.5 py-2 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-400 {isClipping
+          aria-pressed={driveDb === CLIPPED_DRIVE_DB}
+          class="rounded-lg border px-3.5 py-2 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-400 {driveDb === CLIPPED_DRIVE_DB
             ? 'border-red-500/60 bg-red-500/15 text-red-200'
             : 'border-zinc-700 bg-zinc-950/60 text-zinc-300 hover:border-zinc-500'}"
         >
-          Clipped (+9 dB)
+          Clipped ({formatDb(CLIPPED_DRIVE_DB)})
         </button>
       </div>
 

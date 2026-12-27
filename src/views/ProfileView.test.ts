@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/svelte';
 import { describe, expect, it } from 'vitest';
 import { MODULES } from '../content';
+import { gainAndDecibelsModule } from '../content/modules/gain-and-decibels';
 import { whatIsSoundModule } from '../content/modules/what-is-sound';
 import type { ProgressProfile } from '../lib/progress/engine';
 import type { ProgressStorage } from '../lib/progress/persistence';
@@ -119,6 +120,12 @@ describe('ProfileView and Lesson completion integration', () => {
     });
     lessonRender.unmount();
 
+    expect(progress.xp).toBe(280);
+    expect(progress.badges.map((b) => b.badgeId)).toEqual(['first-steps', 'level-headed']);
+
+    // Re-completing Module 2's final Lesson must not re-fire Level Headed or +100 XP
+    const repeatAward = await progress.completeLesson(gainAndDecibelsModule.lessons[2]);
+    expect(repeatAward).toEqual({ xpAwarded: 0, newlyUnlockedBadges: [] });
     expect(progress.xp).toBe(280);
     expect(progress.badges.map((b) => b.badgeId)).toEqual(['first-steps', 'level-headed']);
 

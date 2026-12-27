@@ -9,6 +9,26 @@
     readonly audioService?: AudioService;
   }
 
+  type MeterZone = 'healthy' | 'hot' | 'clipping';
+
+  const ZONE_STYLES: Record<MeterZone, { label: string; badgeClass: string; barClass: string }> = {
+    healthy: {
+      label: 'Healthy',
+      badgeClass: 'border-emerald-500/50 bg-emerald-500/15 text-emerald-300',
+      barClass: 'bg-emerald-400',
+    },
+    hot: {
+      label: 'Hot',
+      badgeClass: 'border-amber-400/50 bg-amber-400/15 text-amber-300',
+      barClass: 'bg-amber-400',
+    },
+    clipping: {
+      label: 'Clipping',
+      badgeClass: 'border-red-500/50 bg-red-500/15 text-red-300',
+      barClass: 'bg-red-500',
+    },
+  };
+
   const NOMINAL_SOURCE_DBFS = -18;
   const MIN_TRIM_DB = -12;
   const MAX_TRIM_DB = 24;
@@ -29,9 +49,10 @@
   let rawLevelDb = $derived(NOMINAL_SOURCE_DBFS + trimDb);
   let meterDb = $derived(Math.min(0, Math.max(MIN_DB, rawLevelDb)));
   let meterPercent = $derived(Math.round(((meterDb - MIN_DB) / (0 - MIN_DB)) * 100));
-  let zone = $derived<'healthy' | 'hot' | 'clipping'>(
+  let zone = $derived<MeterZone>(
     rawLevelDb >= 0 ? 'clipping' : rawLevelDb >= -6 ? 'hot' : 'healthy',
   );
+  let zoneStyle = $derived(ZONE_STYLES[zone]);
 
   function handleTrimInput(event: Event): void {
     const input = event.currentTarget as HTMLInputElement;
@@ -48,16 +69,10 @@
         <span class="font-medium text-zinc-300">Output Level Meter (source: {NOMINAL_SOURCE_DBFS} dBFS)</span>
         <div class="flex items-center gap-2">
           <span class="font-mono text-sm font-semibold text-zinc-100">
-            {formatDb(meterDb).replace(' dB', ' dBFS')}
+            {formatDb(meterDb, 'dBFS')}
           </span>
-          <span
-            class="rounded-full border px-2 py-0.5 text-[11px] font-medium {zone === 'clipping'
-              ? 'border-red-500/50 bg-red-500/15 text-red-300'
-              : zone === 'hot'
-                ? 'border-amber-400/50 bg-amber-400/15 text-amber-300'
-                : 'border-emerald-500/50 bg-emerald-500/15 text-emerald-300'}"
-          >
-            {zone === 'clipping' ? 'Clipping' : zone === 'hot' ? 'Hot' : 'Healthy'}
+          <span class="rounded-full border px-2 py-0.5 text-[11px] font-medium {zoneStyle.badgeClass}">
+            {zoneStyle.label}
           </span>
         </div>
       </div>
@@ -71,11 +86,7 @@
         class="h-3 w-full overflow-hidden rounded-full bg-zinc-800"
       >
         <div
-          class="h-full rounded-full transition-all {zone === 'clipping'
-            ? 'bg-red-500'
-            : zone === 'hot'
-              ? 'bg-amber-400'
-              : 'bg-emerald-400'}"
+          class="h-full rounded-full transition-all {zoneStyle.barClass}"
           style="width: {meterPercent}%"
         ></div>
       </div>

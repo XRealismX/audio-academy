@@ -151,6 +151,8 @@ export function createOscillatorController(
         const outNode = ctx.createGain();
         outNode.gain.value = SAFE_OUTPUT_GAIN;
 
+        // Tap analyser after amplitudeGain/waveShaper so amplitude and clipping show visibly
+        // while SAFE_OUTPUT_GAIN keeps speaker output comfortable.
         osc.connect(ampNode);
 
         if (clipping) {

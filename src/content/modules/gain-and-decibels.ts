@@ -287,7 +287,7 @@ export const clippingAndHeadroomLesson: Lesson = {
           feedback: 'Not quite — headroom measures level margin in dB, not frequency in Hz.',
         },
         {
-          id: 'number-of-widgets',
+          id: 'ring-out-duration',
           label: 'The length of time a sound rings out',
           feedback: 'Not quite — headroom is level margin below the clipping ceiling.',
         },
