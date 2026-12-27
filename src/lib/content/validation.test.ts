@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
+import { MODULES } from '../../content';
+import { gainAndDecibelsModule } from '../../content/modules/gain-and-decibels';
 import { whatIsSoundModule } from '../../content/modules/what-is-sound';
+import { FIRST_STEPS_BADGE_ID } from '../progress/engine';
 import { validateModule } from './validation';
 import type { Module } from './schema';
 
@@ -61,6 +64,34 @@ describe('validateModule', () => {
       expect(lesson.widgets[0].component).toBeDefined();
       expect(lesson.knowledgeChecks).toHaveLength(2);
     }
+  });
+
+  it('accepts the authored gainAndDecibelsModule with unique IDs across MODULES', () => {
+    expect(validateModule(gainAndDecibelsModule)).toEqual([]);
+    expect(gainAndDecibelsModule.lessons.map((entry) => entry.title)).toEqual([
+      'Decibels',
+      'Gain Staging',
+      'Clipping & Headroom',
+    ]);
+    expect(gainAndDecibelsModule.completionAward.xp).toBe(100);
+    expect(gainAndDecibelsModule.completionAward.badge.id).toBe('level-headed');
+
+    for (const lesson of gainAndDecibelsModule.lessons) {
+      expect(lesson.explainer.some((block) => block.kind === 'diagram')).toBe(true);
+      expect(lesson.widgets.length).toBeGreaterThanOrEqual(1);
+      expect(lesson.widgets[0].component).toBeDefined();
+      expect(lesson.knowledgeChecks).toHaveLength(2);
+    }
+
+    expect(MODULES).toContain(whatIsSoundModule);
+    expect(MODULES).toContain(gainAndDecibelsModule);
+
+    const lessonIds = MODULES.flatMap((module) => module.lessons.map((lesson) => lesson.id));
+    expect(new Set(lessonIds).size).toBe(lessonIds.length);
+
+    const badgeIds = MODULES.map((module) => module.completionAward.badge.id);
+    expect(new Set(badgeIds).size).toBe(badgeIds.length);
+    expect(badgeIds).not.toContain(FIRST_STEPS_BADGE_ID);
   });
 
   it('reports errors for invalid Module completionAward and duplicate Lesson IDs', () => {

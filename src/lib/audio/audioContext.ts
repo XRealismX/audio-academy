@@ -24,6 +24,10 @@ export interface AnalyserNodeLike extends AudioNodeLike {
   getFloatTimeDomainData(array: Float32Array<ArrayBuffer>): void;
 }
 
+export interface WaveShaperNodeLike extends AudioNodeLike {
+  curve: Float32Array<ArrayBuffer> | null;
+}
+
 export interface AudioContextLike {
   readonly state: AudioContextState;
   readonly currentTime: number;
@@ -32,6 +36,7 @@ export interface AudioContextLike {
   createOscillator(): OscillatorNodeLike;
   createGain(): GainNodeLike;
   createAnalyser(): AnalyserNodeLike;
+  createWaveShaper(): WaveShaperNodeLike;
 }
 
 export interface AudioService {

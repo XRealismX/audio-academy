@@ -1,0 +1,101 @@
+<script lang="ts">
+  import { sharedAudioService, type AudioService } from '../../lib/audio/audioContext';
+  import { dbToLinear, formatDb } from '../../lib/audio/levels';
+  import { createOscillatorController } from '../../lib/audio/oscillator';
+  import type { WidgetProps } from '../../lib/content/schema';
+  import AudioWidgetShell from './AudioWidgetShell.svelte';
+
+  interface Props extends WidgetProps {
+    readonly audioService?: AudioService;
+  }
+
+  const CLEAN_DRIVE_DB = -6;
+  const CLIPPED_DRIVE_DB = 9;
+  const MIN_DRIVE_DB = -12;
+  const MAX_DRIVE_DB = 12;
+
+  let { title, description, audioService }: Props = $props();
+  const driveInputId = $props.id();
+
+  // Captured once for the Widget's lifetime; falls back to the shared Web Audio service.
+  // svelte-ignore state_referenced_locally
+  const controller = createOscillatorController(audioService ?? sharedAudioService, {
+    frequencyHz: 220,
+    clipping: true,
+    amplitude: dbToLinear(CLEAN_DRIVE_DB),
+  });
+
+  let driveDb = $state(CLEAN_DRIVE_DB);
+  let isClipping = $derived(driveDb > 0);
+
+  function setDrive(nextDriveDb: number): void {
+    driveDb = nextDriveDb;
+    controller.setAmplitude(dbToLinear(nextDriveDb));
+  }
+
+  function handleDriveInput(event: Event): void {
+    const input = event.currentTarget as HTMLInputElement;
+    setDrive(Number(input.value));
+  }
+</script>
+
+<AudioWidgetShell {title} {description} {controller}>
+  <div class="space-y-4">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div class="flex gap-2" role="group" aria-label="Signal state">
+        <button
+          type="button"
+          onclick={() => setDrive(CLEAN_DRIVE_DB)}
+          aria-pressed={!isClipping}
+          class="rounded-lg border px-3.5 py-2 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-400 {!isClipping
+            ? 'border-emerald-500/60 bg-emerald-500/15 text-emerald-200'
+            : 'border-zinc-700 bg-zinc-950/60 text-zinc-300 hover:border-zinc-500'}"
+        >
+          Clean (-6 dB)
+        </button>
+        <button
+          type="button"
+          onclick={() => setDrive(CLIPPED_DRIVE_DB)}
+          aria-pressed={isClipping}
+          class="rounded-lg border px-3.5 py-2 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-400 {isClipping
+            ? 'border-red-500/60 bg-red-500/15 text-red-200'
+            : 'border-zinc-700 bg-zinc-950/60 text-zinc-300 hover:border-zinc-500'}"
+        >
+          Clipped (+9 dB)
+        </button>
+      </div>
+
+      <span
+        class="rounded-full border px-2.5 py-0.5 text-xs font-medium {isClipping
+          ? 'border-red-500/50 bg-red-500/15 text-red-300'
+          : 'border-emerald-500/50 bg-emerald-500/15 text-emerald-300'}"
+      >
+        {isClipping ? 'Clipping' : 'Headroom intact'}
+      </span>
+    </div>
+
+    <div class="space-y-2">
+      <div class="flex items-center justify-between text-xs">
+        <label for={driveInputId} class="font-medium text-zinc-300">Input Drive</label>
+        <output for={driveInputId} class="font-mono text-sm font-semibold {isClipping ? 'text-red-300' : 'text-amber-400'}">
+          {formatDb(driveDb)}
+        </output>
+      </div>
+      <input
+        id={driveInputId}
+        type="range"
+        min={MIN_DRIVE_DB}
+        max={MAX_DRIVE_DB}
+        step="1"
+        value={driveDb}
+        oninput={handleDriveInput}
+        class="w-full cursor-pointer {isClipping ? 'accent-red-500' : 'accent-amber-400'}"
+      />
+      <div class="flex justify-between font-mono text-[11px] text-zinc-500">
+        <span>{MIN_DRIVE_DB} dB (clean)</span>
+        <span>0 dB ceiling</span>
+        <span>+{MAX_DRIVE_DB} dB (hard clipped)</span>
+      </div>
+    </div>
+  </div>
+</AudioWidgetShell>

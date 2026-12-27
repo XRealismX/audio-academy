@@ -179,4 +179,35 @@ describe('createOscillatorController', () => {
     expect(controller.getAmplitude()).toBe(0);
     expect(rig.gains[0].gain.setValueAtTime).toHaveBeenLastCalledWith(0, rig.context.currentTime);
   });
+
+  it('inserts a WaveShaperNode and permits overdrive up to MAX_CLIPPING_DRIVE when clipping is enabled', async () => {
+    const rig = createFakeAudioRig();
+    const controller = createOscillatorController(rig.audioService, {
+      clipping: true,
+      amplitude: 0.5,
+    });
+
+    await controller.start();
+
+    expect(rig.waveShapers).toHaveLength(1);
+    const osc = rig.oscillators[0];
+    const ampGain = rig.gains[0];
+    const shaper = rig.waveShapers[0];
+    const analyser = rig.analysers[0];
+    const outputGain = rig.gains[1];
+
+    expect(shaper.curve).not.toBeNull();
+    expect(osc.connections).toEqual([ampGain]);
+    expect(ampGain.connections).toEqual([shaper]);
+    expect(shaper.connections).toEqual([analyser]);
+    expect(analyser.connections).toEqual([outputGain]);
+
+    controller.setAmplitude(2.8);
+    expect(controller.getAmplitude()).toBe(2.8);
+    controller.setAmplitude(10);
+    expect(controller.getAmplitude()).toBe(4);
+
+    controller.stop();
+    expect(shaper.disconnect).toHaveBeenCalledTimes(1);
+  });
 });

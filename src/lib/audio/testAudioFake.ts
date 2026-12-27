@@ -8,6 +8,7 @@ import {
   type AudioService,
   type GainNodeLike,
   type OscillatorNodeLike,
+  type WaveShaperNodeLike,
 } from './audioContext';
 
 function createParamFake(initialValue: number): AudioParamLike & {
@@ -42,12 +43,21 @@ export interface FakeAudioRig {
   >;
   readonly gains: Array<
     GainNodeLike & {
+      readonly gain: AudioParamLike & {
+        readonly setValueAtTime: ReturnType<typeof vi.fn<(value: number, startTime: number) => void>>;
+      };
       readonly connections: AudioNodeLike[];
       readonly disconnect: ReturnType<typeof vi.fn<() => void>>;
     }
   >;
   readonly analysers: Array<
     AnalyserNodeLike & {
+      readonly connections: AudioNodeLike[];
+      readonly disconnect: ReturnType<typeof vi.fn<() => void>>;
+    }
+  >;
+  readonly waveShapers: Array<
+    WaveShaperNodeLike & {
       readonly connections: AudioNodeLike[];
       readonly disconnect: ReturnType<typeof vi.fn<() => void>>;
     }
@@ -83,6 +93,7 @@ export function createFakeAudioRig(options?: {
   const oscillators: FakeAudioRig['oscillators'] = [];
   const gains: FakeAudioRig['gains'] = [];
   const analysers: FakeAudioRig['analysers'] = [];
+  const waveShapers: FakeAudioRig['waveShapers'] = [];
 
   const context: AudioContextLike = {
     get state() {
@@ -125,6 +136,14 @@ export function createFakeAudioRig(options?: {
       analysers.push(node);
       return node;
     },
+    createWaveShaper() {
+      const node = {
+        curve: null as Float32Array<ArrayBuffer> | null,
+        ...createConnectionTracker(),
+      };
+      waveShapers.push(node);
+      return node;
+    },
   };
 
   const createContext = vi.fn(() => context);
@@ -137,6 +156,7 @@ export function createFakeAudioRig(options?: {
     oscillators,
     gains,
     analysers,
+    waveShapers,
     setTimeDomainWave(samples: readonly number[]) {
       waveformSource = samples;
     },

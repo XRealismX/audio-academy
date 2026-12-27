@@ -1,0 +1,108 @@
+<script lang="ts">
+  import { sharedAudioService, type AudioService } from '../../lib/audio/audioContext';
+  import { dbToLinear, formatDb, MIN_DB } from '../../lib/audio/levels';
+  import { createOscillatorController } from '../../lib/audio/oscillator';
+  import type { WidgetProps } from '../../lib/content/schema';
+  import AudioWidgetShell from './AudioWidgetShell.svelte';
+
+  interface Props extends WidgetProps {
+    readonly audioService?: AudioService;
+  }
+
+  const NOMINAL_SOURCE_DBFS = -18;
+  const MIN_TRIM_DB = -12;
+  const MAX_TRIM_DB = 24;
+  const INITIAL_TRIM_DB = 6;
+
+  let { title, description, audioService }: Props = $props();
+  const trimInputId = $props.id();
+
+  // Captured once for the Widget's lifetime; falls back to the shared Web Audio service.
+  // svelte-ignore state_referenced_locally
+  const controller = createOscillatorController(audioService ?? sharedAudioService, {
+    frequencyHz: 440,
+    clipping: true,
+    amplitude: dbToLinear(NOMINAL_SOURCE_DBFS + INITIAL_TRIM_DB),
+  });
+
+  let trimDb = $state(INITIAL_TRIM_DB);
+  let rawLevelDb = $derived(NOMINAL_SOURCE_DBFS + trimDb);
+  let meterDb = $derived(Math.min(0, Math.max(MIN_DB, rawLevelDb)));
+  let meterPercent = $derived(Math.round(((meterDb - MIN_DB) / (0 - MIN_DB)) * 100));
+  let zone = $derived<'healthy' | 'hot' | 'clipping'>(
+    rawLevelDb >= 0 ? 'clipping' : rawLevelDb >= -6 ? 'hot' : 'healthy',
+  );
+
+  function handleTrimInput(event: Event): void {
+    const input = event.currentTarget as HTMLInputElement;
+    const nextTrim = Number(input.value);
+    trimDb = nextTrim;
+    controller.setAmplitude(dbToLinear(NOMINAL_SOURCE_DBFS + nextTrim));
+  }
+</script>
+
+<AudioWidgetShell {title} {description} {controller}>
+  <div class="space-y-4">
+    <div class="space-y-2">
+      <div class="flex items-center justify-between gap-2 text-xs">
+        <span class="font-medium text-zinc-300">Output Level Meter (source: {NOMINAL_SOURCE_DBFS} dBFS)</span>
+        <div class="flex items-center gap-2">
+          <span class="font-mono text-sm font-semibold text-zinc-100">
+            {formatDb(meterDb).replace(' dB', ' dBFS')}
+          </span>
+          <span
+            class="rounded-full border px-2 py-0.5 text-[11px] font-medium {zone === 'clipping'
+              ? 'border-red-500/50 bg-red-500/15 text-red-300'
+              : zone === 'hot'
+                ? 'border-amber-400/50 bg-amber-400/15 text-amber-300'
+                : 'border-emerald-500/50 bg-emerald-500/15 text-emerald-300'}"
+          >
+            {zone === 'clipping' ? 'Clipping' : zone === 'hot' ? 'Hot' : 'Healthy'}
+          </span>
+        </div>
+      </div>
+
+      <div
+        role="meter"
+        aria-label="Signal level"
+        aria-valuemin={MIN_DB}
+        aria-valuemax={0}
+        aria-valuenow={meterDb}
+        class="h-3 w-full overflow-hidden rounded-full bg-zinc-800"
+      >
+        <div
+          class="h-full rounded-full transition-all {zone === 'clipping'
+            ? 'bg-red-500'
+            : zone === 'hot'
+              ? 'bg-amber-400'
+              : 'bg-emerald-400'}"
+          style="width: {meterPercent}%"
+        ></div>
+      </div>
+    </div>
+
+    <div class="space-y-2">
+      <div class="flex items-center justify-between text-xs">
+        <label for={trimInputId} class="font-medium text-zinc-300">Gain Trim</label>
+        <output for={trimInputId} class="font-mono text-sm font-semibold text-amber-400">
+          {formatDb(trimDb)}
+        </output>
+      </div>
+      <input
+        id={trimInputId}
+        type="range"
+        min={MIN_TRIM_DB}
+        max={MAX_TRIM_DB}
+        step="1"
+        value={trimDb}
+        oninput={handleTrimInput}
+        class="w-full cursor-pointer accent-amber-400"
+      />
+      <div class="flex justify-between font-mono text-[11px] text-zinc-500">
+        <span>{MIN_TRIM_DB} dB</span>
+        <span>+18 dB hits 0 dBFS</span>
+        <span>+{MAX_TRIM_DB} dB</span>
+      </div>
+    </div>
+  </div>
+</AudioWidgetShell>

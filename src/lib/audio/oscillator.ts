@@ -4,13 +4,16 @@ import type {
   AudioService,
   GainNodeLike,
   OscillatorNodeLike,
+  WaveShaperNodeLike,
 } from './audioContext';
+import { createHardClipCurve } from './levels';
 
 export const MIN_FREQUENCY_HZ = 110;
 export const MAX_FREQUENCY_HZ = 1760;
 export const DEFAULT_FREQUENCY_HZ = 440;
 export const DEFAULT_WAVEFORM: OscillatorType = 'sine';
 export const DEFAULT_AMPLITUDE = 1;
+export const MAX_CLIPPING_DRIVE = 4;
 
 const SAFE_OUTPUT_GAIN = 0.25;
 const ANALYSER_FFT_SIZE = 2048;
@@ -19,6 +22,7 @@ export interface OscillatorControllerOptions {
   readonly frequencyHz?: number;
   readonly waveform?: OscillatorType;
   readonly amplitude?: number;
+  readonly clipping?: boolean;
 }
 
 export interface OscillatorController {
@@ -42,11 +46,11 @@ function clampFrequency(frequencyHz: number): number {
   return Math.min(MAX_FREQUENCY_HZ, Math.max(MIN_FREQUENCY_HZ, Math.round(frequencyHz)));
 }
 
-function clampAmplitude(amplitude: number): number {
+function clampAmplitude(amplitude: number, maxAmplitude: number): number {
   if (!Number.isFinite(amplitude)) {
     return DEFAULT_AMPLITUDE;
   }
-  return Math.min(1, Math.max(0, amplitude));
+  return Math.min(maxAmplitude, Math.max(0, amplitude));
 }
 
 function allocateSampleBuffer(length: number): Float32Array<ArrayBuffer> {
@@ -57,15 +61,19 @@ export function createOscillatorController(
   audioService: AudioService,
   options: OscillatorControllerOptions = {},
 ): OscillatorController {
+  const clipping = options.clipping === true;
+  const maxAmplitude = clipping ? MAX_CLIPPING_DRIVE : 1;
+
   let frequencyHz = clampFrequency(options.frequencyHz ?? DEFAULT_FREQUENCY_HZ);
   let waveform: OscillatorType = options.waveform ?? DEFAULT_WAVEFORM;
-  let amplitude = clampAmplitude(options.amplitude ?? DEFAULT_AMPLITUDE);
+  let amplitude = clampAmplitude(options.amplitude ?? DEFAULT_AMPLITUDE, maxAmplitude);
   let playing = false;
   let starting = false;
   let generation = 0;
   let context: AudioContextLike | null = null;
   let oscillator: OscillatorNodeLike | null = null;
   let amplitudeGain: GainNodeLike | null = null;
+  let waveShaper: WaveShaperNodeLike | null = null;
   let outputGain: GainNodeLike | null = null;
   let analyser: AnalyserNodeLike | null = null;
   let waveformBuffer = allocateSampleBuffer(ANALYSER_FFT_SIZE);
@@ -74,7 +82,7 @@ export function createOscillatorController(
     generation += 1;
     starting = false;
 
-    if (!playing && !oscillator && !amplitudeGain && !outputGain && !analyser) {
+    if (!playing && !oscillator && !amplitudeGain && !waveShaper && !outputGain && !analyser) {
       return;
     }
 
@@ -91,6 +99,11 @@ export function createOscillatorController(
     if (amplitudeGain) {
       amplitudeGain.disconnect();
       amplitudeGain = null;
+    }
+
+    if (waveShaper) {
+      waveShaper.disconnect();
+      waveShaper = null;
     }
 
     if (analyser) {
@@ -138,10 +151,18 @@ export function createOscillatorController(
         const outNode = ctx.createGain();
         outNode.gain.value = SAFE_OUTPUT_GAIN;
 
-        // Tap analyser after amplitudeGain so amplitude changes show visibly
-        // while SAFE_OUTPUT_GAIN keeps speaker output comfortable.
         osc.connect(ampNode);
-        ampNode.connect(analyserNode);
+
+        if (clipping) {
+          const shaperNode = ctx.createWaveShaper();
+          shaperNode.curve = createHardClipCurve();
+          ampNode.connect(shaperNode);
+          shaperNode.connect(analyserNode);
+          waveShaper = shaperNode;
+        } else {
+          ampNode.connect(analyserNode);
+        }
+
         analyserNode.connect(outNode);
         outNode.connect(ctx.destination);
 
@@ -193,7 +214,7 @@ export function createOscillatorController(
     },
 
     setAmplitude(nextAmplitude: number): void {
-      amplitude = clampAmplitude(nextAmplitude);
+      amplitude = clampAmplitude(nextAmplitude, maxAmplitude);
       if (amplitudeGain && context) {
         amplitudeGain.gain.setValueAtTime(amplitude, context.currentTime);
       }

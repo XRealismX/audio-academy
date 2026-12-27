@@ -1,5 +1,6 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/svelte';
 import { describe, expect, it } from 'vitest';
+import { MODULES } from '../content';
 import { whatIsSoundModule } from '../content/modules/what-is-sound';
 import type { ProgressProfile } from '../lib/progress/engine';
 import type { ProgressStorage } from '../lib/progress/persistence';
@@ -84,5 +85,47 @@ describe('ProfileView and Lesson completion integration', () => {
       expect(screen.getByText('0 of 3 Lessons completed')).toBeInTheDocument();
       expect(screen.getAllByText('Locked')).toHaveLength(2);
     });
+  });
+
+  it('awards Level Headed and +100 XP exactly once for Module 2 using unchanged completion machinery', async () => {
+    const progress = createProgressStore(createMemoryStorage(), {
+      modules: MODULES,
+      now: () => '2026-12-27T22:30:00.000Z',
+    });
+
+    const lessonRender = render(LessonView, { props: { progress } });
+
+    await fireEvent.click(screen.getByRole('button', { name: /Decibels/i }));
+    await fireEvent.click(screen.getByRole('button', { name: /roughly doubles or halves linear amplitude/i }));
+    await fireEvent.click(screen.getByRole('button', { name: /decibels relative to digital full scale/i }));
+    await waitFor(() => {
+      expect(progress.xp).toBe(60);
+    });
+    expect(progress.badges.map((b) => b.badgeId)).toEqual(['first-steps']);
+
+    await fireEvent.click(screen.getByRole('button', { name: /Gain Staging/i }));
+    await fireEvent.click(screen.getByRole('button', { name: /noise floor and digital clipping/i }));
+    await fireEvent.click(screen.getByRole('button', { name: /headroom for processing and sudden transient peaks/i }));
+    await waitFor(() => {
+      expect(progress.xp).toBe(120);
+    });
+
+    await fireEvent.click(screen.getByRole('button', { name: /Clipping & Headroom/i }));
+    await fireEvent.click(screen.getByRole('button', { name: /peaks are flattened at 0 dBFS/i }));
+    await fireEvent.click(screen.getByRole('button', { name: /distance between the highest peak and 0 dBFS/i }));
+    await waitFor(() => {
+      expect(screen.getByText(/\+160 XP/i)).toBeInTheDocument();
+      expect(screen.getByText(/Level Headed/i)).toBeInTheDocument();
+    });
+    lessonRender.unmount();
+
+    expect(progress.xp).toBe(280);
+    expect(progress.badges.map((b) => b.badgeId)).toEqual(['first-steps', 'level-headed']);
+
+    render(ProfileView, { props: { progress, totalLessons: 6 } });
+    expect(screen.getByText('280 XP')).toBeInTheDocument();
+    expect(screen.getByText('3 of 6 Lessons completed')).toBeInTheDocument();
+    expect(screen.getAllByText('Unlocked')).toHaveLength(2);
+    expect(screen.getAllByText('Locked')).toHaveLength(1);
   });
 });

@@ -20,6 +20,7 @@ function makeMinimalContext(state: AudioContextState = 'running'): {
     createOscillator: vi.fn(),
     createGain: vi.fn(),
     createAnalyser: vi.fn(),
+    createWaveShaper: vi.fn(),
   } as unknown as AudioContextLike;
 
   return { ctx, resume };
