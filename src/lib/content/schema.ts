@@ -55,3 +55,11 @@ export interface Module {
   readonly lessons: readonly Lesson[];
   readonly completionAward: ModuleCompletionAward;
 }
+
+export interface Path {
+  readonly id: string;
+  readonly title: string;
+  readonly description: string;
+  readonly moduleIds: readonly string[];
+  readonly completionBadge: BadgeDefinition;
+}

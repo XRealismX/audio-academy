@@ -1,4 +1,5 @@
-import type { BadgeDefinition, Module } from '../content/schema';
+import { getOrderedPathLessons } from '../content/path';
+import type { BadgeDefinition, Module, Path } from '../content/schema';
 
 export type { BadgeDefinition };
 
@@ -13,12 +14,24 @@ export const FIRST_STEPS_BADGE: BadgeDefinition = {
   description: 'Complete your first Lesson.',
 };
 
-export function getBadgeDefinitions(modules: readonly Module[]): readonly BadgeDefinition[] {
+export function getBadgeDefinitions(
+  modules: readonly Module[],
+  paths: readonly Path[] = [],
+): readonly BadgeDefinition[] {
   const seen = new Set<string>([FIRST_STEPS_BADGE.id]);
   const badges: BadgeDefinition[] = [FIRST_STEPS_BADGE];
 
   for (const module of modules) {
     const reward = module.completionAward.badge;
+    if (seen.has(reward.id)) {
+      continue;
+    }
+    seen.add(reward.id);
+    badges.push(reward);
+  }
+
+  for (const path of paths) {
+    const reward = path.completionBadge;
     if (seen.has(reward.id)) {
       continue;
     }
@@ -133,6 +146,7 @@ export function recordLessonCompletion(
   input: LessonCompletionInput,
   now: string = new Date().toISOString(),
   modules: readonly Module[] = [],
+  paths: readonly Path[] = [],
 ): { readonly profile: ProgressProfile; readonly award: LessonCompletionAward } {
   const alreadyCompleted = profile.completedLessons.some(
     (entry) => entry.lessonId === input.lessonId,
@@ -168,6 +182,20 @@ export function recordLessonCompletion(
       module.lessons.every((lesson) => completedLessonIds.has(lesson.id))
     ) {
       xpAwarded += module.completionAward.xp;
+      newlyUnlockedBadges.push({ badgeId, unlockedAt: now });
+      badgeIds.add(badgeId);
+    }
+  }
+
+  for (const path of paths) {
+    const badgeId = path.completionBadge.id;
+    const orderedLessons = getOrderedPathLessons(path, modules);
+    if (
+      orderedLessons.length > 0 &&
+      !badgeIds.has(badgeId) &&
+      orderedLessons.some((lesson) => lesson.id === input.lessonId) &&
+      orderedLessons.every((lesson) => completedLessonIds.has(lesson.id))
+    ) {
       newlyUnlockedBadges.push({ badgeId, unlockedAt: now });
       badgeIds.add(badgeId);
     }

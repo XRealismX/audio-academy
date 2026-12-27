@@ -1,5 +1,5 @@
-import { MODULES } from '../../content';
-import type { Lesson, Module } from '../content/schema';
+import { MODULES, PATHS } from '../../content';
+import type { Lesson, Module, Path } from '../content/schema';
 import {
   createEmptyProgress,
   getBadgeDefinitions,
@@ -27,6 +27,7 @@ export interface ProgressStore {
 
 export interface ProgressStoreOptions {
   readonly modules?: readonly Module[];
+  readonly paths?: readonly Path[];
   readonly now?: () => string;
 }
 
@@ -35,8 +36,9 @@ export function createProgressStore(
   options: ProgressStoreOptions = {},
 ): ProgressStore {
   const modules = options.modules ?? MODULES;
+  const paths = options.paths ?? PATHS;
   const now = options.now ?? (() => new Date().toISOString());
-  const badgeDefinitions = getBadgeDefinitions(modules);
+  const badgeDefinitions = getBadgeDefinitions(modules, paths);
 
   let profile = $state<ProgressProfile>(createEmptyProgress(now()));
   let mutationVersion = 0;
@@ -77,6 +79,7 @@ export function createProgressStore(
         },
         now(),
         modules,
+        paths,
       );
 
       if (!hasAward(result.award)) {

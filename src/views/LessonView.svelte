@@ -7,12 +7,15 @@
 
   interface Props {
     readonly progress?: ProgressStore;
+    readonly lessonId?: string;
+    readonly onSelectLesson?: (lessonId: string) => void;
   }
 
-  let { progress = progressStore }: Props = $props();
-  let selectedLessonId = $state(ALL_LESSONS[0].id);
+  let { progress = progressStore, lessonId, onSelectLesson }: Props = $props();
+  let internalLessonId = $state(ALL_LESSONS[0].id);
   let lastAward = $state<LessonCompletionAward | null>(null);
 
+  let selectedLessonId = $derived(lessonId ?? internalLessonId);
   let activeLesson = $derived(
     ALL_LESSONS.find((lesson) => lesson.id === selectedLessonId) ?? ALL_LESSONS[0],
   );
@@ -20,8 +23,9 @@
     new Map(progress.badgeDefinitions.map((badge) => [badge.id, badge.name])),
   );
 
-  function selectLesson(lessonId: string): void {
-    selectedLessonId = lessonId;
+  function selectLesson(nextLessonId: string): void {
+    internalLessonId = nextLessonId;
+    onSelectLesson?.(nextLessonId);
     lastAward = null;
   }
 

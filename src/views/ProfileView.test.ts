@@ -28,6 +28,7 @@ describe('ProfileView and Lesson completion integration', () => {
   it('shows initial zero XP, incomplete progress, and locked Module Badges', () => {
     const progress = createProgressStore(createMemoryStorage(), {
       modules: [whatIsSoundModule],
+      paths: [],
       now: () => '2026-12-27T22:15:00.000Z',
     });
     render(ProfileView, { props: { progress, totalLessons: 3 } });
@@ -42,6 +43,7 @@ describe('ProfileView and Lesson completion integration', () => {
   it('awards Sound Foundations and +100 XP exactly once when all three Module 1 Lessons complete', async () => {
     const progress = createProgressStore(createMemoryStorage(), {
       modules: [whatIsSoundModule],
+      paths: [],
       now: () => '2026-12-27T22:15:00.000Z',
     });
 
@@ -91,6 +93,7 @@ describe('ProfileView and Lesson completion integration', () => {
   it('awards Level Headed and +100 XP exactly once for Module 2 using unchanged completion machinery', async () => {
     const progress = createProgressStore(createMemoryStorage(), {
       modules: MODULES,
+      paths: [],
       now: () => '2026-12-27T22:30:00.000Z',
     });
 

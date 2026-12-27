@@ -1,0 +1,117 @@
+import { fireEvent, render, screen } from '@testing-library/svelte';
+import { describe, expect, it, vi } from 'vitest';
+import { ALL_LESSONS, MODULES, PATHS } from '../content';
+import type { Path } from '../lib/content/schema';
+import type { ProgressProfile } from '../lib/progress/engine';
+import type { ProgressStorage } from '../lib/progress/persistence';
+import { createProgressStore } from '../lib/progress/store.svelte';
+import HomeView from './HomeView.svelte';
+
+function createMemoryStorage(): ProgressStorage {
+  let rawJson: string | null = null;
+  return {
+    async loadProfile() {
+      return rawJson ? JSON.parse(rawJson) : null;
+    },
+    async saveProfile(profile: ProgressProfile) {
+      rawJson = JSON.stringify(profile);
+    },
+    async clearProfile() {
+      rawJson = null;
+    },
+  };
+}
+
+describe('HomeView Path rendering and sequential unlock', () => {
+  it('renders Foundations from Path data with only Lesson 1 unlocked initially', async () => {
+    const progress = createProgressStore(createMemoryStorage(), {
+      modules: MODULES,
+      paths: PATHS,
+      now: () => '2026-12-27T22:40:00.000Z',
+    });
+    const onOpenLesson = vi.fn();
+
+    render(HomeView, {
+      props: { path: PATHS[0], modules: MODULES, progress, onOpenLesson },
+    });
+
+    expect(screen.getByRole('heading', { name: 'Foundations' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'What is Sound?' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Gain & Decibels' })).toBeInTheDocument();
+    expect(screen.getByText('Pathfinder')).toBeInTheDocument();
+    expect(screen.getByText('0 of 6 Lessons completed')).toBeInTheDocument();
+
+    const firstLessonBtn = screen.getByRole('button', { name: /Frequency & Pitch/i });
+    const secondLessonBtn = screen.getByRole('button', { name: /Waveforms & Timbre/i });
+    const decibelsBtn = screen.getByRole('button', { name: /Decibels/i });
+
+    expect(firstLessonBtn).toBeEnabled();
+    expect(secondLessonBtn).toBeDisabled();
+    expect(decibelsBtn).toBeDisabled();
+
+    await fireEvent.click(secondLessonBtn);
+    expect(onOpenLesson).not.toHaveBeenCalled();
+
+    await fireEvent.click(firstLessonBtn);
+    expect(onOpenLesson).toHaveBeenCalledWith('frequency-and-pitch');
+  });
+
+  it('unlocks Module 2 after Module 1 completes and unlocks Pathfinder after all Lessons complete', async () => {
+    const progress = createProgressStore(createMemoryStorage(), {
+      modules: MODULES,
+      paths: PATHS,
+      now: () => '2026-12-27T22:40:00.000Z',
+    });
+
+    for (const lesson of ALL_LESSONS.slice(0, 3)) {
+      await progress.completeLesson(lesson);
+    }
+
+    const midRender = render(HomeView, {
+      props: { path: PATHS[0], modules: MODULES, progress },
+    });
+    expect(screen.getByRole('button', { name: /Decibels/i })).toBeEnabled();
+    expect(screen.getByRole('button', { name: /Gain Staging/i })).toBeDisabled();
+    expect(screen.getByTestId('path-badge-status')).toHaveTextContent('Locked');
+    midRender.unmount();
+
+    for (const lesson of ALL_LESSONS.slice(3)) {
+      await progress.completeLesson(lesson);
+    }
+
+    render(HomeView, {
+      props: { path: PATHS[0], modules: MODULES, progress },
+    });
+    expect(screen.getByText('6 of 6 Lessons completed')).toBeInTheDocument();
+    expect(screen.getByTestId('path-badge-status')).toHaveTextContent('Unlocked');
+    expect(progress.badges.map((b) => b.badgeId)).toContain('pathfinder');
+  });
+
+  it('renders a different synthetic Path directly from data with reversed Module order', () => {
+    const reversedPath: Path = {
+      id: 'levels-first',
+      title: 'Levels First',
+      description: 'Start with gain and decibels before sound physics.',
+      moduleIds: ['gain-and-decibels', 'what-is-sound'],
+      completionBadge: {
+        id: 'levels-master',
+        name: 'Levels Master',
+        description: 'Complete the Levels First Path.',
+      },
+    };
+    const progress = createProgressStore(createMemoryStorage(), {
+      modules: MODULES,
+      paths: [reversedPath],
+      now: () => '2026-12-27T22:40:00.000Z',
+    });
+
+    render(HomeView, {
+      props: { path: reversedPath, modules: MODULES, progress },
+    });
+
+    expect(screen.getByRole('heading', { name: 'Levels First' })).toBeInTheDocument();
+    expect(screen.getByText('Levels Master')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Decibels/i })).toBeEnabled();
+    expect(screen.getByRole('button', { name: /Frequency & Pitch/i })).toBeDisabled();
+  });
+});

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { Module } from '../content/schema';
+import type { Module, Path } from '../content/schema';
 import {
   createEmptyProgress,
   FIRST_STEPS_BADGE_ID,
@@ -202,5 +202,84 @@ describe('progress engine', () => {
     expect(afterG1.award.newlyUnlockedBadges).toEqual([
       { badgeId: 'level-headed', unlockedAt: T2 },
     ]);
+  });
+
+  it('awards the Path completion Badge (Pathfinder) exactly once when all Modules in the Path complete', () => {
+    const m1: Module = {
+      id: 'm1',
+      title: 'M1',
+      description: 'First.',
+      completionAward: {
+        xp: 100,
+        badge: { id: 'b1', name: 'B1', description: 'First badge.' },
+      },
+      lessons: [
+        { id: 'l1', title: 'L1', summary: '', explainer: [], widgets: [], knowledgeChecks: [] },
+      ],
+    };
+    const m2: Module = {
+      id: 'm2',
+      title: 'M2',
+      description: 'Second.',
+      completionAward: {
+        xp: 100,
+        badge: { id: 'b2', name: 'B2', description: 'Second badge.' },
+      },
+      lessons: [
+        { id: 'l2', title: 'L2', summary: '', explainer: [], widgets: [], knowledgeChecks: [] },
+      ],
+    };
+    const path: Path = {
+      id: 'foundations',
+      title: 'Foundations',
+      description: 'Guided foundations Path.',
+      moduleIds: ['m1', 'm2'],
+      completionBadge: {
+        id: 'pathfinder',
+        name: 'Pathfinder',
+        description: 'Complete every Module in the Foundations Path.',
+      },
+    };
+
+    const modules = [m1, m2];
+    const paths = [path];
+
+    expect(getBadgeDefinitions(modules, paths).map((b) => b.id)).toEqual([
+      FIRST_STEPS_BADGE_ID,
+      'b1',
+      'b2',
+      'pathfinder',
+    ]);
+
+    const afterM1 = recordLessonCompletion(
+      createEmptyProgress(T1),
+      { lessonId: 'l1', knowledgeCheckCount: 2 },
+      T1,
+      modules,
+      paths,
+    );
+    expect(afterM1.award.newlyUnlockedBadges.map((b) => b.badgeId)).toEqual([
+      FIRST_STEPS_BADGE_ID,
+      'b1',
+    ]);
+
+    const afterM2 = recordLessonCompletion(
+      afterM1.profile,
+      { lessonId: 'l2', knowledgeCheckCount: 2 },
+      T2,
+      modules,
+      paths,
+    );
+    expect(afterM2.award.xpAwarded).toBe(160);
+    expect(afterM2.award.newlyUnlockedBadges.map((b) => b.badgeId)).toEqual(['b2', 'pathfinder']);
+
+    const repeatM2 = recordLessonCompletion(
+      afterM2.profile,
+      { lessonId: 'l2', knowledgeCheckCount: 2 },
+      T2,
+      modules,
+      paths,
+    );
+    expect(repeatM2.award).toEqual({ xpAwarded: 0, newlyUnlockedBadges: [] });
   });
 });
