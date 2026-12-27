@@ -68,6 +68,18 @@ export function createFakeAudioRig(options?: {
     disconnect: vi.fn(),
   };
 
+  function createConnectionTracker() {
+    const connections: AudioNodeLike[] = [];
+    return {
+      connections,
+      connect: vi.fn((dest: AudioNodeLike) => {
+        connections.push(dest);
+        return dest;
+      }),
+      disconnect: vi.fn(),
+    };
+  }
+
   const oscillators: FakeAudioRig['oscillators'] = [];
   const gains: FakeAudioRig['gains'] = [];
   const analysers: FakeAudioRig['analysers'] = [];
@@ -82,49 +94,28 @@ export function createFakeAudioRig(options?: {
       state = 'running';
     }),
     createOscillator() {
-      const connections: AudioNodeLike[] = [];
       const node = {
         type: 'sine' as OscillatorType,
         frequency: createParamFake(440),
-        connections,
-        connect: vi.fn((dest: AudioNodeLike) => {
-          connections.push(dest);
-          return dest;
-        }),
+        ...createConnectionTracker(),
         start: vi.fn(),
         stop: vi.fn(),
-        disconnect: vi.fn(),
       };
       oscillators.push(node);
       return node;
     },
     createGain() {
-      const connections: AudioNodeLike[] = [];
       const node = {
         gain: createParamFake(1),
-        connections,
-        connect: vi.fn((dest: AudioNodeLike) => {
-          connections.push(dest);
-          return dest;
-        }),
-        disconnect: vi.fn(),
+        ...createConnectionTracker(),
       };
       gains.push(node);
       return node;
     },
     createAnalyser() {
-      const connections: AudioNodeLike[] = [];
       const node = {
         fftSize: 2048,
-        get frequencyBinCount() {
-          return node.fftSize / 2;
-        },
-        connections,
-        connect: vi.fn((dest: AudioNodeLike) => {
-          connections.push(dest);
-          return dest;
-        }),
-        disconnect: vi.fn(),
+        ...createConnectionTracker(),
         getFloatTimeDomainData(target: Float32Array<ArrayBuffer>) {
           for (let i = 0; i < target.length; i++) {
             target[i] = waveformSource.length > 0 ? waveformSource[i % waveformSource.length] : 0;

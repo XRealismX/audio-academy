@@ -36,9 +36,9 @@ describe('createOscillatorController', () => {
     expect(osc.frequency.setValueAtTime).toHaveBeenCalledWith(440, rig.context.currentTime);
     expect(gain.gain.value).toBe(0.25);
     expect(analyser.fftSize).toBe(2048);
-    expect(osc.connections).toEqual([gain]);
-    expect(gain.connections).toEqual([analyser]);
-    expect(analyser.connections).toEqual([rig.context.destination]);
+    expect(osc.connections).toEqual([analyser, gain]);
+    expect(gain.connections).toEqual([rig.context.destination]);
+    expect(analyser.connections).toEqual([]);
     expect(osc.start).toHaveBeenCalledTimes(1);
     expect(controller.isPlaying()).toBe(true);
   });
@@ -111,5 +111,33 @@ describe('createOscillatorController', () => {
     expect(rig.oscillators[0].disconnect).toHaveBeenCalledTimes(1);
     expect(rig.gains[0].disconnect).toHaveBeenCalledTimes(1);
     expect(rig.analysers[0].disconnect).toHaveBeenCalledTimes(1);
+  });
+
+  it('prevents orphaned oscillators when start() is called concurrently or cancelled mid-resume', async () => {
+    const rig = createFakeAudioRig();
+    let resolveResume!: () => void;
+    rig.context.resume = () =>
+      new Promise<void>((resolve) => {
+        resolveResume = resolve;
+      });
+
+    const controller = createOscillatorController(rig.audioService);
+
+    const firstStart = controller.start();
+    const secondStart = controller.start();
+    resolveResume();
+    await Promise.all([firstStart, secondStart]);
+
+    expect(rig.oscillators).toHaveLength(1);
+    controller.stop();
+
+    // Cancel a pending start() via dispose() before acquireContext resolves
+    const cancelledStart = controller.start();
+    controller.dispose();
+    resolveResume();
+    await cancelledStart;
+
+    expect(rig.oscillators).toHaveLength(1);
+    expect(controller.isPlaying()).toBe(false);
   });
 });

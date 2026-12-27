@@ -30,31 +30,25 @@ function clampFrequency(frequencyHz: number): number {
   return Math.min(MAX_FREQUENCY_HZ, Math.max(MIN_FREQUENCY_HZ, Math.round(frequencyHz)));
 }
 
-export function findTriggerIndex(samples: Float32Array<ArrayBuffer>): number {
-  const searchLimit = Math.floor(samples.length / 2);
-  for (let i = 1; i < searchLimit; i++) {
-    if (samples[i - 1] < 0 && samples[i] >= 0) {
-      return i;
-    }
-  }
-  return 0;
+function allocateSampleBuffer(length: number): Float32Array<ArrayBuffer> {
+  return new Float32Array(new ArrayBuffer(length * Float32Array.BYTES_PER_ELEMENT));
 }
 
-export function createOscillatorController(
-  audioService: AudioService,
-  initialFrequencyHz = DEFAULT_FREQUENCY_HZ,
-): OscillatorController {
-  let frequencyHz = clampFrequency(initialFrequencyHz);
+export function createOscillatorController(audioService: AudioService): OscillatorController {
+  let frequencyHz = DEFAULT_FREQUENCY_HZ;
   let playing = false;
+  let starting = false;
+  let generation = 0;
   let context: AudioContextLike | null = null;
   let oscillator: OscillatorNodeLike | null = null;
   let gain: GainNodeLike | null = null;
   let analyser: AnalyserNodeLike | null = null;
-  let waveformBuffer: Float32Array<ArrayBuffer> = new Float32Array(
-    new ArrayBuffer(ANALYSER_FFT_SIZE * Float32Array.BYTES_PER_ELEMENT),
-  );
+  let waveformBuffer = allocateSampleBuffer(ANALYSER_FFT_SIZE);
 
   function stop(): void {
+    generation += 1;
+    starting = false;
+
     if (!playing && !oscillator && !gain && !analyser) {
       return;
     }
@@ -85,39 +79,52 @@ export function createOscillatorController(
 
   return {
     async start(): Promise<void> {
-      if (playing) {
+      if (playing || starting) {
         return;
       }
 
-      const ctx = await audioService.acquireContext();
-      context = ctx;
+      starting = true;
+      const startGeneration = generation;
 
-      const osc = ctx.createOscillator();
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(frequencyHz, ctx.currentTime);
+      try {
+        const ctx = await audioService.acquireContext();
+        if (startGeneration !== generation) {
+          return;
+        }
 
-      const gainNode = ctx.createGain();
-      gainNode.gain.value = SAFE_GAIN;
+        context = ctx;
 
-      const analyserNode = ctx.createAnalyser();
-      analyserNode.fftSize = ANALYSER_FFT_SIZE;
+        const osc = ctx.createOscillator();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(frequencyHz, ctx.currentTime);
 
-      osc.connect(gainNode);
-      gainNode.connect(analyserNode);
-      analyserNode.connect(ctx.destination);
+        const gainNode = ctx.createGain();
+        gainNode.gain.value = SAFE_GAIN;
 
-      oscillator = osc;
-      gain = gainNode;
-      analyser = analyserNode;
+        const analyserNode = ctx.createAnalyser();
+        analyserNode.fftSize = ANALYSER_FFT_SIZE;
 
-      if (waveformBuffer.length !== analyserNode.fftSize) {
-        waveformBuffer = new Float32Array(
-          new ArrayBuffer(analyserNode.fftSize * Float32Array.BYTES_PER_ELEMENT),
-        );
+        // Tap analyser pre-gain so the visualizer shows full oscillation amplitude
+        // while speaker output remains safely attenuated through gainNode.
+        osc.connect(analyserNode);
+        osc.connect(gainNode);
+        gainNode.connect(ctx.destination);
+
+        oscillator = osc;
+        gain = gainNode;
+        analyser = analyserNode;
+
+        if (waveformBuffer.length !== analyserNode.fftSize) {
+          waveformBuffer = allocateSampleBuffer(analyserNode.fftSize);
+        }
+
+        osc.start();
+        playing = true;
+      } finally {
+        if (startGeneration === generation) {
+          starting = false;
+        }
       }
-
-      osc.start();
-      playing = true;
     },
 
     stop,

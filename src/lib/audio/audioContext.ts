@@ -21,7 +21,6 @@ export interface GainNodeLike extends AudioNodeLike {
 
 export interface AnalyserNodeLike extends AudioNodeLike {
   fftSize: number;
-  readonly frequencyBinCount: number;
   getFloatTimeDomainData(array: Float32Array<ArrayBuffer>): void;
 }
 

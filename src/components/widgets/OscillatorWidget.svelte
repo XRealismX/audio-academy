@@ -4,10 +4,10 @@
   import {
     createOscillatorController,
     DEFAULT_FREQUENCY_HZ,
-    findTriggerIndex,
     MAX_FREQUENCY_HZ,
     MIN_FREQUENCY_HZ,
   } from '../../lib/audio/oscillator';
+  import { findRisingZeroCrossing } from '../../lib/audio/waveform';
   import type { WidgetProps } from '../../lib/content/schema';
 
   interface Props extends WidgetProps {
@@ -15,6 +15,7 @@
   }
 
   let { title, description, audioService }: Props = $props();
+  const frequencyInputId = $props.id();
 
   // Captured once for the Widget's lifetime; falls back to the shared Web Audio service.
   // svelte-ignore state_referenced_locally
@@ -51,7 +52,7 @@
     ctx.stroke();
 
     const samples = controller.getWaveformSamples();
-    const triggerIndex = playing ? findTriggerIndex(samples) : 0;
+    const triggerIndex = playing ? findRisingZeroCrossing(samples) : 0;
     const drawCount = Math.min(samples.length - triggerIndex, 1024);
 
     ctx.strokeStyle = playing ? '#fbbf24' : '#52525b';
@@ -60,7 +61,7 @@
 
     for (let i = 0; i < drawCount; i++) {
       const x = (i / (drawCount - 1)) * width;
-      const sample = playing ? samples[triggerIndex + i] : 0;
+      const sample = samples[triggerIndex + i];
       const y = midY - sample * (height * 0.42);
       if (i === 0) {
         ctx.moveTo(x, y);
@@ -171,14 +172,14 @@
 
   <div class="space-y-2">
     <div class="flex items-center justify-between text-xs">
-      <label for="oscillator-frequency" class="font-medium text-zinc-300">Frequency</label>
-      <output for="oscillator-frequency" class="font-mono text-sm font-semibold text-amber-400">
+      <label for={frequencyInputId} class="font-medium text-zinc-300">Frequency</label>
+      <output for={frequencyInputId} class="font-mono text-sm font-semibold text-amber-400">
         {frequencyHz} Hz
       </output>
     </div>
 
     <input
-      id="oscillator-frequency"
+      id={frequencyInputId}
       type="range"
       min={MIN_FREQUENCY_HZ}
       max={MAX_FREQUENCY_HZ}
