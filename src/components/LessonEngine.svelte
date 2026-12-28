@@ -17,6 +17,7 @@
     type CheckAttemptResult,
   } from '../lib/content/evaluation';
   import { setLessonAnnotationContext } from '../lib/content/lessonContext';
+  import { BONUS_CHALLENGE_XP } from '../lib/progress/engine';
   import {
     isMultipleChoiceCheck,
     type AppliedChallenge,
@@ -217,9 +218,17 @@
     };
   }
 
+  let bonusMastered = $derived(bonusCompleted || bonusAttempt?.isCorrect === true);
+
+  function getWidgetGoalMode(widgetId: string): 'standard' | 'bonus' {
+    return bonusUnlocked && bonusChallenge?.kind === 'widget' && bonusChallenge.widgetId === widgetId
+      ? goalMode
+      : 'standard';
+  }
+
   function recordBonusChallenge(selectedOptionId?: string): void {
     if (!bonusChallenge || !bonusUnlocked) return;
-    const wasMastered = bonusCompleted || bonusAttempt?.isCorrect === true;
+    const wasMastered = bonusMastered;
     const result = evaluateAppliedChallenge(bonusChallenge, {
       selectedOptionId,
       widgetGoal:
@@ -283,9 +292,7 @@
             <block.widget.component
               title={block.widget.title}
               description={block.widget.description}
-              goalMode={bonusUnlocked && bonusChallenge?.kind === 'widget' && bonusChallenge.widgetId === block.widget.id
-                ? goalMode
-                : 'standard'}
+              goalMode={getWidgetGoalMode(block.widget.id)}
               onGoalChange={(goal) => handleWidgetGoal(block.widget.id, goal)}
               onBonusGoalChange={(goal) => handleBonusWidgetGoal(block.widget.id, goal)}
             />
@@ -331,9 +338,7 @@
             <slot.component
               title={slot.title}
               description={slot.description}
-              goalMode={bonusUnlocked && bonusChallenge?.kind === 'widget' && bonusChallenge.widgetId === slot.id
-                ? goalMode
-                : 'standard'}
+              goalMode={getWidgetGoalMode(slot.id)}
               onGoalChange={(goal) => handleWidgetGoal(slot.id, goal)}
               onBonusGoalChange={(goal) => handleBonusWidgetGoal(slot.id, goal)}
             />
@@ -499,7 +504,7 @@
     <section
       aria-labelledby="bonus-challenge-heading"
       class="space-y-3 rounded-xl border p-5 {bonusUnlocked
-        ? bonusAttempt?.isCorrect
+        ? bonusMastered
           ? 'border-emerald-500/40 bg-emerald-500/5'
           : 'border-amber-400/50 bg-amber-400/5'
         : 'border-zinc-800 bg-zinc-900/40'}"
@@ -507,7 +512,7 @@
       <div class="flex flex-wrap items-start justify-between gap-3">
         <div class="space-y-1">
           <p class="text-[11px] font-semibold uppercase tracking-widest {bonusUnlocked ? 'text-amber-400' : 'text-zinc-500'}">
-            Bonus Challenge · +50 XP
+            Bonus Challenge · +{BONUS_CHALLENGE_XP} XP
           </p>
           <h3 id="bonus-challenge-heading" class="text-base font-semibold {bonusUnlocked ? 'text-zinc-100' : 'text-zinc-400'}">
             {bonusChallenge.title}
@@ -517,7 +522,7 @@
           <span class="shrink-0 rounded-full border border-zinc-700 bg-zinc-800 px-2.5 py-0.5 text-[11px] font-medium text-zinc-400">
             Locked
           </span>
-        {:else if bonusAttempt?.isCorrect}
+        {:else if bonusMastered}
           <span class="shrink-0 rounded-full border border-emerald-500/40 bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-medium text-emerald-300">
             Mastered
           </span>
@@ -526,7 +531,7 @@
 
       {#if !bonusUnlocked}
         <p class="text-sm text-zinc-400">
-          Complete this Module to unlock the Bonus Challenge (+50 XP).
+          Complete this Module to unlock the Bonus Challenge (+{BONUS_CHALLENGE_XP} XP).
         </p>
       {:else}
         <p class="text-sm text-zinc-300">{bonusChallenge.prompt}</p>

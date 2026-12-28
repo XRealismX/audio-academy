@@ -137,7 +137,25 @@ describe('audio effect Bonus Challenge evaluators', () => {
         scale: 'major',
         mode: 'natural',
         retuneSpeedMs: 70,
-        formantShift: 0,
+        formantShift: 0.75,
+      }).status,
+    ).toBe('adjust');
+    expect(
+      evaluatePitchCorrectionBonusGoal({
+        key: 'C',
+        scale: 'major',
+        mode: 'natural',
+        retuneSpeedMs: 70,
+        formantShift: 1.15,
+      }).status,
+    ).toBe('adjust');
+    expect(
+      evaluatePitchCorrectionBonusGoal({
+        key: 'C',
+        scale: 'major',
+        mode: 'natural',
+        retuneSpeedMs: 70,
+        formantShift: 1.0,
       }).status,
     ).toBe('achieved');
   });

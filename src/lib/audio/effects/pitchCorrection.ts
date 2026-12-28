@@ -126,7 +126,7 @@ export function evaluatePitchCorrectionGoal(params: PitchCorrectionParams): Goal
 }
 
 export const PITCH_CORRECTION_BONUS_GOAL_PROMPT =
-  'Pro transparent-vocal target: lock to C Major in Natural mode with Retune Speed 55–90 ms and Formant Shift within ±1 semitone.';
+  'Pro transparent-vocal target: lock to C Major in Natural mode with Retune Speed 55–90 ms and Formant Shift between 0.95× and 1.05×.';
 
 export function evaluatePitchCorrectionBonusGoal(params: PitchCorrectionParams): GoalEvaluation {
   if (params.mode === 'hard' || params.retuneSpeedMs <= 8) {
@@ -143,7 +143,8 @@ export function evaluatePitchCorrectionBonusGoal(params: PitchCorrectionParams):
     params.mode === 'natural' &&
     params.retuneSpeedMs >= 55 &&
     params.retuneSpeedMs <= 90 &&
-    Math.abs(params.formantShift) <= 1;
+    params.formantShift >= 0.95 &&
+    params.formantShift <= 1.05;
 
   if (ok) {
     return {
@@ -156,7 +157,7 @@ export function evaluatePitchCorrectionBonusGoal(params: PitchCorrectionParams):
   return {
     status: 'adjust',
     message:
-      'Use Key C, Scale Major, Natural mode, Retune Speed 55–90 ms, and Formant Shift within ±1 semitone.',
+      'Use Key C, Scale Major, Natural mode, Retune Speed 55–90 ms, and Formant Shift between 0.95× and 1.05×.',
   };
 }
 

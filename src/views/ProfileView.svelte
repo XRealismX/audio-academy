@@ -21,8 +21,14 @@
   let completionPercent = $derived(
     totalLessons > 0 ? Math.min(100, Math.round((completedCount / totalLessons) * 100)) : 0,
   );
+  let validBonusIds = $derived(
+    new Set(MODULES.flatMap((module) => (module.bonusChallenge ? [module.bonusChallenge.id] : []))),
+  );
   let masteredCount = $derived(
-    Math.min(progress.completedBonusChallengeIds.size, totalBonusChallenges),
+    Math.min(
+      [...progress.completedBonusChallengeIds].filter((id) => validBonusIds.has(id)).length,
+      totalBonusChallenges,
+    ),
   );
   let unlockedBadgeIds = $derived(new Set(progress.badges.map((record) => record.badgeId)));
 

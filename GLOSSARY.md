@@ -45,7 +45,7 @@ _Avoid_: catalogue, browser
 ### Progress & gamification
 
 **XP**:
-A running score the **Learner** earns for completing **Lessons**, **Modules**, and **Badges**.
+A running score the **Learner** earns for completing **Lessons**, **Modules**, **Bonus Challenges**, and **Badges**.
 _Avoid_: points, score, credits
 
 **Badge**:
@@ -53,5 +53,5 @@ A one-time award earned by reaching a defined milestone (e.g. completing a **Mod
 _Avoid_: achievement, trophy
 
 **Progress**:
-The record of what the **Learner** has completed: lessons done, **XP**, **Badges** earned. Stored locally only (v1).
+The record of what the **Learner** has completed: lessons done, **Bonus Challenges** mastered, **XP**, and **Badges** earned. Stored locally only (v1).
 _Avoid_: save, profile state

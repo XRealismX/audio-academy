@@ -607,5 +607,11 @@ describe('LessonEngine', () => {
     expect(screen.getByText('Mastered')).toBeInTheDocument();
     expect(screen.getByText(/Bonus challenge mastered and verified/i)).toBeInTheDocument();
     expect(hydrateSpy).not.toHaveBeenCalled();
+
+    // Re-submitting an unachieved setting keeps Mastered visible and suppresses re-award
+    await fireEvent.click(screen.getByRole('button', { name: 'Report Bonus Below' }));
+    await fireEvent.click(screen.getByRole('button', { name: 'Verify bonus settings' }));
+    expect(screen.getByText('Mastered')).toBeInTheDocument();
+    expect(hydrateSpy).not.toHaveBeenCalled();
   });
 });

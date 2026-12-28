@@ -191,4 +191,17 @@ describe('ProfileView and Lesson completion integration', () => {
     expect(screen.getByText(/0 of 2 checks passed/i)).toBeInTheDocument();
     expect(screen.queryByText(/lesson complete/i)).not.toBeInTheDocument();
   });
+
+  it('displays mastered Bonus Challenge count ignoring unknown stale IDs', async () => {
+    const progress = createProgressStore(createMemoryStorage(), {
+      modules: MODULES,
+      paths: [],
+      now: () => '2026-12-28T12:00:00.000Z',
+    });
+    await progress.completeBonusChallenge('what-is-sound-bonus');
+    await progress.completeBonusChallenge('stale-removed-bonus');
+
+    render(ProfileView, { props: { progress, totalLessons: 16 } });
+    expect(screen.getByText('1 of 12 mastered')).toBeInTheDocument();
+  });
 });

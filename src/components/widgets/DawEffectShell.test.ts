@@ -1,5 +1,5 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/svelte';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { createEffectController } from '../../lib/audio/effectRunner';
 import { createFakeAudioRig } from '../../lib/audio/testAudioFake';
 import DawEffectShell from './DawEffectShell.svelte';
@@ -55,5 +55,60 @@ describe('DawEffectShell', () => {
 
     unmount();
     expect(rig.bufferSources[0].stop).toHaveBeenCalledTimes(1);
+  });
+
+  it('switches displayed prompt and feedback in bonus goalMode and emits onBonusGoalChange', async () => {
+    const rig = createFakeAudioRig();
+    const controller = createEffectController(rig.audioService, {
+      initialParams: {},
+      buildGraph(ctx) {
+        const source = ctx.createBufferSource();
+        source.buffer = ctx.createBuffer(1, 32, ctx.sampleRate);
+        source.start();
+        return {
+          dryOutput: source,
+          wetOutput: source,
+          updateParams() {},
+          stop() {
+            source.stop();
+            source.disconnect();
+          },
+        };
+      },
+    });
+    const onGoalChange = vi.fn();
+    const onBonusGoalChange = vi.fn();
+
+    const { rerender } = render(DawEffectShell, {
+      props: {
+        title: 'Bonus Shell Rack',
+        description: 'Tests standard vs bonus goal display.',
+        controller,
+        prompt: 'Standard target.',
+        feedback: 'Standard feedback.',
+        feedbackStatus: 'adjust',
+        bonusPrompt: 'Pro bonus target.',
+        bonusFeedback: 'Bonus target reached.',
+        bonusFeedbackStatus: 'achieved',
+        goalMode: 'standard',
+        onGoalChange,
+        onBonusGoalChange,
+      },
+    });
+
+    expect(screen.getByText('Goal:')).toBeInTheDocument();
+    expect(screen.getByText('Standard target.')).toBeInTheDocument();
+    expect(onGoalChange).toHaveBeenCalledWith({ status: 'adjust', message: 'Standard feedback.' });
+    expect(onBonusGoalChange).toHaveBeenCalledWith({
+      status: 'achieved',
+      message: 'Bonus target reached.',
+    });
+
+    await rerender({ goalMode: 'bonus' });
+    expect(screen.getByText('Bonus Goal:')).toBeInTheDocument();
+    expect(screen.getByText('Pro bonus target.')).toBeInTheDocument();
+    expect(screen.getByRole('status', { name: /goal feedback/i })).toHaveTextContent(
+      'Bonus target reached.',
+    );
   });
 });

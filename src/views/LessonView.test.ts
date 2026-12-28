@@ -253,33 +253,46 @@ describe('LessonView bottom progression navigation', () => {
     }
   });
 
-  it('unlocks the Module Bonus Challenge after Module completion and awards +50 XP with toast', async () => {
-    const progress = createProgressStore(createMemoryStorage(), {
-      modules: MODULES,
-      paths: [],
-      now: () => '2026-12-28T12:00:00.000Z',
-    });
+  it('unlocks the Module Bonus Challenge after Module completion and awards +50 XP with toast and chime', async () => {
+    const chimeSpy = vi.spyOn(chime, 'playCompletionChime').mockResolvedValue(true);
+    const prevEnabled = audioSettingsStore.celebrationSoundsEnabled;
+    try {
+      if (!audioSettingsStore.celebrationSoundsEnabled) {
+        await audioSettingsStore.toggleCelebrationSounds();
+      }
+      const progress = createProgressStore(createMemoryStorage(), {
+        modules: MODULES,
+        paths: [],
+        now: () => '2026-12-28T12:00:00.000Z',
+      });
 
-    const soundModule = MODULES.find((m) => m.id === 'what-is-sound')!;
-    const beforeUnlock = render(LessonView, {
-      props: { progress, lessonId: 'amplitude-and-loudness' },
-    });
-    expect(screen.getByText(/Complete this Module to unlock the Bonus Challenge/i)).toBeInTheDocument();
-    beforeUnlock.unmount();
+      const soundModule = MODULES.find((m) => m.id === 'what-is-sound')!;
+      const beforeUnlock = render(LessonView, {
+        props: { progress, lessonId: 'amplitude-and-loudness' },
+      });
+      expect(screen.getByText(/Complete this Module to unlock the Bonus Challenge/i)).toBeInTheDocument();
+      beforeUnlock.unmount();
 
-    for (const lesson of soundModule.lessons) {
-      await progress.completeLesson(lesson);
+      for (const lesson of soundModule.lessons) {
+        await progress.completeLesson(lesson);
+      }
+
+      render(LessonView, {
+        props: { progress, lessonId: 'amplitude-and-loudness' },
+      });
+      expect(screen.getByText('Layered Synth Diagnosis')).toBeInTheDocument();
+      await fireEvent.click(screen.getByRole('button', { name: /Halve frequency to 110 Hz/i }));
+      await waitFor(() => {
+        expect(screen.getByText('Bonus Challenge Mastered')).toBeInTheDocument();
+        expect(screen.getByText(/\+50 XP earned/i)).toBeInTheDocument();
+        expect(chimeSpy).toHaveBeenCalledWith('lesson');
+      });
+      expect(progress.completedBonusChallengeIds.has('what-is-sound-bonus')).toBe(true);
+    } finally {
+      if (audioSettingsStore.celebrationSoundsEnabled !== prevEnabled) {
+        await audioSettingsStore.toggleCelebrationSounds();
+      }
+      chimeSpy.mockRestore();
     }
-
-    render(LessonView, {
-      props: { progress, lessonId: 'amplitude-and-loudness' },
-    });
-    expect(screen.getByText('Layered Synth Diagnosis')).toBeInTheDocument();
-    await fireEvent.click(screen.getByRole('button', { name: /Halve frequency to 110 Hz/i }));
-    await waitFor(() => {
-      expect(screen.getByText('Bonus Challenge Mastered')).toBeInTheDocument();
-      expect(screen.getByText(/\+50 XP earned/i)).toBeInTheDocument();
-    });
-    expect(progress.completedBonusChallengeIds.has('what-is-sound-bonus')).toBe(true);
   });
 });

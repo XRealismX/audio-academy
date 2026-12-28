@@ -478,7 +478,7 @@ export const whatIsSoundModule: Module = {
           'Not quite — doubling frequency moves an octave higher, square adds harsh odd harmonics, and higher amplitude makes it louder still.',
       },
       {
-        id: 'subtract-110-only',
+        id: 'subtract-50-only',
         label: 'Keep the sawtooth at 80% amplitude and drop frequency by 50 Hz to 170 Hz',
         feedback:
           'Not quite — 170 Hz is not an octave below 220 Hz (half is 110 Hz), and neither the harmonic clutter nor the excessive loudness is fixed.',
