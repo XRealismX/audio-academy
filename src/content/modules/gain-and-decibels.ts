@@ -158,11 +158,11 @@ export const gainStagingLesson: Lesson = {
     {
       kind: 'callout',
       title: 'Think first: too quiet versus too loud',
-      text: 'Before reading the meter guide below, imagine sending a vocal recording into a chain of audio processors. Predict what goes wrong when that input signal enters far too quietly compared with when it enters far too hot.',
+      text: 'Before reading the meter guide below, imagine sending a vocal recording into a chain of audio processors. Predict what goes wrong when that input signal enters far too quietly compared with when it enters far too loud.',
     },
     {
       kind: 'paragraph',
-      text: 'Gain staging is how mix engineers keep signal levels healthy at every input and output across any DAW, digital mixer, plugin chain, or hardware path. Before adding EQ, compression, or saturation — and between each stage afterward — engineers adjust input and output trim so average levels sit around -18 dBFS to -12 dBFS. Push a signal too quietly and background noise rises relative to the audio; push it too hot and sudden transient peaks crash into the 0 dBFS ceiling.',
+      text: 'Gain staging is how mix engineers keep signal levels healthy at every input and output across any DAW, mixer, plugin chain, or hardware path. Before adding EQ, volume-leveling compression, or harmonic saturation — and between each stage afterward — engineers adjust input and output trim so average levels sit around -18 dBFS to -12 dBFS. Send a signal too quietly and background noise rises relative to the audio; send it too loud and sudden brief spikes (transient peaks) crash into the 0 dBFS ceiling.',
     },
     {
       kind: 'diagram',
@@ -174,12 +174,12 @@ export const gainStagingLesson: Lesson = {
     {
       kind: 'callout',
       title: 'Consistent levels make every decision easier',
-      text: 'What if you drive one stage too hot straight into the next processor instead of keeping levels balanced? Excess level compounds unwanted distortion or triggers uneven dynamics downstream, forcing you to fight level problems instead of shaping sound. When processors receive consistent input and output levels, you can judge tone changes honestly instead of being fooled by sudden jumps in loudness.',
+      text: 'What if you drive one stage too hot straight into the next processor instead of keeping levels balanced? Excess level compounds unwanted distortion or triggers uneven dynamics downstream, forcing you to fight level problems instead of shaping sound. When processors receive consistent input and output levels, you can judge tone changes honestly instead of being fooled by sudden jumps in loudness. Start by trimming each source into the healthy zone before reaching for tone processors.',
     },
     {
       kind: 'callout',
       title: 'Pause & reflect',
-      text: 'As you sweep Gain Trim in the Gain Staging Meter below from its starting +6 dB (-12.0 dBFS) up to +12 dB and +18 dB, compare your opening prediction with the Healthy, Hot, and Clipping zones: which meter clue told you headroom was intact before clipping began? For a fresh check outside the diagram, suppose a bass recording enters a two-stage chain at -30 dBFS before an EQ and a compressor — roughly how much trim brings it into the -18 to -12 dBFS target, and what should you check leaving the EQ before it feeds the compressor?',
+      text: 'As you sweep Gain Trim in the Gain Staging Meter below from its starting +6.0 dB (-12.0 dBFS) up to +12.0 dB and +18.0 dB, compare the too-loud side of your opening prediction with the Healthy, Hot, and Clipping zones (this meter focuses on upper headroom and clipping rather than simulating a noise floor): which meter clue told you headroom was intact before clipping began? For a fresh check outside the diagram, suppose a bass recording enters a two-stage chain at -30 dBFS before an EQ and a compressor — roughly how much trim brings it into the -18 to -12 dBFS target, and what should you check leaving the EQ before it feeds the compressor?',
     },
   ],
   widgets: [
@@ -229,7 +229,7 @@ export const gainStagingLesson: Lesson = {
           id: 'raises-pitch',
           label: 'It raises the pitch of quiet instruments',
           feedback:
-            'Not quite — pushing level louder does not raise pitch or improve fidelity; nominal targets preserve headroom against distortion.',
+            'Not quite — targeting a lower nominal level does not change pitch; level and frequency are independent, and nominal targets preserve headroom against distortion.',
         },
         {
           id: 'removes-harmonics',
