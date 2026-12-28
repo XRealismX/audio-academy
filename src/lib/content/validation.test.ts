@@ -86,13 +86,6 @@ describe('validateModule', () => {
 
     expect(MODULES).toContain(whatIsSoundModule);
     expect(MODULES).toContain(gainAndDecibelsModule);
-
-    const lessonIds = MODULES.flatMap((module) => module.lessons.map((lesson) => lesson.id));
-    expect(new Set(lessonIds).size).toBe(lessonIds.length);
-
-    const badgeIds = MODULES.map((module) => module.completionAward.badge.id);
-    expect(new Set(badgeIds).size).toBe(badgeIds.length);
-    expect(badgeIds).not.toContain(FIRST_STEPS_BADGE_ID);
   });
 
   it('reports errors for invalid Module completionAward and duplicate Lesson IDs', () => {

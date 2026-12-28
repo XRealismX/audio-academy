@@ -47,7 +47,7 @@ cargo test --manifest-path src-tauri/Cargo.toml
 npx tauri dev
 ```
 
-GitHub Actions automatically runs the frontend checks, Rust checks, and Windows NSIS installer build on every pull request and push to `main`.
+GitHub Actions automatically runs the frontend checks, Rust checks, and Windows NSIS installer build on every pull request targeting `main` and every push to `main`.
 
 ## Project Conventions & Architecture
 
