@@ -157,20 +157,23 @@ export function createOscillatorController(
         const analyserNode = ctx.createAnalyser();
         analyserNode.fftSize = ANALYSER_FFT_SIZE;
 
+        const applyOutputGain = (node: GainNodeLike, multiplier: number) => {
+          const scaled = SAFE_OUTPUT_GAIN * multiplier;
+          node.gain.value = scaled;
+          node.gain.setValueAtTime(scaled, ctx.currentTime);
+        };
+
         const outNode = ctx.createGain();
-        outNode.gain.value = SAFE_OUTPUT_GAIN * masterGain.getMultiplier();
-        outNode.gain.setValueAtTime(outNode.gain.value, ctx.currentTime);
+        applyOutputGain(outNode, masterGain.getMultiplier());
 
         unsubscribeMasterGain = masterGain.subscribe((multiplier) => {
           if (outputGain && context) {
-            const scaled = SAFE_OUTPUT_GAIN * multiplier;
-            outputGain.gain.value = scaled;
-            outputGain.gain.setValueAtTime(scaled, context.currentTime);
+            applyOutputGain(outputGain, multiplier);
           }
         });
 
         // Tap analyser after amplitudeGain/waveShaper so amplitude and clipping show visibly
-        // while SAFE_OUTPUT_GAIN keeps speaker output comfortable.
+        // while SAFE_OUTPUT_GAIN * masterGain keeps speaker output comfortable.
         osc.connect(ampNode);
 
         if (clipping) {
@@ -197,6 +200,9 @@ export function createOscillatorController(
 
         osc.start();
         playing = true;
+      } catch (err) {
+        stop();
+        throw err;
       } finally {
         if (startGeneration === generation) {
           starting = false;

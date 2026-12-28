@@ -79,8 +79,13 @@ export function createLocalAudioSettingsStorage(): AudioSettingsStorage {
   return {
     async loadSettings(): Promise<unknown> {
       if (isTauri()) {
-        const store = await loadAudioSettingsStore();
-        return await store.get<unknown>(AUDIO_SETTINGS_KEY);
+        try {
+          const store = await loadAudioSettingsStore();
+          return await store.get<unknown>(AUDIO_SETTINGS_KEY);
+        } catch (err) {
+          console.error('Failed to load audio settings; using defaults', err);
+          return null;
+        }
       }
 
       try {
@@ -111,22 +116,28 @@ export function createLocalAudioSettingsStorage(): AudioSettingsStorage {
 export function createAudioSettingsStore(storage: AudioSettingsStorage): AudioSettingsStore {
   let settings = $state<AudioSettingsRecord>(createDefaultAudioSettings());
   let mutationVersion = 0;
+  let writeQueue: Promise<void> = Promise.resolve();
   const listeners = new Set<(multiplier: number) => void>();
 
   let effectiveGainMultiplier = $derived(getEffectiveGainMultiplier(settings));
 
   function notify(): void {
-    const multiplier = getEffectiveGainMultiplier(settings);
+    const multiplier = effectiveGainMultiplier;
     for (const listener of listeners) {
       listener(multiplier);
     }
   }
 
-  async function applySettings(next: AudioSettingsRecord): Promise<void> {
+  function applySettings(next: AudioSettingsRecord): Promise<void> {
     mutationVersion += 1;
     settings = next;
     notify();
-    await storage.saveSettings(next);
+    const saveTask = writeQueue.then(
+      () => storage.saveSettings(next),
+      () => storage.saveSettings(next),
+    );
+    writeQueue = saveTask.catch(() => {});
+    return saveTask;
   }
 
   return {
@@ -158,18 +169,10 @@ export function createAudioSettingsStore(storage: AudioSettingsStorage): AudioSe
       notify();
     },
     async setVolume(value: number): Promise<void> {
-      await applySettings({
-        schemaVersion: AUDIO_SETTINGS_SCHEMA_VERSION,
-        volume: clampMasterVolume(value),
-        muted: settings.muted,
-      });
+      await applySettings({ ...settings, volume: clampMasterVolume(value) });
     },
     async toggleMute(): Promise<void> {
-      await applySettings({
-        schemaVersion: AUDIO_SETTINGS_SCHEMA_VERSION,
-        volume: settings.volume,
-        muted: !settings.muted,
-      });
+      await applySettings({ ...settings, muted: !settings.muted });
     },
   };
 }

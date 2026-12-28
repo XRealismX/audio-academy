@@ -25,23 +25,27 @@ describe('MasterVolumeControl', () => {
     render(MasterVolumeControl, { props: { store } });
 
     const slider = screen.getByRole('slider', { name: /master volume/i });
-    const muteBtn = screen.getByRole('button', { name: /mute/i });
+    const muteBtn = screen.getByRole('button', { name: /^mute$/i });
 
     expect(slider).toHaveValue('100');
+    expect(slider).toHaveAttribute('aria-valuetext', '100%');
     expect(screen.getByText('100%')).toBeInTheDocument();
     expect(muteBtn).toHaveAttribute('aria-pressed', 'false');
 
     await fireEvent.input(slider, { target: { value: '35' } });
     expect(store.volume).toBeCloseTo(0.35, 6);
+    expect(slider).toHaveAttribute('aria-valuetext', '35%');
     expect(screen.getByText('35%')).toBeInTheDocument();
 
     await fireEvent.click(muteBtn);
     expect(store.muted).toBe(true);
     expect(muteBtn).toHaveAttribute('aria-pressed', 'true');
+    expect(slider).toHaveAttribute('aria-valuetext', 'Muted');
     expect(screen.getByText('Muted')).toBeInTheDocument();
 
     await fireEvent.click(muteBtn);
     expect(store.muted).toBe(false);
+    expect(slider).toHaveAttribute('aria-valuetext', '35%');
     expect(screen.getByText('35%')).toBeInTheDocument();
   });
 });
