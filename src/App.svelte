@@ -17,10 +17,12 @@
   let activeLessonId = $state<string>(ALL_LESSONS[0].id);
   let pluginError = $state<string | null>(null);
   let appVersion = $state<string>(FALLBACK_APP_VERSION);
+  let mainEl: HTMLElement | null = null;
 
   function openLesson(lessonId: string): void {
     activeLessonId = lessonId;
     activeView = 'lesson';
+    mainEl?.scrollTo({ top: 0 });
   }
 
   onMount(() => {
@@ -83,7 +85,7 @@
     </footer>
   </aside>
 
-  <main class="flex-1 overflow-y-auto px-8 py-10">
+  <main bind:this={mainEl} class="flex-1 overflow-y-auto px-8 py-10">
     {#if pluginError}
       <div
         role="alert"
@@ -98,7 +100,12 @@
     {:else if activeView === 'library'}
       <LibraryView onOpenLesson={openLesson} />
     {:else if activeView === 'lesson'}
-      <LessonView lessonId={activeLessonId} onSelectLesson={(id) => (activeLessonId = id)} />
+      <LessonView
+        lessonId={activeLessonId}
+        onSelectLesson={(id) => (activeLessonId = id)}
+        onNavigate={(view) => (activeView = view)}
+        onScrollTop={() => mainEl?.scrollTo({ top: 0 })}
+      />
     {:else if activeView === 'profile'}
       <ProfileView />
     {/if}

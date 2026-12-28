@@ -4,29 +4,44 @@
   import type { Lesson } from '../lib/content/schema';
   import { hasAward, type LessonCompletionAward } from '../lib/progress/engine';
   import { progressStore, type ProgressStore } from '../lib/progress/store.svelte';
+  import type { ViewId } from '../lib/navigation';
 
   interface Props {
     readonly progress?: ProgressStore;
     readonly lessonId?: string;
     readonly onSelectLesson?: (lessonId: string) => void;
+    readonly onNavigate?: (view: ViewId) => void;
+    readonly onScrollTop?: () => void;
   }
 
-  let { progress = progressStore, lessonId, onSelectLesson }: Props = $props();
+  let { progress = progressStore, lessonId, onSelectLesson, onNavigate, onScrollTop }: Props =
+    $props();
   let internalLessonId = $state(ALL_LESSONS[0].id);
   let lastAward = $state<LessonCompletionAward | null>(null);
 
   let selectedLessonId = $derived(lessonId ?? internalLessonId);
-  let activeLesson = $derived(
-    ALL_LESSONS.find((lesson) => lesson.id === selectedLessonId) ?? ALL_LESSONS[0],
+  let activeLessonIndex = $derived(
+    Math.max(
+      0,
+      ALL_LESSONS.findIndex((lesson) => lesson.id === selectedLessonId),
+    ),
+  );
+  let activeLesson = $derived(ALL_LESSONS[activeLessonIndex]);
+  let previousLesson = $derived(activeLessonIndex > 0 ? ALL_LESSONS[activeLessonIndex - 1] : null);
+  let nextLesson = $derived(
+    activeLessonIndex < ALL_LESSONS.length - 1 ? ALL_LESSONS[activeLessonIndex + 1] : null,
   );
   let badgeNameById = $derived(
     new Map(progress.badgeDefinitions.map((badge) => [badge.id, badge.name])),
   );
 
-  function selectLesson(nextLessonId: string): void {
+  function selectLesson(nextLessonId: string, scrollTop = false): void {
     internalLessonId = nextLessonId;
     onSelectLesson?.(nextLessonId);
     lastAward = null;
+    if (scrollTop) {
+      onScrollTop?.();
+    }
   }
 
   async function handleLessonComplete(lesson: Lesson): Promise<void> {
@@ -89,4 +104,54 @@
     completed={progress.completedLessonIds.has(activeLesson.id)}
     onComplete={handleLessonComplete}
   />
+
+  <nav
+    aria-label="Lesson progression"
+    class="mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-3 border-t border-zinc-800 pt-6"
+  >
+    <div>
+      {#if previousLesson}
+        <button
+          type="button"
+          onclick={() => selectLesson(previousLesson.id, true)}
+          class="inline-flex flex-col items-start rounded-lg border border-zinc-800 bg-zinc-900/60 px-4 py-2.5 text-left transition-colors hover:border-zinc-600 hover:bg-zinc-800/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-400"
+        >
+          <span class="text-[11px] font-medium uppercase tracking-wider text-zinc-500">
+            ← Previous
+          </span>
+          <span class="text-sm font-medium text-zinc-100">{previousLesson.title}</span>
+        </button>
+      {/if}
+    </div>
+
+    <div class="flex flex-wrap items-center justify-end gap-2">
+      {#if nextLesson}
+        <button
+          type="button"
+          onclick={() => selectLesson(nextLesson.id, true)}
+          class="inline-flex flex-col items-end rounded-lg border border-amber-400/50 bg-amber-400/10 px-4 py-2.5 text-right transition-colors hover:border-amber-400 hover:bg-amber-400/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-400"
+        >
+          <span class="text-[11px] font-medium uppercase tracking-wider text-amber-300/80">
+            Next →
+          </span>
+          <span class="text-sm font-medium text-amber-100">{nextLesson.title}</span>
+        </button>
+      {:else}
+        <button
+          type="button"
+          onclick={() => onNavigate?.('home')}
+          class="rounded-lg border border-zinc-700 bg-zinc-900/60 px-4 py-2.5 text-sm font-medium text-zinc-200 transition-colors hover:border-zinc-500 hover:text-zinc-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-400"
+        >
+          Back to Home
+        </button>
+        <button
+          type="button"
+          onclick={() => onNavigate?.('profile')}
+          class="rounded-lg border border-amber-400/50 bg-amber-400/10 px-4 py-2.5 text-sm font-medium text-amber-200 transition-colors hover:border-amber-400 hover:bg-amber-400/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-400"
+        >
+          View Profile
+        </button>
+      {/if}
+    </div>
+  </nav>
 </div>

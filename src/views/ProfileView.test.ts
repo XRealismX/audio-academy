@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/svelte';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/svelte';
 import { describe, expect, it } from 'vitest';
 import { MODULES } from '../content';
 import { gainAndDecibelsModule } from '../content/modules/gain-and-decibels';
@@ -59,7 +59,8 @@ describe('ProfileView and Lesson completion integration', () => {
     expect(progress.xp).toBe(60);
 
     // Lesson 2: Waveforms & Timbre -> +60 XP (total 120), no Module Badge yet
-    await fireEvent.click(screen.getByRole('button', { name: /Waveforms & Timbre/i }));
+    const topNav = screen.getByRole('navigation', { name: /module lessons/i });
+    await fireEvent.click(within(topNav).getByRole('button', { name: /Waveforms & Timbre/i }));
     await fireEvent.click(screen.getByRole('button', { name: /fundamental with no added overtones/i }));
     await fireEvent.click(screen.getByRole('button', { name: /strong harmonic overtones/i }));
     await waitFor(() => {
@@ -68,7 +69,7 @@ describe('ProfileView and Lesson completion integration', () => {
     expect(progress.badges.map((b) => b.badgeId)).toEqual(['first-steps']);
 
     // Lesson 3: Amplitude & Loudness -> +160 XP (60 + 100 bonus) + Sound Foundations
-    await fireEvent.click(screen.getByRole('button', { name: /Amplitude & Loudness/i }));
+    await fireEvent.click(within(topNav).getByRole('button', { name: /Amplitude & Loudness/i }));
     await fireEvent.click(screen.getByRole('button', { name: /peak displacement from the centerline/i }));
     await fireEvent.click(screen.getByRole('button', { name: /higher amplitude and louder playback/i }));
     await waitFor(() => {
@@ -99,7 +100,8 @@ describe('ProfileView and Lesson completion integration', () => {
 
     const lessonRender = render(LessonView, { props: { progress } });
 
-    await fireEvent.click(screen.getByRole('button', { name: /Decibels/i }));
+    const topNav = screen.getByRole('navigation', { name: /module lessons/i });
+    await fireEvent.click(within(topNav).getByRole('button', { name: /Decibels/i }));
     await fireEvent.click(screen.getByRole('button', { name: /roughly doubles or halves linear amplitude/i }));
     await fireEvent.click(screen.getByRole('button', { name: /decibels relative to digital full scale/i }));
     await waitFor(() => {
@@ -107,14 +109,14 @@ describe('ProfileView and Lesson completion integration', () => {
     });
     expect(progress.badges.map((b) => b.badgeId)).toEqual(['first-steps']);
 
-    await fireEvent.click(screen.getByRole('button', { name: /Gain Staging/i }));
+    await fireEvent.click(within(topNav).getByRole('button', { name: /Gain Staging/i }));
     await fireEvent.click(screen.getByRole('button', { name: /noise floor and digital clipping/i }));
     await fireEvent.click(screen.getByRole('button', { name: /headroom for processing and sudden transient peaks/i }));
     await waitFor(() => {
       expect(progress.xp).toBe(120);
     });
 
-    await fireEvent.click(screen.getByRole('button', { name: /Clipping & Headroom/i }));
+    await fireEvent.click(within(topNav).getByRole('button', { name: /Clipping & Headroom/i }));
     await fireEvent.click(screen.getByRole('button', { name: /peaks are flattened at 0 dBFS/i }));
     await fireEvent.click(screen.getByRole('button', { name: /distance between the highest peak and 0 dBFS/i }));
     await waitFor(() => {

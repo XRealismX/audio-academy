@@ -1,0 +1,122 @@
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/svelte';
+import { describe, expect, it, vi } from 'vitest';
+import { ALL_LESSONS, MODULES } from '../content';
+import type { ProgressProfile } from '../lib/progress/engine';
+import type { ProgressStorage } from '../lib/progress/persistence';
+import { createProgressStore } from '../lib/progress/store.svelte';
+import LessonView from './LessonView.svelte';
+
+function createMemoryStorage(): ProgressStorage {
+  let rawJson: string | null = null;
+  return {
+    async loadProfile() {
+      return rawJson ? JSON.parse(rawJson) : null;
+    },
+    async saveProfile(profile: ProgressProfile) {
+      rawJson = JSON.stringify(profile);
+    },
+    async clearProfile() {
+      rawJson = null;
+    },
+  };
+}
+
+describe('LessonView bottom progression navigation', () => {
+  it('omits Previous on the first Lesson and navigates forward to Waveforms & Timbre', async () => {
+    const onSelectLesson = vi.fn();
+    const onScrollTop = vi.fn();
+    const progress = createProgressStore(createMemoryStorage(), { modules: MODULES, paths: [] });
+
+    render(LessonView, {
+      props: {
+        progress,
+        lessonId: ALL_LESSONS[0].id,
+        onSelectLesson,
+        onScrollTop,
+      },
+    });
+
+    const bottomNav = screen.getByRole('navigation', { name: /lesson progression/i });
+    expect(within(bottomNav).queryByRole('button', { name: /previous/i })).not.toBeInTheDocument();
+
+    await fireEvent.click(
+      within(bottomNav).getByRole('button', { name: /next.*waveforms & timbre/i }),
+    );
+    expect(onSelectLesson).toHaveBeenCalledWith(ALL_LESSONS[1].id);
+    expect(onScrollTop).toHaveBeenCalledOnce();
+  });
+
+  it('shows both Previous and Next across Module boundaries and clears prior award banner', async () => {
+    const onSelectLesson = vi.fn();
+    const onScrollTop = vi.fn();
+    const progress = createProgressStore(createMemoryStorage(), {
+      modules: MODULES,
+      paths: [],
+      now: () => '2026-12-28T05:00:00.000Z',
+    });
+
+    // Complete Amplitude & Loudness (last Lesson of Module 1) to display the XP award banner
+    const { rerender } = render(LessonView, {
+      props: {
+        progress,
+        lessonId: 'amplitude-and-loudness',
+        onSelectLesson,
+        onScrollTop,
+      },
+    });
+
+    await fireEvent.click(screen.getByRole('button', { name: /peak displacement from the centerline/i }));
+    await fireEvent.click(screen.getByRole('button', { name: /higher amplitude and louder playback/i }));
+    await waitFor(() => {
+      expect(screen.getByText(/\+60 XP earned/i)).toBeInTheDocument();
+    });
+
+    const bottomNav = screen.getByRole('navigation', { name: /lesson progression/i });
+    expect(
+      within(bottomNav).getByRole('button', { name: /previous.*waveforms & timbre/i }),
+    ).toBeInTheDocument();
+    await fireEvent.click(within(bottomNav).getByRole('button', { name: /next.*decibels/i }));
+
+    expect(onSelectLesson).toHaveBeenCalledWith('decibels');
+    expect(onScrollTop).toHaveBeenCalledOnce();
+    expect(screen.queryByText(/\+60 XP earned/i)).not.toBeInTheDocument();
+
+    await rerender({
+      progress,
+      lessonId: 'decibels',
+      onSelectLesson,
+      onScrollTop,
+    });
+    const moduleTwoNav = screen.getByRole('navigation', { name: /lesson progression/i });
+    await fireEvent.click(
+      within(moduleTwoNav).getByRole('button', { name: /previous.*amplitude & loudness/i }),
+    );
+    expect(onSelectLesson).toHaveBeenCalledWith('amplitude-and-loudness');
+    expect(onScrollTop).toHaveBeenCalledTimes(2);
+  });
+
+  it('offers Home and Profile navigation actions on the final Lesson instead of a dead Next button', async () => {
+    const onNavigate = vi.fn();
+    const progress = createProgressStore(createMemoryStorage(), { modules: MODULES, paths: [] });
+
+    render(LessonView, {
+      props: {
+        progress,
+        lessonId: ALL_LESSONS[ALL_LESSONS.length - 1].id,
+        onNavigate,
+      },
+    });
+
+    const bottomNav = screen.getByRole('navigation', { name: /lesson progression/i });
+    expect(
+      within(bottomNav).getByRole('button', { name: /previous.*gain staging/i }),
+    ).toBeInTheDocument();
+    expect(within(bottomNav).queryByRole('button', { name: /next/i })).not.toBeInTheDocument();
+
+    await fireEvent.click(within(bottomNav).getByRole('button', { name: /back to home/i }));
+    expect(onNavigate).toHaveBeenCalledWith('home');
+
+    await fireEvent.click(within(bottomNav).getByRole('button', { name: /view profile/i }));
+    expect(onNavigate).toHaveBeenCalledWith('profile');
+  });
+});
