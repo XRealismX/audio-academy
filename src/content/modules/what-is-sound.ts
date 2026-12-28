@@ -280,7 +280,7 @@ export const amplitudeAndLoudnessLesson: Lesson = {
     },
     {
       kind: 'paragraph',
-      text: 'While frequency counts how fast a wave repeats left-to-right, amplitude measures how far the wave rises above and drops below its resting centerline. Listeners and mix engineers work with amplitude on any waveform at any frequency whenever adjusting volume without changing tuning or tone: greater peak displacement moves more air pressure and generally sounds louder — not higher or buzzier.',
+      text: 'While frequency counts how fast a wave repeats left-to-right, amplitude measures how far the wave rises above and drops below its resting centerline. Listeners and mix engineers control amplitude across acoustic sources, digital audio channels, mix buses, and playback outputs whenever balancing level without changing tuning or tone: scaling amplitude from 0% (0.00, silent) to 100% (1.00, full output) moves more air pressure and generally sounds louder — not higher or buzzier.',
     },
     {
       kind: 'diagram',
@@ -292,12 +292,12 @@ export const amplitudeAndLoudnessLesson: Lesson = {
     {
       kind: 'callout',
       title: 'Amplitude vs. perceived loudness',
-      text: 'Our ears do not perceive amplitude linearly — small changes at quiet levels can feel dramatic, and large changes near high levels feel smaller, which is why decibels (dB) are used to match human hearing. What if you double wave height instead of doubling frequency? Doubling height increases loudness at the exact same pitch, whereas doubling frequency raises pitch by one octave without making the wave taller. Controlling amplitude per source lets you balance a mix cleanly without shifting tuning or waveform timbre.',
+      text: 'What if you assume adding 40% amplitude always adds the same bump in loudness, or keep pushing amplitude past a system’s ceiling? Our ears do not perceive amplitude linearly — a move from 10% to 20% feels far more dramatic than 80% to 90%, and pushing peaks above full scale eventually distorts rather than staying cleanly louder. That is why mix engineers balance amplitude per source first, leave room below the ceiling, and use decibels (dB) next to match how human hearing actually works.',
     },
     {
       kind: 'callout',
       title: 'Pause & reflect',
-      text: 'As you slide the Amplitude & Loudness Control below from quiet to loud, notice how the wave grows taller while the spacing between cycles stays locked. Next time you hear a bright sawtooth or deep bass line get quieter, ask yourself whether its peak height shrank or its cycle rate slowed down.',
+      text: 'Compare your opening prediction with what you hear as you slide the Amplitude & Loudness Control below from 20% to 80%: which visual clue on the waveform confirmed that loudness changed without shifting pitch or tone? Next, picture a bright sawtooth at 110 Hz moving from 15% to 60% amplitude with its frequency locked — predict what stays fixed, what changes, and why that +45% jump feels much larger than moving from 60% to 100%.',
     },
   ],
   widgets: [
