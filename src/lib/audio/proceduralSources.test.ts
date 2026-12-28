@@ -35,13 +35,18 @@ describe('proceduralSources', () => {
       expect(bufA.numberOfChannels, kind).toBe(1);
       const dataA = bufA.getChannelData(0);
       const dataB = bufB.getChannelData(0);
+      expect(dataA.length, kind).toBe(dataB.length);
 
       let maxAbs = 0;
+      let mismatchIndex = -1;
       for (let i = 0; i < dataA.length; i++) {
-        expect(dataA[i]).toBe(dataB[i]);
+        if (mismatchIndex === -1 && dataA[i] !== dataB[i]) {
+          mismatchIndex = i;
+        }
         const abs = Math.abs(dataA[i]);
         if (abs > maxAbs) maxAbs = abs;
       }
+      expect(mismatchIndex, `${kind} should be deterministic`).toBe(-1);
       expect(maxAbs, `${kind} should be audible`).toBeGreaterThan(0.05);
       expect(maxAbs, `${kind} should stay bounded`).toBeLessThanOrEqual(0.95);
     }
