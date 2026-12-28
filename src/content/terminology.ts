@@ -299,4 +299,69 @@ export const AUDIO_TERMS: readonly AudioTermDefinition[] = [
       'A comb-like series of frequency peaks and notches caused by summing a signal with a very short delayed copy.',
     lessonId: 'flanger-comb-filtering',
   },
+  {
+    id: 'noise-gate',
+    term: 'Noise Gate',
+    definition:
+      'A dynamics processor that mutes or attenuates signal whenever it falls below a chosen threshold.',
+    lessonId: 'noise-gate-cleanup',
+  },
+  {
+    id: 'hold',
+    term: 'Hold',
+    definition:
+      'The brief pause a noise gate stays open after level drops below threshold before release begins closing it.',
+    lessonId: 'noise-gate-cleanup',
+  },
+  {
+    id: 'gate-range',
+    term: 'Gate Range',
+    definition:
+      'The maximum attenuation in dB applied when a noise gate closes, from subtle reduction to full muting.',
+    lessonId: 'noise-gate-cleanup',
+  },
+  {
+    id: 'limiter',
+    term: 'Limiter',
+    definition:
+      'Brick-wall dynamics control that prevents peaks from crossing a ceiling so overall loudness can rise safely.',
+    lessonId: 'limiter-loudness',
+  },
+  {
+    id: 'ceiling',
+    term: 'Ceiling',
+    definition:
+      'The maximum allowed peak level at the output of a limiter (such as -1.0 dBFS or -1.0 dBTP).',
+    lessonId: 'limiter-loudness',
+  },
+  {
+    id: 'true-peak',
+    term: 'True Peak',
+    aliases: ['dBTP'],
+    definition:
+      'An estimate of inter-sample peak height after digital-to-analog reconstruction, typically targeted around -1.0 dBTP.',
+    lessonId: 'limiter-loudness',
+  },
+  {
+    id: 'pitch-correction',
+    term: 'Pitch Correction',
+    definition:
+      'Shifting drifting vocal or monophonic instrument notes toward target pitches inside a chosen key and scale.',
+    lessonId: 'pitch-correction-tuning',
+  },
+  {
+    id: 'retune-speed',
+    term: 'Retune Speed',
+    definition:
+      'How quickly pitch correction pulls an off-pitch note toward its target scale pitch — slow for natural feel, 0 ms for robotic snap.',
+    lessonId: 'pitch-correction-tuning',
+  },
+  {
+    id: 'formant',
+    term: 'Formant',
+    aliases: ['formants'],
+    definition:
+      'The resonant frequency peaks of a voice or instrument body that define tonal character independent of pitch.',
+    lessonId: 'pitch-correction-tuning',
+  },
 ];

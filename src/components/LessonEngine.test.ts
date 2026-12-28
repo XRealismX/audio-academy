@@ -15,7 +15,9 @@ describe('LessonEngine', () => {
     });
 
     expect(screen.getByRole('heading', { name: 'Frequency & Pitch' })).toBeInTheDocument();
-    expect(screen.getByText(/repeating waves of compression/i)).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: /explainer/i })).toHaveTextContent(
+      /repeating waves of compression/i,
+    );
     expect(container.querySelectorAll('svg').length).toBeGreaterThanOrEqual(2);
     expect(screen.getByText('Oscillator & Waveform Visualizer')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /play/i })).toBeInTheDocument();

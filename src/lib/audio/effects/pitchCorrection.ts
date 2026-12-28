@@ -1,0 +1,204 @@
+import type { AudioService } from '../audioContext';
+import { createEffectController, type EffectController } from '../effectRunner';
+import {
+  DETUNED_MELODY_BPM,
+  createDetunedVoiceSource,
+  type DetunedVoiceSource,
+} from '../proceduralSources';
+import type { GoalEvaluation } from './eq';
+
+export type MusicalKey = 'C' | 'D' | 'G' | 'A';
+export type ScaleType = 'major' | 'minor';
+
+export interface PitchCorrectionParams {
+  readonly key: MusicalKey;
+  readonly scale: ScaleType;
+  readonly retuneSpeedMs: number;
+  readonly formantShift: number;
+  readonly mode: 'natural' | 'hard';
+}
+
+export interface PitchCorrectionMetrics {
+  readonly inputHz: number;
+  readonly targetHz: number;
+  readonly outputHz: number;
+}
+
+export const MUSICAL_KEYS: readonly MusicalKey[] = ['C', 'D', 'G', 'A'];
+export const SCALE_TYPES: readonly ScaleType[] = ['major', 'minor'];
+
+const KEY_ROOT_MIDI: Record<MusicalKey, number> = {
+  C: 60,
+  D: 62,
+  G: 55,
+  A: 57,
+};
+
+const SCALE_INTERVALS: Record<ScaleType, readonly number[]> = {
+  major: [0, 2, 4, 5, 7, 9, 11],
+  minor: [0, 2, 3, 5, 7, 8, 10],
+};
+
+export const DEFAULT_PITCH_CORRECTION_PARAMS: PitchCorrectionParams = {
+  key: 'D',
+  scale: 'minor',
+  retuneSpeedMs: 180,
+  formantShift: 1.0,
+  mode: 'natural',
+};
+
+function midiToHz(midi: number): number {
+  return 440 * Math.pow(2, (midi - 69) / 12);
+}
+
+function hzToMidi(hz: number): number {
+  return 69 + 12 * Math.log2(Math.max(20, hz) / 440);
+}
+
+export function snapFrequencyToScale(hz: number, key: MusicalKey, scale: ScaleType): number {
+  const inputMidi = hzToMidi(hz);
+  const rootPitchClass = KEY_ROOT_MIDI[key] % 12;
+  const allowed = SCALE_INTERVALS[scale];
+
+  let bestMidi = Math.round(inputMidi);
+  let bestDist = Infinity;
+
+  const baseOctaveMidi = Math.floor(inputMidi / 12) * 12;
+  for (let octOffset = -1; octOffset <= 1; octOffset++) {
+    for (const interval of allowed) {
+      const candidate = baseOctaveMidi + octOffset * 12 + ((rootPitchClass + interval) % 12);
+      const dist = Math.abs(candidate - inputMidi);
+      if (dist < bestDist) {
+        bestDist = dist;
+        bestMidi = candidate;
+      }
+    }
+  }
+
+  return midiToHz(bestMidi);
+}
+
+export function computeRetunedFrequency(
+  inputHz: number,
+  targetHz: number,
+  retuneSpeedMs: number,
+  dtMs: number,
+): number {
+  if (retuneSpeedMs <= 1) {
+    return targetHz;
+  }
+  const alpha = 1 - Math.exp(-Math.max(0, dtMs) / Math.max(1, retuneSpeedMs));
+  return inputHz + (targetHz - inputHz) * alpha;
+}
+
+export function evaluatePitchCorrectionGoal(params: PitchCorrectionParams): GoalEvaluation {
+  if (params.mode === 'hard' || params.retuneSpeedMs <= 8) {
+    return {
+      status: 'warning',
+      message:
+        'Instant/zero retune speed creates a robotic pitch-snap effect. Raise retune speed into 40–130 ms for natural transparent correction.',
+    };
+  }
+
+  const matchesSongKey = params.key === 'C' && params.scale === 'major';
+  const naturalSpeed = params.retuneSpeedMs >= 35 && params.retuneSpeedMs <= 130;
+
+  if (matchesSongKey && naturalSpeed) {
+    return {
+      status: 'achieved',
+      message:
+        'Transparent pitch correction — flat notes glide smoothly into C Major while preserving natural human phrasing.',
+    };
+  }
+
+  if (!matchesSongKey) {
+    return {
+      status: 'adjust',
+      message:
+        'The phrase sits in C Major — switch Key to C and Scale to Major so notes snap to the right pitches.',
+    };
+  }
+
+  return {
+    status: 'adjust',
+    message:
+      'Set Retune Speed between 35 and 130 ms (Natural mode) so correction feels smooth instead of sluggish or robotic.',
+  };
+}
+
+// Slightly flat C Major melody (Hz) used to demonstrate scale snapping clearly
+const DETUNED_PHRASE_HZ = [254, 286, 321, 381, 340, 321] as const;
+const STEP_DURATION_MS = (60000 / DETUNED_MELODY_BPM) * 0.85;
+
+export interface PitchCorrectionController
+  extends EffectController<PitchCorrectionParams, PitchCorrectionMetrics> {
+  stepPhrase(dtMs: number): PitchCorrectionMetrics;
+}
+
+export function createPitchCorrectionController(
+  audioService: AudioService,
+): PitchCorrectionController {
+  let elapsedMs = 0;
+  let activeVoice: DetunedVoiceSource | null = null;
+  let activeCtx: { readonly currentTime: number } | null = null;
+  let currentOutputHz: number = DETUNED_PHRASE_HZ[0];
+  let metrics: PitchCorrectionMetrics = {
+    inputHz: DETUNED_PHRASE_HZ[0],
+    targetHz: 261.63,
+    outputHz: DETUNED_PHRASE_HZ[0],
+  };
+
+  const base = createEffectController<PitchCorrectionParams, PitchCorrectionMetrics>(audioService, {
+    initialParams: DEFAULT_PITCH_CORRECTION_PARAMS,
+    buildGraph(ctx, initialParams) {
+      const voice = createDetunedVoiceSource(ctx);
+      activeVoice = voice;
+      activeCtx = ctx;
+      elapsedMs = 0;
+      currentOutputHz = DETUNED_PHRASE_HZ[0];
+
+      voice.setFormantShift(initialParams.formantShift, ctx.currentTime);
+      voice.setTargetPitchHz(currentOutputHz, 0.05, ctx.currentTime);
+      voice.start();
+
+      return {
+        dryOutput: voice.output,
+        wetOutput: voice.output,
+        updateParams(next) {
+          voice.setFormantShift(next.formantShift, ctx.currentTime);
+        },
+        getMetrics() {
+          return metrics;
+        },
+        stop() {
+          voice.stop();
+          activeVoice = null;
+          activeCtx = null;
+        },
+      };
+    },
+  });
+
+  return {
+    ...base,
+    stepPhrase(dtMs: number): PitchCorrectionMetrics {
+      elapsedMs += Math.max(0, dtMs);
+      const stepIdx = Math.floor(elapsedMs / STEP_DURATION_MS) % DETUNED_PHRASE_HZ.length;
+      const inputHz = DETUNED_PHRASE_HZ[stepIdx];
+      const p = base.getParams();
+      const targetHz = snapFrequencyToScale(inputHz, p.key, p.scale);
+      const effectiveSpeed = p.mode === 'hard' ? 0 : p.retuneSpeedMs;
+      const nextHz = base.isBypassed()
+        ? inputHz
+        : computeRetunedFrequency(currentOutputHz, targetHz, effectiveSpeed, Math.max(16, dtMs));
+
+      currentOutputHz = nextHz;
+      metrics = { inputHz, targetHz, outputHz: nextHz };
+
+      if (activeVoice && activeCtx) {
+        activeVoice.setTargetPitchHz(nextHz, effectiveSpeed / 1000, activeCtx.currentTime);
+      }
+      return metrics;
+    },
+  };
+}

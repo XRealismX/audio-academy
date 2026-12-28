@@ -5,6 +5,9 @@ import { delayModule } from './modules/delay';
 import { eqModule } from './modules/eq';
 import { flangerModule } from './modules/flanger';
 import { gainAndDecibelsModule } from './modules/gain-and-decibels';
+import { limiterModule } from './modules/limiter';
+import { noiseGateModule } from './modules/noise-gate';
+import { pitchCorrectionModule } from './modules/pitch-correction';
 import { reverbModule } from './modules/reverb';
 import { saturationModule } from './modules/saturation';
 import { whatIsSoundModule } from './modules/what-is-sound';
@@ -21,6 +24,9 @@ export const MODULES: readonly Module[] = [
   saturationModule,
   chorusModule,
   flangerModule,
+  noiseGateModule,
+  limiterModule,
+  pitchCorrectionModule,
 ];
 
 export const ALL_LESSONS: readonly Lesson[] = MODULES.flatMap((module) => module.lessons);

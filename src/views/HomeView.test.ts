@@ -126,7 +126,7 @@ describe('HomeView Path rendering and sequential unlock', () => {
       id: 'audio-effects',
       title: 'Audio Effects',
       description: 'Learn the 10 core mixing effects.',
-      moduleIds: ['eq', 'compression'],
+      moduleIds: ['upcoming-effect-1', 'upcoming-effect-2'],
       completionBadge: {
         id: 'effects-architect',
         name: 'Effects Architect',
@@ -155,5 +155,28 @@ describe('HomeView Path rendering and sequential unlock', () => {
     expect(screen.getByText('0 of 0 Lessons completed')).toBeInTheDocument();
     expect(screen.getByText('0%')).toBeInTheDocument();
     expect(screen.getByTestId('path-badge-status')).toHaveTextContent('Locked');
+  });
+
+  it('unlocks Effects Architect after completing all 10 Audio Effects Modules without unlocking Pathfinder', async () => {
+    const progress = createProgressStore(createMemoryStorage(), {
+      modules: MODULES,
+      paths: PATHS,
+      now: () => '2026-12-28T12:30:00.000Z',
+    });
+
+    const effectsLessons = getOrderedPathLessons(PATHS[1], MODULES);
+    expect(effectsLessons).toHaveLength(10);
+    for (const lesson of effectsLessons) {
+      await progress.completeLesson(lesson);
+    }
+
+    expect(progress.badges.some((b) => b.badgeId === 'effects-architect')).toBe(true);
+    expect(progress.badges.some((b) => b.badgeId === 'pathfinder')).toBe(false);
+
+    render(HomeView, {
+      props: { path: PATHS[1], modules: MODULES, progress },
+    });
+    expect(screen.getByText('10 of 10 Lessons completed')).toBeInTheDocument();
+    expect(screen.getByTestId('path-badge-status')).toHaveTextContent('Unlocked');
   });
 });

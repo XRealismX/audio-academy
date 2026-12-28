@@ -3,7 +3,6 @@ import { ALL_LESSONS, MODULES, PATHS } from '../../content';
 import { AUDIO_TERMS } from '../../content/terminology';
 import { gainAndDecibelsModule } from '../../content/modules/gain-and-decibels';
 import { whatIsSoundModule } from '../../content/modules/what-is-sound';
-import { foundationsPath } from '../../content/paths/foundations';
 import { FIRST_STEPS_BADGE_ID } from '../progress/engine';
 import { isPathFullyResolved } from './path';
 import { validateTerminology } from './terminology';
@@ -234,8 +233,8 @@ describe('registered content integrity', () => {
       expect(path.completionBadge.description.trim().length).toBeGreaterThan(0);
       expect(path.moduleIds.length).toBeGreaterThan(0);
       expect(new Set(path.moduleIds).size).toBe(path.moduleIds.length);
+      expect(isPathFullyResolved(path, MODULES)).toBe(true);
     }
-    expect(isPathFullyResolved(foundationsPath, MODULES)).toBe(true);
 
     const badgeIds = [
       FIRST_STEPS_BADGE_ID,

@@ -44,8 +44,9 @@ describe('LibraryView free-browse access and Path independence', () => {
     for (const module of MODULES) {
       const moduleSection = screen.getByRole('region', { name: module.title });
       for (const lesson of module.lessons) {
+        const escapedTitle = lesson.title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
         expect(
-          within(moduleSection).getByRole('button', { name: new RegExp(lesson.title, 'i') }),
+          within(moduleSection).getByRole('button', { name: new RegExp(escapedTitle, 'i') }),
         ).toBeEnabled();
       }
     }
