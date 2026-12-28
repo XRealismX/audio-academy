@@ -7,7 +7,23 @@ import { FIRST_STEPS_BADGE_ID } from '../progress/engine';
 import { isPathFullyResolved } from './path';
 import { validateTerminology } from './terminology';
 import { validateModule } from './validation';
-import type { Lesson, Module } from './schema';
+import {
+  getLessonBlocks,
+  isMultipleChoiceCheck,
+  type Lesson,
+  type Module,
+  type MultipleChoiceCheck,
+} from './schema';
+
+const validBaseCheck: MultipleChoiceCheck = {
+  id: 'check-1',
+  prompt: 'Pick A.',
+  options: [
+    { id: 'a', label: 'A', feedback: 'Correct — A is right.' },
+    { id: 'b', label: 'B', feedback: 'Not quite — A is the right choice.' },
+  ],
+  correctOptionId: 'a',
+};
 
 const validBaseModule: Module = {
   id: 'valid-module',
@@ -35,17 +51,7 @@ const validBaseModule: Module = {
         },
       ],
       widgets: [],
-      knowledgeChecks: [
-        {
-          id: 'check-1',
-          prompt: 'Pick A.',
-          options: [
-            { id: 'a', label: 'A', feedback: 'Correct — A is right.' },
-            { id: 'b', label: 'B', feedback: 'Not quite — A is the right choice.' },
-          ],
-          correctOptionId: 'a',
-        },
-      ],
+      knowledgeChecks: [validBaseCheck],
     },
   ],
 };
@@ -117,7 +123,7 @@ describe('validateModule', () => {
           ...validBaseModule.lessons[0],
           knowledgeChecks: [
             {
-              ...validBaseModule.lessons[0].knowledgeChecks[0],
+              ...validBaseCheck,
               correctOptionId: 'nonexistent',
             },
           ],
@@ -137,7 +143,7 @@ describe('validateModule', () => {
           ...validBaseModule.lessons[0],
           knowledgeChecks: [
             {
-              ...validBaseModule.lessons[0].knowledgeChecks[0],
+              ...validBaseCheck,
               options: [
                 { id: 'a', label: 'A', feedback: 'Correct.' },
                 { id: 'b', label: 'B', feedback: '   ' },
@@ -204,6 +210,93 @@ describe('validateModule', () => {
     const errors = validateModule(broken);
     expect(errors.some((error) => error.toLowerCase().includes('svg'))).toBe(true);
   });
+
+  it('validates ordering, matching, true-false, fill-in-blank, and appliedChallenge shapes', () => {
+    const invalidChecks: Module = {
+      ...validBaseModule,
+      lessons: [
+        {
+          ...validBaseModule.lessons[0],
+          knowledgeChecks: [
+            {
+              kind: 'ordering',
+              id: 'ord-bad',
+              prompt: 'Order items',
+              items: [
+                { id: 'a', label: 'A' },
+                { id: 'a', label: 'Dup' },
+              ],
+              correctOrder: ['a'],
+              correctFeedback: '',
+              incorrectFeedback: 'Try ordering carefully next time.',
+            },
+            {
+              kind: 'matching',
+              id: 'match-bad',
+              prompt: 'Match items',
+              pairs: [{ id: 'only', prompt: 'One', answer: '1' }],
+              correctFeedback: 'Good match across all pairs.',
+              incorrectFeedback: '',
+            },
+            {
+              kind: 'true-false',
+              id: 'tf-bad',
+              prompt: 'Is this true?',
+              isTrue: false,
+              correctionOptions: [{ id: 'c1', label: 'Fix 1', feedback: '   ' }],
+              correctCorrectionId: 'missing',
+              correctFeedback: 'Good catch on the false claim.',
+              incorrectFeedback: '',
+            },
+            {
+              kind: 'fill-in-blank',
+              id: 'fib-bad',
+              prompt: 'Enter value',
+              correctFeedback: '',
+              incorrectFeedback: 'Expected a specific value here.',
+            },
+          ],
+          appliedChallenge: {
+            kind: 'widget',
+            id: 'chal-bad',
+            title: 'Bad challenge',
+            prompt: 'Dial something',
+            widgetId: 'w-1',
+            passFeedback: '',
+            failFeedback: 'Keep adjusting the controls.',
+          },
+        },
+      ],
+    };
+
+    const errors = validateModule(invalidChecks);
+    expect(errors.some((e) => e.includes('ord-bad') && e.includes('ordering'))).toBe(true);
+    expect(errors.some((e) => e.includes('match-bad') && e.includes('matching'))).toBe(true);
+    expect(errors.some((e) => e.includes('tf-bad') && e.includes('missing'))).toBe(true);
+    expect(errors.some((e) => e.includes('fib-bad') && e.includes('acceptedAnswers'))).toBe(true);
+    expect(errors.some((e) => e.includes('chal-bad') && e.includes('feedback'))).toBe(true);
+
+    const badScenarioChallenge: Module = {
+      ...validBaseModule,
+      lessons: [
+        {
+          ...validBaseModule.lessons[0],
+          appliedChallenge: {
+            kind: 'scenario',
+            id: 'scen-bad',
+            title: 'Bad scenario',
+            prompt: 'Pick one',
+            scenario: 'A vocal sounds dull.',
+            options: [{ id: 'a', label: 'Boost', feedback: '' }],
+            correctOptionId: 'missing',
+          },
+        },
+      ],
+    };
+    const scenarioErrors = validateModule(badScenarioChallenge);
+    expect(scenarioErrors.some((e) => e.includes('scen-bad') && e.includes('missing'))).toBe(true);
+    expect(scenarioErrors.some((e) => e.includes('scen-bad') && e.includes('feedback'))).toBe(true);
+  });
 });
 
 describe('registered content integrity', () => {
@@ -246,8 +339,16 @@ describe('registered content integrity', () => {
   });
 });
 
+function expectFeedbackQuality(text: string, label: string): void {
+  expect(text.trim().length, `${label}: feedback too brief`).toBeGreaterThanOrEqual(20);
+  expect(text.trim().toLowerCase(), `${label}: bare feedback`).not.toMatch(
+    /^(wrong|incorrect|correct)\.?$/,
+  );
+}
+
 function expectLessonAlignedWithFramework(lesson: Lesson): void {
-  const proseBlocks = lesson.explainer.filter(
+  const blocks = getLessonBlocks(lesson);
+  const proseBlocks = blocks.filter(
     (block) => block.kind === 'paragraph' || block.kind === 'callout',
   );
   const proseLength = proseBlocks.reduce((sum, block) => sum + block.text.trim().length, 0);
@@ -257,12 +358,41 @@ function expectLessonAlignedWithFramework(lesson: Lesson): void {
   expect(proseLength, `${lesson.id}: prose content too brief`).toBeGreaterThanOrEqual(250);
 
   for (const check of lesson.knowledgeChecks) {
-    for (const option of check.options) {
-      expect(
-        option.feedback.trim().length,
-        `${lesson.id} / ${check.id} / ${option.id}: feedback too brief`,
-      ).toBeGreaterThanOrEqual(20);
-      expect(option.feedback.trim().toLowerCase()).not.toMatch(/^(wrong|incorrect|correct)\.?$/);
+    if (isMultipleChoiceCheck(check) || check.kind === 'scenario') {
+      for (const option of check.options) {
+        expectFeedbackQuality(option.feedback, `${lesson.id} / ${check.id} / ${option.id}`);
+      }
+    } else if (check.kind === 'ordering' || check.kind === 'matching' || check.kind === 'fill-in-blank') {
+      expectFeedbackQuality(check.correctFeedback, `${lesson.id} / ${check.id} / correct`);
+      expectFeedbackQuality(check.incorrectFeedback, `${lesson.id} / ${check.id} / incorrect`);
+    } else if (check.kind === 'true-false') {
+      expectFeedbackQuality(check.correctFeedback, `${lesson.id} / ${check.id} / correct`);
+      expectFeedbackQuality(check.incorrectFeedback, `${lesson.id} / ${check.id} / incorrect`);
+      if (check.correctionOptions) {
+        for (const option of check.correctionOptions) {
+          expectFeedbackQuality(option.feedback, `${lesson.id} / ${check.id} / ${option.id}`);
+        }
+      }
+    }
+  }
+
+  if (lesson.appliedChallenge) {
+    if (lesson.appliedChallenge.kind === 'scenario') {
+      for (const option of lesson.appliedChallenge.options) {
+        expectFeedbackQuality(
+          option.feedback,
+          `${lesson.id} / ${lesson.appliedChallenge.id} / ${option.id}`,
+        );
+      }
+    } else {
+      expectFeedbackQuality(
+        lesson.appliedChallenge.passFeedback,
+        `${lesson.id} / ${lesson.appliedChallenge.id} / pass`,
+      );
+      expectFeedbackQuality(
+        lesson.appliedChallenge.failFeedback,
+        `${lesson.id} / ${lesson.appliedChallenge.id} / fail`,
+      );
     }
   }
 }

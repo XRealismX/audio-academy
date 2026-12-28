@@ -1,6 +1,10 @@
 <script lang="ts">
   import { onDestroy, onMount, type Snippet } from 'svelte';
-  import type { EffectTransportController, FeedbackStatus } from '../../lib/audio/effectRunner';
+  import type {
+    EffectTransportController,
+    FeedbackStatus,
+    GoalEvaluation,
+  } from '../../lib/audio/effectRunner';
   import { drawWaveformCanvas } from '../../lib/audio/waveform';
   import AnnotatedText from '../AnnotatedText.svelte';
 
@@ -13,6 +17,7 @@
     readonly feedbackStatus: FeedbackStatus;
     readonly isDirty?: boolean;
     readonly onReset?: () => void;
+    readonly onGoalChange?: (goal: GoalEvaluation) => void;
     readonly visual?: Snippet;
     readonly children?: Snippet;
     readonly onFrame?: (dtMs: number) => void;
@@ -42,6 +47,7 @@
     feedbackStatus,
     isDirty = false,
     onReset,
+    onGoalChange,
     visual,
     children,
     onFrame,
@@ -55,6 +61,10 @@
   let lastFrameTime = 0;
 
   let feedbackStyle = $derived(FEEDBACK_STYLES[feedbackStatus]);
+
+  $effect(() => {
+    onGoalChange?.({ status: feedbackStatus, message: feedback });
+  });
 
   function startRenderLoop(): void {
     stopRenderLoop();

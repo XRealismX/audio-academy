@@ -14,7 +14,7 @@
     readonly audioService?: AudioService;
   }
 
-  let { title, description, audioService }: Props = $props();
+  let { title, description, audioService, onGoalChange }: Props = $props();
 
   // svelte-ignore state_referenced_locally
   const controller = createChorusController(audioService ?? sharedAudioService);
@@ -53,6 +53,7 @@
   {controller}
   {isDirty}
   onReset={resetAll}
+  {onGoalChange}
   prompt="Widen the mono electric guitar smoothly without crossing into obvious wobbly pitch detuning."
   feedback={goal.message}
   feedbackStatus={goal.status}

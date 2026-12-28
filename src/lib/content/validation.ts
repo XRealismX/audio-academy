@@ -1,4 +1,25 @@
-import { getLessonBlocks, type Module } from './schema';
+import { getLessonBlocks, isMultipleChoiceCheck, type Module } from './schema';
+
+function validateOptions(
+  ownerLabel: string,
+  options: readonly { id: string; feedback: string }[],
+  correctOptionId: string,
+  errors: string[],
+): void {
+  const optionIds = new Set<string>();
+  for (const option of options) {
+    if (optionIds.has(option.id)) {
+      errors.push(`${ownerLabel} has duplicate option ID "${option.id}".`);
+    }
+    optionIds.add(option.id);
+    if (option.feedback.trim().length === 0) {
+      errors.push(`${ownerLabel} option "${option.id}" must include non-empty feedback.`);
+    }
+  }
+  if (!optionIds.has(correctOptionId)) {
+    errors.push(`${ownerLabel} correctOptionId "${correctOptionId}" does not match any option.`);
+  }
+}
 
 export function validateModule(module: Module): readonly string[] {
   const errors: string[] = [];
@@ -45,24 +66,69 @@ export function validateModule(module: Module): readonly string[] {
       }
       seenCheckIds.add(check.id);
 
-      const optionIds = new Set<string>();
-      for (const option of check.options) {
-        if (optionIds.has(option.id)) {
-          errors.push(`Knowledge Check "${check.id}" has duplicate option ID "${option.id}".`);
+      const label = `Knowledge Check "${check.id}"`;
+      if (isMultipleChoiceCheck(check) || check.kind === 'scenario') {
+        validateOptions(label, check.options, check.correctOptionId, errors);
+      } else if (check.kind === 'ordering') {
+        const ids = new Set(check.items.map((item) => item.id));
+        if (ids.size !== check.items.length || check.correctOrder.length !== check.items.length) {
+          errors.push(`${label} ordering items and correctOrder must match uniquely.`);
         }
-        optionIds.add(option.id);
-
-        if (option.feedback.trim().length === 0) {
-          errors.push(
-            `Knowledge Check "${check.id}" option "${option.id}" must include non-empty feedback.`,
+        if (
+          check.correctFeedback.trim().length === 0 ||
+          check.incorrectFeedback.trim().length === 0
+        ) {
+          errors.push(`${label} must include non-empty feedback.`);
+        }
+      } else if (check.kind === 'matching') {
+        const ids = new Set(check.pairs.map((p) => p.id));
+        if (ids.size !== check.pairs.length || check.pairs.length < 2) {
+          errors.push(`${label} matching must define at least 2 unique pairs.`);
+        }
+        if (
+          check.correctFeedback.trim().length === 0 ||
+          check.incorrectFeedback.trim().length === 0
+        ) {
+          errors.push(`${label} must include non-empty feedback.`);
+        }
+      } else if (check.kind === 'true-false') {
+        if (
+          check.correctFeedback.trim().length === 0 ||
+          check.incorrectFeedback.trim().length === 0
+        ) {
+          errors.push(`${label} must include non-empty feedback.`);
+        }
+        if (!check.isTrue && check.correctionOptions && check.correctCorrectionId) {
+          validateOptions(
+            `${label} correction`,
+            check.correctionOptions,
+            check.correctCorrectionId,
+            errors,
           );
         }
+      } else if (check.kind === 'fill-in-blank') {
+        const hasText = (check.acceptedAnswers?.length ?? 0) > 0;
+        const hasNum = check.numericAnswer !== undefined;
+        if (!hasText && !hasNum) {
+          errors.push(`${label} must define acceptedAnswers or numericAnswer.`);
+        }
+        if (
+          check.correctFeedback.trim().length === 0 ||
+          check.incorrectFeedback.trim().length === 0
+        ) {
+          errors.push(`${label} must include non-empty feedback.`);
+        }
       }
+    }
 
-      if (!optionIds.has(check.correctOptionId)) {
-        errors.push(
-          `Knowledge Check "${check.id}" correctOptionId "${check.correctOptionId}" does not match any option.`,
-        );
+    if (lesson.appliedChallenge) {
+      const ch = lesson.appliedChallenge;
+      if (ch.kind === 'scenario') {
+        validateOptions(`Applied Challenge "${ch.id}"`, ch.options, ch.correctOptionId, errors);
+      } else {
+        if (ch.passFeedback.trim().length === 0 || ch.failFeedback.trim().length === 0) {
+          errors.push(`Applied Challenge "${ch.id}" must include non-empty feedback.`);
+        }
       }
     }
   }

@@ -15,7 +15,7 @@
     readonly audioService?: AudioService;
   }
 
-  let { title, description, audioService }: Props = $props();
+  let { title, description, audioService, onGoalChange }: Props = $props();
 
   // svelte-ignore state_referenced_locally
   const controller = createCompressionController(audioService ?? sharedAudioService);
@@ -47,6 +47,7 @@
   {controller}
   {isDirty}
   onReset={resetAll}
+  {onGoalChange}
   prompt="Even out the whisper-to-shout vocal so quiet words become audible without squashing loud peaks or crushing transients."
   feedback={goal.message}
   feedbackStatus={goal.status}

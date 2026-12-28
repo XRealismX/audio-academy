@@ -17,7 +17,7 @@
     readonly audioService?: AudioService;
   }
 
-  let { title, description, audioService }: Props = $props();
+  let { title, description, audioService, onGoalChange }: Props = $props();
 
   // svelte-ignore state_referenced_locally
   const controller = createSaturationController(audioService ?? sharedAudioService);
@@ -57,6 +57,7 @@
   {controller}
   {isDirty}
   onReset={resetAll}
+  {onGoalChange}
   prompt="Add gentle harmonic warmth to the thin synth bass without pushing drive into harsh audible distortion."
   feedback={goal.message}
   feedbackStatus={goal.status}

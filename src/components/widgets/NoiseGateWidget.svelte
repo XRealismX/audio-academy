@@ -17,7 +17,7 @@
     readonly audioService?: AudioService;
   }
 
-  let { title, description, audioService }: Props = $props();
+  let { title, description, audioService, onGoalChange }: Props = $props();
 
   // svelte-ignore state_referenced_locally
   const controller = createNoiseGateController(audioService ?? sharedAudioService);
@@ -50,6 +50,7 @@
   {controller}
   {isDirty}
   onReset={resetAll}
+  {onGoalChange}
   prompt="Remove background amp hum between chords while allowing guitar notes to decay naturally without choppy cut-offs."
   feedback={goal.message}
   feedbackStatus={goal.status}

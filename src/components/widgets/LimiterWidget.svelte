@@ -15,7 +15,7 @@
     readonly audioService?: AudioService;
   }
 
-  let { title, description, audioService }: Props = $props();
+  let { title, description, audioService, onGoalChange }: Props = $props();
 
   // svelte-ignore state_referenced_locally
   const controller = createLimiterController(audioService ?? sharedAudioService);
@@ -53,6 +53,7 @@
   {controller}
   {isDirty}
   onReset={resetAll}
+  {onGoalChange}
   prompt="Limit the master mini-mix to -1.0 dBFS and add gentle input drive so overall loudness rises without pumping or distortion."
   feedback={goal.message}
   feedbackStatus={goal.status}

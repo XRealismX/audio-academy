@@ -20,7 +20,7 @@
     readonly audioService?: AudioService;
   }
 
-  let { title, description, audioService }: Props = $props();
+  let { title, description, audioService, onGoalChange }: Props = $props();
 
   // svelte-ignore state_referenced_locally
   const controller = createDelayController(audioService ?? sharedAudioService);
@@ -63,6 +63,7 @@
   {controller}
   {isDirty}
   onReset={() => apply({ ...DEFAULT_DELAY_PARAMS })}
+  {onGoalChange}
   prompt="Lock a rhythmic 1/8 note delay to the 120 BPM groove (250 ms) with musical feedback below the runaway zone."
   feedback={goal.message}
   feedbackStatus={goal.status}

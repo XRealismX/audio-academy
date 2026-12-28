@@ -4,7 +4,8 @@ import {
   frequencyAndPitchLesson,
   waveformsAndTimbreLesson,
 } from '../content/modules/what-is-sound';
-import type { Lesson } from '../lib/content/schema';
+import { isMultipleChoiceCheck, type Lesson } from '../lib/content/schema';
+import TestGoalWidget from './__fixtures__/TestGoalWidget.svelte';
 import TestWidget from './__fixtures__/TestWidget.svelte';
 import LessonEngine from './LessonEngine.svelte';
 
@@ -155,9 +156,9 @@ describe('LessonEngine', () => {
   });
 
   it('shuffles Knowledge Check options on incomplete Lessons without reshuffling mid-attempt or on completed Lessons', async () => {
-    const firstCheckAuthored = frequencyAndPitchLesson.knowledgeChecks[0].options.map(
-      (option) => option.label,
-    );
+    const firstCheck = frequencyAndPitchLesson.knowledgeChecks[0];
+    if (!isMultipleChoiceCheck(firstCheck)) throw new Error('Expected multiple-choice check');
+    const firstCheckAuthored = firstCheck.options.map((option) => option.label);
     const getFirstCheckLabels = () => {
       const checksRegion = screen.getByRole('region', { name: /knowledge checks/i });
       const firstGroup = checksRegion.querySelectorAll('fieldset')[0];
@@ -172,9 +173,7 @@ describe('LessonEngine', () => {
     expect(initialShuffled[0]).not.toBe(firstCheckAuthored[0]);
     expect([...initialShuffled].sort()).toEqual([...firstCheckAuthored].sort());
     // Authored Lesson object must remain unmutated
-    expect(
-      frequencyAndPitchLesson.knowledgeChecks[0].options.map((option) => option.label),
-    ).toEqual(firstCheckAuthored);
+    expect(firstCheck.options.map((option) => option.label)).toEqual(firstCheckAuthored);
 
     // Selecting wrong then right option must NOT reshuffle mid-session
     await fireEvent.click(screen.getByRole('button', { name: /how loud the sound feels/i }));
@@ -191,9 +190,12 @@ describe('LessonEngine', () => {
   });
 
   it('recomputes option order cleanly across A (incomplete) -> B (completed) -> A transitions', async () => {
-    const firstCheckAuthored = frequencyAndPitchLesson.knowledgeChecks[0].options.map(
-      (option) => option.label,
-    );
+    const firstCheckA = frequencyAndPitchLesson.knowledgeChecks[0];
+    const firstCheckB = waveformsAndTimbreLesson.knowledgeChecks[0];
+    if (!isMultipleChoiceCheck(firstCheckA) || !isMultipleChoiceCheck(firstCheckB)) {
+      throw new Error('Expected multiple-choice check');
+    }
+    const firstCheckAuthored = firstCheckA.options.map((option) => option.label);
     const getFirstCheckLabels = () => {
       const checksRegion = screen.getByRole('region', { name: /knowledge checks/i });
       const firstGroup = checksRegion.querySelectorAll('fieldset')[0];
@@ -208,9 +210,7 @@ describe('LessonEngine', () => {
 
     // Switching to completed Lesson B shows authored order for B
     await rerender({ lesson: waveformsAndTimbreLesson, completed: true, rng: () => 0 });
-    expect(getFirstCheckLabels()).toEqual(
-      waveformsAndTimbreLesson.knowledgeChecks[0].options.map((option) => option.label),
-    );
+    expect(getFirstCheckLabels()).toEqual(firstCheckB.options.map((option) => option.label));
 
     // Switching back to now-completed A must show authored order, not stale shuffledA
     await rerender({ lesson: frequencyAndPitchLesson, completed: true, rng: () => 0 });
@@ -336,5 +336,178 @@ describe('LessonEngine', () => {
 
     expect(widgetEl.compareDocumentPosition(proseEl) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(proseEl.compareDocumentPosition(checksSection) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it('renders and grades ordering, matching, true-false, scenario, and fill-in-blank checks', async () => {
+    const onComplete = vi.fn();
+    const diverseLesson: Lesson = {
+      id: 'diverse-checks-lesson',
+      title: 'Diverse Checks',
+      summary: 'Tests all five non-MCQ check types.',
+      explainer: [{ kind: 'paragraph', text: 'Practice each format below.' }],
+      widgets: [],
+      knowledgeChecks: [
+        {
+          kind: 'ordering',
+          id: 'ord-1',
+          prompt: 'Order input before output.',
+          items: [
+            { id: 'out', label: 'Output' },
+            { id: 'in', label: 'Input' },
+          ],
+          correctOrder: ['in', 'out'],
+          correctFeedback: 'Input feeds into output in every signal chain.',
+          incorrectFeedback: 'Swap them so input comes before output.',
+        },
+        {
+          kind: 'matching',
+          id: 'match-1',
+          prompt: 'Match units.',
+          pairs: [
+            { id: 'freq', prompt: 'Frequency', answer: 'Hz' },
+            { id: 'level', prompt: 'Level', answer: 'dB' },
+          ],
+          correctFeedback: 'Both units match the quantity they measure.',
+          incorrectFeedback: 'Review which unit measures cycles versus level.',
+        },
+        {
+          kind: 'true-false',
+          id: 'tf-1',
+          prompt: 'Amplitude is measured in Hertz.',
+          isTrue: false,
+          correctionOptions: [
+            {
+              id: 'db',
+              label: 'Amplitude/level is commonly measured in dB.',
+              feedback: 'Correct — Hertz measures frequency, not amplitude.',
+            },
+            {
+              id: 'bpm',
+              label: 'Amplitude is measured in BPM.',
+              feedback: 'BPM measures tempo, whereas dB measures level.',
+            },
+          ],
+          correctCorrectionId: 'db',
+          correctFeedback: 'Nice catch — Hz measures frequency, not amplitude.',
+          incorrectFeedback: 'False — Hertz counts cycles per second, not amplitude.',
+        },
+        {
+          kind: 'scenario',
+          id: 'scen-1',
+          prompt: 'Choose the first fix.',
+          scenario: 'Your bass track rumbles below 30 Hz.',
+          options: [
+            { id: 'hpf', label: 'Add a gentle high-pass filter', feedback: 'Yes — clearing sub-rumble frees headroom.' },
+            { id: 'boost', label: 'Boost 20 Hz by 6 dB', feedback: 'Boosting sub-rumble wastes headroom and muddies the mix.' },
+          ],
+          correctOptionId: 'hpf',
+        },
+        {
+          kind: 'fill-in-blank',
+          id: 'fib-1',
+          prompt: 'Type the unit for cycles per second.',
+          acceptedAnswers: ['hz', 'hertz'],
+          placeholder: 'e.g. Hz',
+          correctFeedback: 'Right — Hz (Hertz) counts cycles per second.',
+          incorrectFeedback: 'Cycles per second is measured in Hertz (Hz).',
+        },
+      ],
+    };
+
+    render(LessonEngine, { props: { lesson: diverseLesson, onComplete } });
+
+    // Ordering: submit wrong, move Input up, submit right
+    await fireEvent.click(screen.getByRole('button', { name: 'Check order' }));
+    expect(screen.getByText(/swap them so input comes before output/i)).toBeInTheDocument();
+    await fireEvent.click(screen.getByRole('button', { name: 'Move Input up' }));
+    await fireEvent.click(screen.getByRole('button', { name: 'Check order' }));
+    expect(screen.getByText(/input feeds into output/i)).toBeInTheDocument();
+
+    // Matching
+    await fireEvent.change(screen.getByLabelText('Frequency'), { target: { value: 'Hz' } });
+    await fireEvent.change(screen.getByLabelText('Level'), { target: { value: 'dB' } });
+    await fireEvent.click(screen.getByRole('button', { name: 'Check matches' }));
+    expect(screen.getByText(/both units match/i)).toBeInTheDocument();
+
+    // True/False with correction
+    await fireEvent.click(screen.getByRole('button', { name: 'False' }));
+    await fireEvent.click(screen.getByRole('button', { name: /commonly measured in dB/i }));
+    expect(screen.getByText(/Hertz measures frequency, not amplitude/i)).toBeInTheDocument();
+
+    // Scenario
+    await fireEvent.click(screen.getByRole('button', { name: /gentle high-pass filter/i }));
+    expect(screen.getByText(/clearing sub-rumble frees headroom/i)).toBeInTheDocument();
+
+    // Fill-in-blank completes Lesson
+    await fireEvent.input(screen.getByLabelText(/cycles per second/i), { target: { value: 'Hz' } });
+    await fireEvent.click(screen.getByRole('button', { name: 'Check answer' }));
+    expect(screen.getByText(/5 of 5 checks passed/i)).toBeInTheDocument();
+    expect(onComplete).toHaveBeenCalledTimes(1);
+  });
+
+  it('gates completion on a Widget-backed Applied Challenge and hydrates completed Lessons cleanly', async () => {
+    const onComplete = vi.fn();
+    const widgetLesson: Lesson = {
+      id: 'widget-challenge-lesson',
+      title: 'Widget Challenge',
+      summary: 'Verifies live Widget goal gating.',
+      explainer: [{ kind: 'paragraph', text: 'Dial the control to match the goal.' }],
+      widgets: [
+        {
+          id: 'goal-rack',
+          title: 'Goal Test Rack',
+          description: 'Mock widget reporting goal status.',
+          component: TestGoalWidget,
+        },
+      ],
+      knowledgeChecks: [
+        {
+          id: 'wc-check',
+          prompt: 'Ready?',
+          options: [
+            { id: 'yes', label: 'Yes', feedback: 'Great — now verify the Applied Challenge below.' },
+            { id: 'no', label: 'No', feedback: 'Choose Yes once you are ready to try the challenge.' },
+          ],
+          correctOptionId: 'yes',
+        },
+      ],
+      appliedChallenge: {
+        kind: 'widget',
+        id: 'wc-challenge',
+        title: 'Dial the target',
+        prompt: 'Achieve the target state in Goal Test Rack.',
+        widgetId: 'goal-rack',
+        passFeedback: 'Target achieved and verified.',
+        failFeedback: 'Target is not reached yet.',
+      },
+    };
+
+    const first = render(LessonEngine, { props: { lesson: widgetLesson, onComplete } });
+
+    await fireEvent.click(screen.getByRole('button', { name: 'Yes' }));
+    expect(screen.queryByText(/lesson complete/i)).not.toBeInTheDocument();
+    expect(onComplete).not.toHaveBeenCalled();
+
+    // Verify before achieving goal shows failFeedback + hint
+    await fireEvent.click(screen.getByRole('button', { name: 'Verify settings' }));
+    expect(screen.getByText(/Target is not reached yet/i)).toBeInTheDocument();
+    expect(onComplete).not.toHaveBeenCalled();
+
+    // Achieve goal and verify
+    await fireEvent.click(screen.getByRole('button', { name: 'Achieve Goal' }));
+    await fireEvent.click(screen.getByRole('button', { name: 'Verify settings' }));
+    expect(screen.getByText(/Target achieved and verified/i)).toBeInTheDocument();
+    expect(screen.getByText(/lesson complete.*applied challenge/i)).toBeInTheDocument();
+    expect(onComplete).toHaveBeenCalledTimes(1);
+    first.unmount();
+
+    // Hydrate completed: true without firing onComplete
+    const hydrateComplete = vi.fn();
+    render(LessonEngine, {
+      props: { lesson: widgetLesson, completed: true, onComplete: hydrateComplete },
+    });
+    expect(screen.getByText(/Target achieved and verified/i)).toBeInTheDocument();
+    expect(screen.getByText(/lesson complete.*applied challenge/i)).toBeInTheDocument();
+    expect(hydrateComplete).not.toHaveBeenCalled();
   });
 });

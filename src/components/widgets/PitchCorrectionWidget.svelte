@@ -21,7 +21,7 @@
     readonly audioService?: AudioService;
   }
 
-  let { title, description, audioService }: Props = $props();
+  let { title, description, audioService, onGoalChange }: Props = $props();
   const uid = $props.id();
   const keySelectId = `${uid}-key`;
   const scaleSelectId = `${uid}-scale`;
@@ -69,6 +69,7 @@
   {controller}
   {isDirty}
   onReset={() => apply({ ...DEFAULT_PITCH_CORRECTION_PARAMS })}
+  {onGoalChange}
   prompt="Match the detuned vocal phrase to C Major and set retune speed for transparent correction rather than robotic pitch-snap."
   feedback={goal.message}
   feedbackStatus={goal.status}

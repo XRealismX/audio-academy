@@ -16,7 +16,7 @@
     readonly audioService?: AudioService;
   }
 
-  let { title, description, audioService }: Props = $props();
+  let { title, description, audioService, onGoalChange }: Props = $props();
 
   // svelte-ignore state_referenced_locally
   const controller = createFlangerController(audioService ?? sharedAudioService);
@@ -50,6 +50,7 @@
   {controller}
   {isDirty}
   onReset={() => apply({ ...DEFAULT_FLANGER_PARAMS })}
+  {onGoalChange}
   prompt="Create a musical jet-plane whoosh sweep across the drum fill without pushing feedback into harsh metallic ringing."
   feedback={goal.message}
   feedbackStatus={goal.status}

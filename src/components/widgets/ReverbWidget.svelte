@@ -18,7 +18,7 @@
 
   const PRESET_ORDER: readonly ReverbPreset[] = ['small-room', 'plate', 'hall', 'church'];
 
-  let { title, description, audioService }: Props = $props();
+  let { title, description, audioService, onGoalChange }: Props = $props();
 
   // svelte-ignore state_referenced_locally
   const controller = createReverbController(audioService ?? sharedAudioService);
@@ -65,6 +65,7 @@
   {controller}
   {isDirty}
   onReset={resetAll}
+  {onGoalChange}
   prompt="Place the dry vocal in a Hall or Plate space using predelay (15–70 ms) and moderate wet/dry mix so words stay clear."
   feedback={goal.message}
   feedbackStatus={goal.status}

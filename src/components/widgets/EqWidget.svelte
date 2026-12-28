@@ -16,7 +16,7 @@
     readonly audioService?: AudioService;
   }
 
-  let { title, description, audioService }: Props = $props();
+  let { title, description, audioService, onGoalChange }: Props = $props();
 
   // svelte-ignore state_referenced_locally
   const controller = createEqController(audioService ?? sharedAudioService);
@@ -56,6 +56,7 @@
   {controller}
   {isDirty}
   onReset={resetAll}
+  {onGoalChange}
   prompt="Carve out low-mid mud (100–320 Hz) and lift vocal clarity (1.5–5 kHz) without creating a harsh narrow resonance."
   feedback={goal.message}
   feedbackStatus={goal.status}
