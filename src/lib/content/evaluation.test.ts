@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { createPassedAttempts, evaluateKnowledgeCheck, isLessonComplete } from './evaluation';
+import {
+  createPassedAttempts,
+  evaluateKnowledgeCheck,
+  isLessonComplete,
+  shuffleKnowledgeCheckOptions,
+} from './evaluation';
 import type { KnowledgeCheck, Lesson } from './schema';
 
 const sampleCheck: KnowledgeCheck = {
@@ -130,5 +135,32 @@ describe('createPassedAttempts', () => {
       },
     });
     expect(isLessonComplete(sampleLesson, attempts)).toBe(true);
+  });
+});
+
+describe('shuffleKnowledgeCheckOptions', () => {
+  it('returns a new shuffled copy without mutating input using an injected RNG', () => {
+    const options = [
+      { id: 'a', label: 'A', feedback: 'Correct' },
+      { id: 'b', label: 'B', feedback: 'No B' },
+      { id: 'c', label: 'C', feedback: 'No C' },
+      { id: 'd', label: 'D', feedback: 'No D' },
+    ];
+    const snapshot = options.map((option) => option.id);
+    // Deterministic RNG returning 0 produces a cyclic rotation (never identity for length >= 2)
+    const shuffled = shuffleKnowledgeCheckOptions(options, () => 0);
+
+    expect(shuffled).not.toBe(options);
+    expect(options.map((option) => option.id)).toEqual(snapshot);
+    expect(shuffled.map((option) => option.id)).toEqual(['b', 'c', 'd', 'a']);
+    expect([...shuffled.map((option) => option.id)].sort()).toEqual(['a', 'b', 'c', 'd']);
+  });
+
+  it('handles 0 or 1 options cleanly without mutation', () => {
+    expect(shuffleKnowledgeCheckOptions([], () => 0.5)).toEqual([]);
+    const single = [{ id: 'only', label: 'Only', feedback: 'Right' }];
+    const result = shuffleKnowledgeCheckOptions(single, () => 0.5);
+    expect(result).toEqual(single);
+    expect(result).not.toBe(single);
   });
 });

@@ -147,4 +147,40 @@ describe('LessonEngine', () => {
     expect(screen.getByText(/2 of 2 checks passed/i)).toBeInTheDocument();
     expect(screen.getByText(/lesson complete/i)).toBeInTheDocument();
   });
+
+  it('shuffles Knowledge Check options on incomplete Lessons without reshuffling mid-attempt or on completed Lessons', async () => {
+    const firstCheckAuthored = frequencyAndPitchLesson.knowledgeChecks[0].options.map(
+      (option) => option.label,
+    );
+    const getFirstCheckLabels = () => {
+      const checksRegion = screen.getByRole('region', { name: /knowledge checks/i });
+      const firstGroup = checksRegion.querySelectorAll('fieldset')[0];
+      return [...firstGroup.querySelectorAll('button')].map((button) => button.textContent?.trim());
+    };
+
+    const incompleteRender = render(LessonEngine, {
+      props: { lesson: frequencyAndPitchLesson, rng: () => 0 },
+    });
+
+    const initialShuffled = getFirstCheckLabels();
+    expect(initialShuffled[0]).not.toBe(firstCheckAuthored[0]);
+    expect([...initialShuffled].sort()).toEqual([...firstCheckAuthored].sort());
+    // Authored Lesson object must remain unmutated
+    expect(
+      frequencyAndPitchLesson.knowledgeChecks[0].options.map((option) => option.label),
+    ).toEqual(firstCheckAuthored);
+
+    // Selecting wrong then right option must NOT reshuffle mid-session
+    await fireEvent.click(screen.getByRole('button', { name: /how loud the sound feels/i }));
+    expect(getFirstCheckLabels()).toEqual(initialShuffled);
+    await fireEvent.click(screen.getByRole('button', { name: /how many full vibration cycles/i }));
+    expect(getFirstCheckLabels()).toEqual(initialShuffled);
+    incompleteRender.unmount();
+
+    // Completed Lessons keep deterministic authored order even when RNG would shuffle
+    render(LessonEngine, {
+      props: { lesson: frequencyAndPitchLesson, completed: true, rng: () => 0 },
+    });
+    expect(getFirstCheckLabels()).toEqual(firstCheckAuthored);
+  });
 });

@@ -4,22 +4,46 @@
     createPassedAttempts,
     evaluateKnowledgeCheck,
     isLessonComplete,
+    shuffleKnowledgeCheckOptions,
     type CheckAttemptResult,
   } from '../lib/content/evaluation';
-  import type { KnowledgeCheck, Lesson } from '../lib/content/schema';
+  import type { KnowledgeCheck, KnowledgeCheckOption, Lesson } from '../lib/content/schema';
   import StubWidget from './StubWidget.svelte';
 
   interface Props {
     readonly lesson: Lesson;
     readonly completed?: boolean;
     readonly onComplete?: (lesson: Lesson) => void;
+    readonly rng?: () => number;
   }
 
-  let { lesson, completed = false, onComplete }: Props = $props();
+  let { lesson, completed = false, onComplete, rng = Math.random }: Props = $props();
   let attemptState = $state<{
     lessonId: string;
     entries: Record<string, CheckAttemptResult>;
   }>({ lessonId: '', entries: {} });
+  let shuffledOrder = $state<{
+    lessonId: string;
+    byCheckId: Record<string, readonly KnowledgeCheckOption[]>;
+  }>({ lessonId: '', byCheckId: {} });
+
+  $effect(() => {
+    const activeLesson = lesson;
+    if (!completed && shuffledOrder.lessonId !== activeLesson.id) {
+      const byCheckId: Record<string, readonly KnowledgeCheckOption[]> = {};
+      for (const check of activeLesson.knowledgeChecks) {
+        byCheckId[check.id] = shuffleKnowledgeCheckOptions(check.options, rng);
+      }
+      shuffledOrder = { lessonId: activeLesson.id, byCheckId };
+    }
+  });
+
+  function getDisplayedOptions(check: KnowledgeCheck): readonly KnowledgeCheckOption[] {
+    if (shuffledOrder.lessonId === lesson.id) {
+      return shuffledOrder.byCheckId[check.id] ?? check.options;
+    }
+    return check.options;
+  }
 
   let attempts = $derived(
     attemptState.lessonId === lesson.id
@@ -111,7 +135,7 @@
         <fieldset class="space-y-3 rounded-xl border border-zinc-800 bg-zinc-900/60 p-5">
           <legend class="px-1 text-sm font-medium text-zinc-100">{check.prompt}</legend>
           <div class="grid gap-2">
-            {#each check.options as option (option.id)}
+            {#each getDisplayedOptions(check) as option (option.id)}
               <button
                 type="button"
                 onclick={() => handleSelectOption(check, option.id)}

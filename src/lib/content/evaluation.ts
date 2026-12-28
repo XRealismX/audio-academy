@@ -1,4 +1,4 @@
-import type { KnowledgeCheck, Lesson } from './schema';
+import type { KnowledgeCheck, KnowledgeCheckOption, Lesson } from './schema';
 
 export interface CheckAttemptResult {
   readonly checkId: string;
@@ -51,4 +51,16 @@ export function createPassedAttempts(
     attempts[check.id] = evaluateKnowledgeCheck(check, check.correctOptionId);
   }
   return attempts;
+}
+
+export function shuffleKnowledgeCheckOptions(
+  options: readonly KnowledgeCheckOption[],
+  rng: () => number = Math.random,
+): readonly KnowledgeCheckOption[] {
+  const copy = [...options];
+  for (let i = copy.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(rng() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
 }
