@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { MODULES, PATHS } from '../../content';
 import { gainAndDecibelsModule } from '../../content/modules/gain-and-decibels';
-import { whatIsSoundModule } from '../../content/modules/what-is-sound';
+import {
+  frequencyAndPitchLesson,
+  whatIsSoundModule,
+} from '../../content/modules/what-is-sound';
 import { FIRST_STEPS_BADGE_ID } from '../progress/engine';
 import { isPathFullyResolved } from './path';
 import { validateModule } from './validation';
@@ -240,5 +243,51 @@ describe('registered content integrity', () => {
       ...PATHS.map((path) => path.completionBadge.id),
     ];
     expect(new Set(badgeIds).size).toBe(badgeIds.length);
+  });
+});
+
+function expectLessonAlignedWithFramework(lesson: Module['lessons'][number]): void {
+  expect(lesson.explainer.length, `${lesson.id}: explainer empty`).toBeGreaterThanOrEqual(4);
+  const firstBlock = lesson.explainer[0];
+  expect(firstBlock.kind, `${lesson.id}: must open with prior-knowledge callout`).toBe('callout');
+  if (firstBlock.kind === 'callout') {
+    expect(firstBlock.title, `${lesson.id}: opening callout title`).toMatch(/^Think first:/);
+  }
+
+  expect(
+    lesson.explainer.some((block) => block.kind === 'diagram'),
+    `${lesson.id}: must keep explainer diagram`,
+  ).toBe(true);
+
+  expect(
+    lesson.explainer.some(
+      (block) => block.kind === 'callout' && block.title.includes('What if & Now what'),
+    ),
+    `${lesson.id}: missing Depth Extensions callout`,
+  ).toBe(true);
+
+  expect(
+    lesson.explainer.some((block) => block.kind === 'callout' && block.title === 'Pause & reflect'),
+    `${lesson.id}: missing Pause & reflect callout`,
+  ).toBe(true);
+
+  expect(lesson.knowledgeChecks, `${lesson.id}: must keep 2 Knowledge Checks`).toHaveLength(2);
+  for (const check of lesson.knowledgeChecks) {
+    for (const option of check.options) {
+      expect(
+        option.feedback.trim().length,
+        `${lesson.id} / ${check.id} / ${option.id}: feedback too brief`,
+      ).toBeGreaterThanOrEqual(20);
+      expect(option.feedback.trim().toLowerCase()).not.toMatch(/^(wrong|incorrect|correct)\.?$/);
+    }
+  }
+}
+
+describe('Learning Design Framework alignment', () => {
+  it('aligns completed Lessons with framework blocks and feedback standards', () => {
+    const alignedLessons = [frequencyAndPitchLesson];
+    for (const lesson of alignedLessons) {
+      expectLessonAlignedWithFramework(lesson);
+    }
   });
 });

@@ -68,12 +68,17 @@ export const frequencyAndPitchLesson: Lesson = {
     'Understand how repeating vibrations create sound, why frequency is measured in Hertz (Hz), and how doubling frequency produces an octave.',
   explainer: [
     {
+      kind: 'callout',
+      title: 'Think first: faster vs. slower vibrations',
+      text: 'Before reading the terms below, picture a guitar string or speaker cone vibrating slowly versus rapidly. Predict what changes in the sound you hear when it speeds up — does it get louder, longer, or higher?',
+    },
+    {
       kind: 'paragraph',
       text: 'Sound travels through air as repeating waves of compression and rarefaction. When a vibrating source completes one full back-and-forth motion, that is a single cycle. Frequency measures how many cycles happen every second, expressed in Hertz (Hz).',
     },
     {
       kind: 'paragraph',
-      text: 'Pitch is how our ears perceive frequency. Slower vibrations produce lower frequencies and lower pitches (like a bass note around 60 Hz), while faster vibrations produce higher frequencies and higher pitches (like a crisp cymbal shimmer above 6,000 Hz). Most human hearing spans roughly 20 Hz to 20,000 Hz.',
+      text: 'Pitch is how listeners and mix engineers perceive frequency across any acoustic instrument or digital audio source (roughly 20 Hz to 20,000 Hz for most human hearing). Whenever you tune a source, spot bass rumble, or balance low and high tones, you are reading frequency: slower vibrations around 60 Hz sound low, while faster vibrations above 6,000 Hz sound bright and high. Because human pitch perception is logarithmic, equal musical intervals always multiply frequency by the same ratio — multiplying by 2 raises the pitch by one octave.',
     },
     {
       kind: 'diagram',
@@ -84,8 +89,8 @@ export const frequencyAndPitchLesson: Lesson = {
     },
     {
       kind: 'callout',
-      title: 'Pitch is logarithmic, not linear',
-      text: 'Moving up one octave always doubles the frequency. The jump from 110 Hz to 220 Hz sounds like the exact same musical interval as jumping from 440 Hz to 880 Hz, even though the second jump adds four times as many Hertz.',
+      title: 'Pitch is logarithmic — What if & Now what',
+      text: 'What if you add +110 Hz to two different notes? Adding +110 Hz to 110 Hz doubles it to 220 Hz (a full octave jump), while adding +110 Hz to 880 Hz yields 990 Hz (barely two semitones). Now what: that logarithmic behavior is why EQ bands and pitch controls space frequencies by doubling rather than adding fixed Hertz intervals.',
     },
     {
       kind: 'diagram',
@@ -93,6 +98,11 @@ export const frequencyAndPitchLesson: Lesson = {
       caption:
         'Each time you multiply a note’s frequency by 2, the pitch rises by one octave.',
       svg: octaveDoublingSvg,
+    },
+    {
+      kind: 'callout',
+      title: 'Pause & reflect',
+      text: 'After sweeping the Oscillator & Waveform Visualizer below, reflect on how you recognized higher versus lower pitch by ear or wave cycle density before checking the Hz readout. Then try a fresh transfer check: start at 55 Hz (or 440 Hz) and predict the exact frequency one octave higher before moving the slider.',
     },
   ],
   widgets: [
