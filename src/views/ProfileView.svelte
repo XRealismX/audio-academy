@@ -1,5 +1,6 @@
 <script lang="ts">
   import { ALL_LESSONS } from '../content';
+  import BadgeIcon from '../components/BadgeIcon.svelte';
   import { progressStore, type ProgressStore } from '../lib/progress/store.svelte';
 
   interface Props {
@@ -91,15 +92,18 @@
             ? 'border-amber-400/50 bg-amber-400/5'
             : 'border-zinc-800 bg-zinc-900/40'}"
         >
-          <div class="space-y-1">
-            <h3
-              class="text-sm font-semibold {unlockedBadgeIds.has(badge.id)
-                ? 'text-zinc-100'
-                : 'text-zinc-400'}"
-            >
-              {badge.name}
-            </h3>
-            <p class="text-xs leading-5 text-zinc-400">{badge.description}</p>
+          <div class="flex items-start gap-3">
+            <BadgeIcon badgeId={badge.id} unlocked={unlockedBadgeIds.has(badge.id)} size="md" />
+            <div class="space-y-1">
+              <h3
+                class="text-sm font-semibold {unlockedBadgeIds.has(badge.id)
+                  ? 'text-zinc-100'
+                  : 'text-zinc-400'}"
+              >
+                {badge.name}
+              </h3>
+              <p class="text-xs leading-5 text-zinc-400">{badge.description}</p>
+            </div>
           </div>
           <span
             class="shrink-0 rounded-full border px-2.5 py-0.5 text-xs font-medium {unlockedBadgeIds.has(badge.id)

@@ -1,6 +1,9 @@
 <script lang="ts">
+  import CompletionToast from '../components/CompletionToast.svelte';
   import LessonEngine from '../components/LessonEngine.svelte';
   import { ALL_LESSONS, MODULES, PATHS } from '../content';
+  import { playCompletionChime } from '../lib/audio/chime';
+  import { audioSettingsStore } from '../lib/audio/settings.svelte';
   import type { Lesson, Module } from '../lib/content/schema';
   import { hasAward, type LessonCompletionAward } from '../lib/progress/engine';
   import { progressStore, type ProgressStore } from '../lib/progress/store.svelte';
@@ -40,8 +43,11 @@
   let nextLesson = $derived(
     activeLessonIndex < ALL_LESSONS.length - 1 ? ALL_LESSONS[activeLessonIndex + 1] : null,
   );
-  let badgeNameById = $derived(
-    new Map(progress.badgeDefinitions.map((badge) => [badge.id, badge.name])),
+  let activeModuleCompleted = $derived(moduleCompletedCount(activeModule));
+  let activeModulePercent = $derived(
+    activeModule.lessons.length > 0
+      ? Math.round((activeModuleCompleted / activeModule.lessons.length) * 100)
+      : 0,
   );
 
   let groupedModules = $derived.by(() => {
@@ -109,6 +115,10 @@
     const award = await progress.completeLesson(lesson);
     if (hasAward(award)) {
       lastAward = award;
+      if (audioSettingsStore.celebrationSoundsEnabled) {
+        const tier = award.newlyUnlockedBadges.length > 0 ? 'badge' : 'lesson';
+        void playCompletionChime(tier);
+      }
     }
   }
 </script>
@@ -201,20 +211,34 @@
     </div>
   </nav>
 
-  {#if lastAward}
-    <div
-      role="status"
-      class="mx-auto max-w-3xl rounded-xl border border-amber-400/50 bg-amber-400/10 px-5 py-3.5 text-sm text-amber-200"
-    >
-      <span class="font-semibold">+{lastAward.xpAwarded} XP earned</span>
-      {#if lastAward.newlyUnlockedBadges.length > 0}
-        <span class="ml-2 text-zinc-200">
-          · Unlocked Badge{lastAward.newlyUnlockedBadges.length > 1 ? 's' : ''}: {lastAward.newlyUnlockedBadges
-            .map((badge) => badgeNameById.get(badge.badgeId) ?? badge.badgeId)
-            .join(', ')}
-        </span>
-      {/if}
+  <div class="mx-auto max-w-3xl space-y-1">
+    <div class="flex items-center justify-between text-[11px] text-zinc-400">
+      <span>{activeModule.title} Progress</span>
+      <span class="font-mono">
+        {activeModuleCompleted} of {activeModule.lessons.length} Lessons ({activeModulePercent}%)
+      </span>
     </div>
+    <div
+      role="progressbar"
+      aria-label="{activeModule.title} progress"
+      aria-valuemin={0}
+      aria-valuemax={100}
+      aria-valuenow={activeModulePercent}
+      class="h-1.5 w-full overflow-hidden rounded-full bg-zinc-800"
+    >
+      <div
+        class="h-full rounded-full bg-amber-400 transition-all motion-reduce:transition-none"
+        style="width: {activeModulePercent}%"
+      ></div>
+    </div>
+  </div>
+
+  {#if lastAward}
+    <CompletionToast
+      award={lastAward}
+      badgeDefinitions={progress.badgeDefinitions}
+      onDismiss={() => (lastAward = null)}
+    />
   {/if}
 
   <LessonEngine

@@ -22,6 +22,10 @@
   function handleToggleMute(): void {
     void store.toggleMute().catch(reportPersistError);
   }
+
+  function handleToggleCelebration(): void {
+    void store.toggleCelebrationSounds().catch(reportPersistError);
+  }
 </script>
 
 <div class="space-y-1.5 px-1">
@@ -59,4 +63,15 @@
     oninput={handleSliderInput}
     class="h-1.5 w-full cursor-pointer accent-amber-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-400"
   />
+  <button
+    type="button"
+    aria-pressed={store.celebrationSoundsEnabled}
+    onclick={handleToggleCelebration}
+    class="mt-1 flex w-full items-center justify-between rounded border px-2 py-1 text-[10px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-400 {store.celebrationSoundsEnabled
+      ? 'border-zinc-700 bg-zinc-900 text-zinc-200 hover:border-zinc-500'
+      : 'border-zinc-800 bg-zinc-950/60 text-zinc-500 hover:border-zinc-700 hover:text-zinc-300'}"
+  >
+    <span>Celebration sounds</span>
+    <span class="font-mono">{store.celebrationSoundsEnabled ? 'On' : 'Off'}</span>
+  </button>
 </div>
