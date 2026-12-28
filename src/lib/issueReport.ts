@@ -94,7 +94,7 @@ export async function openExternalUrl(
 ): Promise<void> {
   const checkIsTauri = deps.isTauri ?? tauriIsTauri;
   if (checkIsTauri()) {
-    const opener = deps.openUrl ?? ((target: string) => tauriOpenUrl(target));
+    const opener = deps.openUrl ?? tauriOpenUrl;
     await opener(url);
     return;
   }

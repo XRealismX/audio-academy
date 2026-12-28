@@ -36,9 +36,25 @@ describe('HelpReportMenu', () => {
 
     await fireEvent.click(trigger);
     expect(screen.getByRole('menu')).toBeInTheDocument();
+    expect(screen.getByRole('menuitem', { name: /bug report/i })).toHaveFocus();
+
+    await fireEvent.keyDown(window, { key: 'ArrowDown' });
+    expect(screen.getByRole('menuitem', { name: /performance issue/i })).toHaveFocus();
 
     await fireEvent.keyDown(window, { key: 'Escape' });
     expect(screen.queryByRole('menu')).not.toBeInTheDocument();
     expect(trigger).toHaveFocus();
+  });
+
+  it('closes when clicking outside the menu container', async () => {
+    render(HelpReportMenu, { props: { version: '0.1.0', onOpenUrl: vi.fn() } });
+    const trigger = screen.getByRole('button', { name: /help \/ report/i });
+
+    await fireEvent.click(trigger);
+    expect(screen.getByRole('menu')).toBeInTheDocument();
+
+    await fireEvent.pointerDown(document.body);
+    expect(screen.queryByRole('menu')).not.toBeInTheDocument();
+    expect(trigger).toHaveAttribute('aria-expanded', 'false');
   });
 });

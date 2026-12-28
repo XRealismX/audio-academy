@@ -11,7 +11,16 @@
       "identifier": "opener:allow-open-url",
       "allow": [
         {
-          "url": "https://github.com/XRealismX/audio-academy/issues/new*"
+          "url": "https://github.com/XRealismX/audio-academy/issues/new[?]template=bug_report.yml&environment=*"
+        },
+        {
+          "url": "https://github.com/XRealismX/audio-academy/issues/new[?]template=performance.yml&environment=*"
+        },
+        {
+          "url": "https://github.com/XRealismX/audio-academy/issues/new[?]template=feature_request.yml"
+        },
+        {
+          "url": "https://github.com/XRealismX/audio-academy/issues/new[?]template=learning_content.yml"
         }
       ]
     }
