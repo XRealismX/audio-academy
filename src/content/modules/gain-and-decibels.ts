@@ -156,8 +156,13 @@ export const gainStagingLesson: Lesson = {
     'Balance signal levels across every stage so audio sits cleanly above the noise floor with room left below digital clipping.',
   explainer: [
     {
+      kind: 'callout',
+      title: 'Think first: too quiet versus too loud',
+      text: 'Before reading the meter guide below, imagine sending a vocal recording into a chain of audio processors. Predict what goes wrong when that input signal enters far too quietly compared with when it enters far too hot.',
+    },
+    {
       kind: 'paragraph',
-      text: 'Gain staging is the practice of keeping signal levels healthy at every point in a signal chain. Push a signal too quietly and background noise rises relative to the audio; push it too hot and peaks crash into the 0 dBFS ceiling.',
+      text: 'Gain staging is how mix engineers keep signal levels healthy at every input and output across any DAW, digital mixer, plugin chain, or hardware path. Before adding EQ, compression, or saturation — and between each stage afterward — engineers adjust input and output trim so average levels sit around -18 dBFS to -12 dBFS. Push a signal too quietly and background noise rises relative to the audio; push it too hot and sudden transient peaks crash into the 0 dBFS ceiling.',
     },
     {
       kind: 'diagram',
@@ -169,7 +174,12 @@ export const gainStagingLesson: Lesson = {
     {
       kind: 'callout',
       title: 'Consistent levels make every decision easier',
-      text: 'When processors receive balanced input and output levels, you can judge tone changes honestly instead of being fooled by sudden volume jumps.',
+      text: 'What if you drive one stage too hot straight into the next processor instead of keeping levels balanced? Excess level compounds unwanted distortion or triggers uneven dynamics downstream, forcing you to fight level problems instead of shaping sound. When processors receive consistent input and output levels, you can judge tone changes honestly instead of being fooled by sudden jumps in loudness.',
+    },
+    {
+      kind: 'callout',
+      title: 'Pause & reflect',
+      text: 'As you sweep Gain Trim in the Gain Staging Meter below from its starting +6 dB (-12.0 dBFS) up to +12 dB and +18 dB, compare your opening prediction with the Healthy, Hot, and Clipping zones: which meter clue told you headroom was intact before clipping began? For a fresh check outside the diagram, suppose a bass recording enters a two-stage chain at -30 dBFS before an EQ and a compressor — roughly how much trim brings it into the -18 to -12 dBFS target, and what should you check leaving the EQ before it feeds the compressor?',
     },
   ],
   widgets: [
@@ -194,12 +204,14 @@ export const gainStagingLesson: Lesson = {
         {
           id: 'bass-and-treble',
           label: 'Bass frequencies and treble frequencies',
-          feedback: 'Not quite — frequency balance is tone shaping, whereas gain staging manages signal level.',
+          feedback:
+            'Not quite — balancing bass and treble is frequency shaping (EQ), whereas gain staging manages signal level between noise and clipping.',
         },
         {
           id: 'left-and-right',
           label: 'The slowest and fastest tempos',
-          feedback: 'Not quite — tempo relates to rhythm, not signal level.',
+          feedback:
+            'Not quite — tempo controls rhythm and timing rather than signal level; gain staging keeps levels between the noise floor and 0 dBFS.',
         },
       ],
       correctOptionId: 'floor-and-ceiling',
@@ -216,12 +228,14 @@ export const gainStagingLesson: Lesson = {
         {
           id: 'raises-pitch',
           label: 'It raises the pitch of quiet instruments',
-          feedback: 'Not quite — level does not change pitch; headroom prevents distortion.',
+          feedback:
+            'Not quite — pushing level louder does not raise pitch or improve fidelity; nominal targets preserve headroom against distortion.',
         },
         {
           id: 'removes-harmonics',
           label: 'It turns every waveform into a pure sine wave',
-          feedback: 'Not quite — clean gain leaves the waveform shape intact.',
+          feedback:
+            'Not quite — lower gain does not strip waveforms down to sine waves; clean gain leaves the waveform shape intact.',
         },
       ],
       correctOptionId: 'headroom-room',

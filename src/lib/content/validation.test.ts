@@ -3,6 +3,7 @@ import { MODULES, PATHS } from '../../content';
 import {
   decibelsLesson,
   gainAndDecibelsModule,
+  gainStagingLesson,
 } from '../../content/modules/gain-and-decibels';
 import {
   amplitudeAndLoudnessLesson,
@@ -279,6 +280,7 @@ describe('Learning Design Framework alignment', () => {
       waveformsAndTimbreLesson,
       amplitudeAndLoudnessLesson,
       decibelsLesson,
+      gainStagingLesson,
     ];
     for (const lesson of alignedLessons) {
       expectLessonAlignedWithFramework(lesson);
