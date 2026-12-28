@@ -3,6 +3,11 @@ description: Propose a new Module, Lesson, Widget, or Path
 title: "[Content]: "
 labels: ["content", "needs-triage"]
 body:
+  - type: markdown
+    attributes:
+      value: |
+        Please keep proposals DAW-agnostic and aligned with our [Learning Design Framework](https://github.com/XRealismX/audio-academy/blob/main/docs/learning-design-framework.md) and shared terms in [GLOSSARY.md](https://github.com/XRealismX/audio-academy/blob/main/GLOSSARY.md).
+
   - type: dropdown
     id: kind
     attributes:
@@ -18,8 +23,8 @@ body:
   - type: textarea
     id: concept
     attributes:
-      label: What should this teach or cover?
-      placeholder: Describe the DAW-agnostic concept (or ordered Modules for a new Path) that Learners should gain.
+      label: What should this teach?
+      placeholder: Briefly describe the DAW-agnostic core concept (5W's + H, or ordered Modules for a new Path) plus one practical edge case or failure mode (What-if / So what).
     validations:
       required: true
 
@@ -27,10 +32,18 @@ body:
     id: widget_idea
     attributes:
       label: Interactive Widget idea
-      placeholder: How could a Web Audio API Widget let Learners hear and manipulate this concept?
+      placeholder: Optional — describe a Web Audio API loop where Learners make a decision, hear/see immediate feedback, and adjust.
 
   - type: textarea
     id: checks
     attributes:
-      label: Knowledge Check ideas
-      placeholder: Optional ideas for verifying understanding.
+      label: Knowledge Check & reflection ideas
+      placeholder: Optional — share an opening prediction, quick reflection/transfer prompt, or multiple-choice Knowledge Checks with misconception-specific feedback.
+
+  - type: checkboxes
+    id: framework_check
+    attributes:
+      label: Quick check
+      options:
+        - label: This proposal is DAW-agnostic and aligned with the [Learning Design Framework](https://github.com/XRealismX/audio-academy/blob/main/docs/learning-design-framework.md)
+          required: false

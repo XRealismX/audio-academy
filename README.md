@@ -18,14 +18,17 @@ Built with **Tauri v2**, **Svelte 5**, **TypeScript**, **Vite**, **Tailwind CSS 
     1. *Decibels* — *Decibel Scale Explorer* Widget
     2. *Gain Staging* — *Gain Staging Meter* Widget
     3. *Clipping & Headroom* — *Clean vs. Clipped Signal* Widget
-- **Lesson flow**: Each Lesson presents its explainer, interactive Widgets, and Knowledge Checks in order.
+- **Lesson flow**: Each Lesson presents its explainer, interactive Widgets, and Knowledge Checks in order, following the [`Learning Design Framework`](docs/learning-design-framework.md) (prior-knowledge prompts, DAW-agnostic 5W's + H, depth extensions, reflection/transfer, and misconception-specific Knowledge Check feedback).
+- **In-app terminology tooltips**: Underlined audio terms in Lesson explainers and Widget descriptions open keyboard-accessible definition popovers with direct `"Go to Lesson →"` links (omitted from Knowledge Checks so answers are never spoiled).
+- **Knowledge Check shuffling & Lesson navigation**: Options shuffle on incomplete Lessons (deterministic order on completed Lessons), and bottom Previous/Next navigation spans across Modules.
 - **Library**: Free-browse view of every Module and Lesson, ignoring Path unlock order. Completing a Lesson from Library awards the same XP and Badges.
 - **Local Progress**:
   - Persists locally on disk via `tauri-plugin-store` in `progress.json` (key `profile`, `schemaVersion: 1`). When running outside Tauri (such as `npm run dev`), it falls back to `localStorage`.
   - **XP**: Awarded on Lesson completion — `10 XP` per Knowledge Check plus `40 XP` completion bonus, plus Module completion bonuses (`+100 XP` each).
   - **Badges**: *First Steps* (first completed Lesson), *Sound Foundations*, *Level Headed*, and *Pathfinder*.
   - **Profile view**: Displays earned XP, completed Lessons, Badges, and a **Reset progress** action.
-- **Dark-only desktop shell** with real-time Web Audio API synthesis and visualization (no native DSP).
+- **Master Volume & Mute**: Live output gain control persisted separately in `audio-settings.json` (`localStorage` fallback outside Tauri).
+- **Dark-only desktop shell** with real-time Web Audio API synthesis and visualization (no native DSP), plus a persistent sidebar footer showing the app version and a **Help / Report** menu linking to the GitHub issue forms.
 - **Windows NSIS installer** packaging.
 
 ### Out of Scope for v1
@@ -90,11 +93,13 @@ src-tauri/target/release/bundle/nsis/Audio Academy_0.1.0_x64-setup.exe
 ## Installed App Data & Logs (Windows)
 
 - **Progress store**: `%APPDATA%\com.audioacademy.desktop\progress.json`
+- **Audio settings store**: `%APPDATA%\com.audioacademy.desktop\audio-settings.json`
 - **Logs**: `%LOCALAPPDATA%\com.audioacademy.desktop\logs\Audio Academy.log`
 
 ## Architecture & Terminology
 
 - [`GLOSSARY.md`](GLOSSARY.md) — Shared domain language (Learner, Module, Lesson, Widget, Knowledge Check, Path, Library, XP, Badge, Progress).
+- [`docs/learning-design-framework.md`](docs/learning-design-framework.md) — Learning design framework for authoring consistent Modules, Lessons, Widgets, and Knowledge Checks.
 - [`docs/adr/0001-web-audio-api-only.md`](docs/adr/0001-web-audio-api-only.md) — Web Audio API only; no native DSP in v1.
 - [`docs/adr/0002-svelte-tauri-stack.md`](docs/adr/0002-svelte-tauri-stack.md) — Tauri v2 + Svelte 5 + TypeScript + Vite stack.
 - [`docs/adr/0003-content-as-typed-typescript.md`](docs/adr/0003-content-as-typed-typescript.md) — Learning content authored as typed TypeScript Modules.
