@@ -23,12 +23,12 @@ export const eqLesson: Lesson = {
   explainer: [
     {
       kind: 'callout',
-      title: 'Think first: two instruments in the same range',
+      title: 'Picture this: Two instruments in the same range',
       text: 'A kick drum and a bass guitar both boom loudly around 100 Hz. Predict what happens when both play at the same time without any tone shaping.',
     },
     {
       kind: 'paragraph',
-      text: 'Equalization (EQ) adjusts the volume balance of specific frequency bands rather than turning an entire track up or down. Mix engineers insert EQ on channels, buses, or the master — usually right after gain staging and before heavy time-based effects — in any DAW or console to solve masking, tame unwanted resonances, and clarify tonal balance.',
+      text: 'Equalization (EQ) adjusts the volume balance of specific frequency bands rather than turning an entire track up or down. Mix engineers insert EQ on channels, buses, or the master, usually right after gain staging and before heavy time-based effects, in any DAW or console to solve masking, tame unwanted resonances, and clarify tonal balance.',
     },
     {
       kind: 'paragraph',
@@ -43,12 +43,12 @@ export const eqLesson: Lesson = {
     },
     {
       kind: 'callout',
-      title: 'What-if & why it matters',
-      text: 'What if you boost a narrow band by +12 dB on a harsh vocal? You create a piercing, fatiguing resonance that fights every other element. So what / now what: treat EQ as your primary tool for separation in a mix — favor cutting competing buildup before reaching for aggressive boosts.',
+      title: 'Where it can go wrong',
+      text: 'If you boost a narrow band by +12 dB on a harsh vocal? You create a piercing, fatiguing resonance that fights every other element. In practice, treat EQ as your primary tool for separation in a mix, favor cutting competing buildup before reaching for aggressive boosts.',
     },
     {
       kind: 'callout',
-      title: 'Pause & reflect',
+      title: 'Listening note',
       text: 'After dialing in the 4-band EQ below, toggle Bypass (Dry/Wet) a few times. Did your changes genuinely help the bass and vocal sit apart more clearly, or did they only make the signal louder?',
     },
   ],

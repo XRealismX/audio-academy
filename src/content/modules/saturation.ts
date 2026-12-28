@@ -21,12 +21,12 @@ export const saturationLesson: Lesson = {
   explainer: [
     {
       kind: 'callout',
-      title: 'Think first: a clean sine wave into tape',
+      title: 'Picture this: A clean sine wave into tape',
       text: 'A pure sine wave has only one frequency (its fundamental). Predict what changes in its tone when you gently push it into an analog tape-style saturator.',
     },
     {
       kind: 'paragraph',
-      text: 'Saturation adds gentle harmonic distortion and soft peak rounding reminiscent of analog tape, vacuum tubes, or transistor circuits. Mix engineers insert saturation on thin basses, vocals, buses, or the master — typically after gain staging and before heavy limiting — in any DAW to add warmth, density, glue, and perceived loudness without heavy compression.',
+      text: 'Saturation adds gentle harmonic distortion and soft peak rounding reminiscent of analog tape, vacuum tubes, or transistor circuits. Mix engineers insert saturation on thin basses, vocals, buses, or the master, typically after gain staging and before heavy limiting, in any DAW to add warmth, density, glue, and perceived loudness without heavy compression.',
     },
     {
       kind: 'paragraph',
@@ -41,12 +41,12 @@ export const saturationLesson: Lesson = {
     },
     {
       kind: 'callout',
-      title: 'What-if & why it matters',
-      text: 'What if you push drive too hard on a clean acoustic guitar? Warmth turns into fuzzy, harsh distortion that masks string clarity. So what / now what: subtle saturation helps thin instruments cut through dense mixes musically — often on small speakers too.',
+      title: 'Where it can go wrong',
+      text: 'If you push drive too hard on a clean acoustic guitar? Warmth turns into fuzzy, harsh distortion that masks string clarity. In practice, subtle saturation helps thin instruments cut through dense mixes musically, often on small speakers too.',
     },
     {
       kind: 'callout',
-      title: 'Pause & reflect',
+      title: 'Listening note',
       text: 'Toggle Bypass (Dry/Wet) on the synth bass below once you dial in gentle drive. What harmonics did saturation add, and where in the frequency range do you hear the extra body?',
     },
   ],

@@ -20,7 +20,7 @@ export const limiterLesson: Lesson = {
   explainer: [
     {
       kind: 'callout',
-      title: 'Think first: sudden loud crash cymbal',
+      title: 'Picture this: Sudden loud crash cymbal',
       text: 'A drummer hits an unexpected, very loud crash on a master bus approaching 0 dBFS. Predict what a limiter does to that single sharp peak.',
     },
     {
@@ -40,12 +40,12 @@ export const limiterLesson: Lesson = {
     },
     {
       kind: 'callout',
-      title: 'What-if & why it matters',
-      text: 'What if you push a limiter too hard on a dynamic mix? Pumping, flattened dynamics, and crunchy distortion take over quickly. So what / now what: a limiter protects against clipping and raises loudness only up to a point before it damages the music.',
+      title: 'Where it can go wrong',
+      text: 'If you push a limiter too hard on a dynamic mix? Pumping, flattened dynamics, and crunchy distortion take over quickly. In practice, a limiter protects against clipping and raises loudness only up to a point before it damages the music.',
     },
     {
       kind: 'callout',
-      title: 'Pause & reflect',
+      title: 'Listening note',
       text: 'Toggle Bypass (Dry/Wet) to compare the unlimited and limited master mini-mix below. Which sounds louder, and what punch or breathing space did you give up to get that loudness?',
     },
   ],

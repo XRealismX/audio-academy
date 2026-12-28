@@ -25,12 +25,12 @@ export const delayLesson: Lesson = {
   explainer: [
     {
       kind: 'callout',
-      title: 'Think first: canyon echo',
+      title: 'Picture this: Canyon echo',
       text: 'You shout into a canyon and hear your voice echo back. Predict how the time gap between your shout and the echo changes as the canyon wall gets farther away.',
     },
     {
       kind: 'paragraph',
-      text: 'Delay plays back one or more delayed copies of a signal at set intervals. Mix engineers place delay on sends or inserts — typically after EQ and dynamics — in any DAW to create rhythmic call-and-response patterns, stereo ping-pong movement, or clean depth without washing out a dry vocal.',
+      text: 'Delay plays back one or more delayed copies of a signal at set intervals. Mix engineers place delay on sends or inserts, typically after EQ and dynamics, in any DAW to create rhythmic call-and-response patterns, stereo ping-pong movement, or clean depth without washing out a dry vocal.',
     },
     {
       kind: 'paragraph',
@@ -45,12 +45,12 @@ export const delayLesson: Lesson = {
     },
     {
       kind: 'callout',
-      title: 'What-if & why it matters',
-      text: 'What if feedback creeps toward 100%? Echoes stop decaying and build into runaway, ever-louder chaos. So what / now what: delay serves two distinct musical roles — rhythmic energy locked tightly to tempo, or subtle spatial thickness via slapback.',
+      title: 'Where it can go wrong',
+      text: 'When feedback creeps toward 100%? Echoes stop decaying and build into runaway, ever-louder chaos. In practice, delay serves two distinct musical roles, rhythmic energy locked tightly to tempo, or subtle spatial thickness via slapback.',
     },
     {
       kind: 'callout',
-      title: 'Pause & reflect',
+      title: 'Listening note',
       text: 'Play the rhythmic groove below with Bypass toggled off and on. How does adding a tempo-synced eighth-note delay change the perceived bounce and pocket?',
     },
   ],

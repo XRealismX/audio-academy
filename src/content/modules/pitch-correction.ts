@@ -22,12 +22,12 @@ export const pitchCorrectionLesson: Lesson = {
   explainer: [
     {
       kind: 'callout',
-      title: 'Think first: a slightly flat note',
-      text: 'A singer holds a melody note slightly flat below the target pitch. Predict how pitch correction adjusts that note — and how fast it should move to sound natural.',
+      title: 'Picture this: A slightly flat note',
+      text: 'A singer holds a melody note slightly flat below the target pitch. Predict how pitch correction adjusts that note, and how fast it should move to sound natural.',
     },
     {
       kind: 'paragraph',
-      text: 'Pitch correction shifts off-pitch notes toward the nearest allowed target note in a chosen musical key and scale. Producers and engineers insert pitch correction on vocal or monophonic instrument tracks — after timing edits and before heavy mixing — in any DAW either to polish minor intonation slips transparently or to craft a stylized robotic effect.',
+      text: 'Pitch correction shifts off-pitch notes toward the nearest allowed target note in a chosen musical key and scale. Producers and engineers insert pitch correction on vocal or monophonic instrument tracks, after timing edits and before heavy mixing, in any DAW either to polish minor intonation slips transparently or to craft a stylized robotic effect.',
     },
     {
       kind: 'paragraph',
@@ -42,12 +42,12 @@ export const pitchCorrectionLesson: Lesson = {
     },
     {
       kind: 'callout',
-      title: 'What-if & why it matters',
-      text: 'What if retune speed is set to instant/zero milliseconds? Even tiny natural vibrato disappears into robotic, stair-stepped pitch-snapping. So what / now what: pitch correction should support a performance, not erase human expression.',
+      title: 'Where it can go wrong',
+      text: 'When retune speed is set to instant/zero milliseconds? Even tiny natural vibrato disappears into robotic, stair-stepped pitch-snapping. In practice, pitch correction should support a performance, not erase human expression.',
     },
     {
       kind: 'callout',
-      title: 'Pause & reflect',
+      title: 'Listening note',
       text: 'Toggle between Natural and Hard-Tune (and Bypass Dry/Wet) while listening to the phrase below. Which setting feels most human, and when might the robotic sound be an intentional creative choice?',
     },
   ],

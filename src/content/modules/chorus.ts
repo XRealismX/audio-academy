@@ -21,12 +21,12 @@ export const chorusLesson: Lesson = {
   explainer: [
     {
       kind: 'callout',
-      title: 'Think first: two singers on the same note',
+      title: 'Picture this: Two singers on the same note',
       text: 'Two singers performing the same melody never match perfectly in timing or pitch. Predict how that tiny human mismatch changes the sound compared to one singer alone.',
     },
     {
       kind: 'paragraph',
-      text: 'Chorus duplicates a signal, delays the copies by roughly 15–35 ms, gently modulates their timing (creating subtle pitch shifts), and mixes them back across the stereo field. Mix engineers use chorus on guitars, keys, synths, and backing vocals — typically after EQ and compression — in any DAW to create lush width, thickness, and shimmer.',
+      text: 'Chorus duplicates a signal, delays the copies by roughly 15–35 ms, gently modulates their timing (creating subtle pitch shifts), and mixes them back across the stereo field. Mix engineers use chorus on guitars, keys, synths, and backing vocals, typically after EQ and compression, in any DAW to create lush width, thickness, and shimmer.',
     },
     {
       kind: 'paragraph',
@@ -41,12 +41,12 @@ export const chorusLesson: Lesson = {
     },
     {
       kind: 'callout',
-      title: 'What-if & why it matters',
-      text: 'What if chorus depth is pushed too high on a lead vocal? Pitch swings wildly and sounds out of tune and seasick. So what / now what: chorus shines when making one voice feel like a group — keep it subtle on leads so focus stays locked on the melody.',
+      title: 'Where it can go wrong',
+      text: 'When chorus depth is pushed too high on a lead vocal? Pitch swings wildly and sounds out of tune and seasick. In practice, chorus shines when making one voice feel like a group, keep it subtle on leads so focus stays locked on the melody.',
     },
     {
       kind: 'callout',
-      title: 'Pause & reflect',
+      title: 'Listening note',
       text: 'Switch Bypass (Dry/Wet) while listening to the mono electric guitar below. Where does the sound appear to move across the speakers, and how wide does it feel?',
     },
   ],

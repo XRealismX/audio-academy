@@ -22,7 +22,7 @@ export const noiseGateLesson: Lesson = {
   explainer: [
     {
       kind: 'callout',
-      title: 'Think first: guitar stops, hum keeps going',
+      title: 'Picture this: Guitar stops, hum keeps going',
       text: 'A guitarist finishes a chord and stops playing, but the amplifier hum keeps buzzing in the silence. Predict what a noise gate should do during those quiet gaps.',
     },
     {
@@ -42,12 +42,12 @@ export const noiseGateLesson: Lesson = {
     },
     {
       kind: 'callout',
-      title: 'What-if & why it matters',
-      text: 'What if release is set too fast on a gated vocal? The ends of words and breaths clip off abruptly, making the performance sound choppy and robotic. So what / now what: a well-tuned gate cleans up the silence between sounds so your whole mix feels tighter and quieter.',
+      title: 'Where it can go wrong',
+      text: 'When release is set too fast on a gated vocal? The ends of words and breaths clip off abruptly, making the performance sound choppy and robotic. In practice, a well-tuned gate cleans up the silence between sounds so your whole mix feels tighter and quieter.',
     },
     {
       kind: 'callout',
-      title: 'Pause & reflect',
+      title: 'Listening note',
       text: 'Toggle Bypass (Dry/Wet) while listening to the guitar chords and amp hum below. What disappeared during the gaps, and did any natural chord decay get cut short?',
     },
   ],

@@ -17,7 +17,7 @@ export const flangerLesson: Lesson = {
   explainer: [
     {
       kind: 'callout',
-      title: 'Think first: tiny shifting delay',
+      title: 'Picture this: Tiny shifting delay',
       text: 'Predict what happens when you mix a sound with a copy of itself delayed by only 1 to 10 milliseconds while that delay constantly sweeps longer and shorter.',
     },
     {
@@ -37,12 +37,12 @@ export const flangerLesson: Lesson = {
     },
     {
       kind: 'callout',
-      title: 'What-if & why it matters',
-      text: 'What if feedback is cranked too high? Comb peaks ring like harsh metallic sirens that fatigue the ear. So what / now what: flanger is a bold creative effect, not an everyday utility — reserve it for moments that deserve attention.',
+      title: 'Where it can go wrong',
+      text: 'When feedback is cranked too high? Comb peaks ring like harsh metallic sirens that fatigue the ear. In practice, flanger is a bold creative effect, not an everyday utility, reserve it for moments that deserve attention.',
     },
     {
       kind: 'callout',
-      title: 'Pause & reflect',
+      title: 'Listening note',
       text: 'Toggle Bypass (Dry/Wet) on the drum fill below. How does the sweeping movement accentuate the fill, and does your feedback setting feel musical rather than piercing?',
     },
   ],

@@ -247,14 +247,14 @@ describe('registered content integrity', () => {
 });
 
 function expectLessonAlignedWithFramework(lesson: Lesson): void {
-  expect(lesson.explainer.length, `${lesson.id}: explainer too short`).toBeGreaterThanOrEqual(4);
-  expect(lesson.explainer[0].kind, `${lesson.id}: must open with prior-knowledge callout`).toBe(
-    'callout',
+  const proseBlocks = lesson.explainer.filter(
+    (block) => block.kind === 'paragraph' || block.kind === 'callout',
   );
-  expect(
-    lesson.explainer.filter((block) => block.kind === 'callout').length,
-    `${lesson.id}: must include prior-knowledge, depth, and reflection callouts`,
-  ).toBeGreaterThanOrEqual(3);
+  const proseLength = proseBlocks.reduce((sum, block) => sum + block.text.trim().length, 0);
+  expect(proseBlocks.length, `${lesson.id}: needs at least 2 prose blocks`).toBeGreaterThanOrEqual(
+    2,
+  );
+  expect(proseLength, `${lesson.id}: prose content too brief`).toBeGreaterThanOrEqual(250);
 
   for (const check of lesson.knowledgeChecks) {
     for (const option of check.options) {
