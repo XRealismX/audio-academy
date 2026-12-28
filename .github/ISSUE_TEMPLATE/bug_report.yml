@@ -34,11 +34,13 @@ body:
         - Profile / Progress
         - Installer / Startup
         - Other
+    validations:
+      required: true
 
   - type: input
     id: environment
     attributes:
       label: OS and app version
-      placeholder: e.g. Windows 11, Audio Academy v0.1.0 (installed or tauri dev)
+      placeholder: e.g. Windows 11, Audio Academy v0.1.0
     validations:
       required: true

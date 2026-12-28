@@ -17,8 +17,8 @@ body:
   - type: textarea
     id: concept
     attributes:
-      label: Audio concept to teach
-      placeholder: What DAW-agnostic concept should Learners understand by the end?
+      label: What should this teach or cover?
+      placeholder: Describe the DAW-agnostic concept (or ordered Modules for a new Path) that Learners should gain.
     validations:
       required: true
 
