@@ -77,4 +77,39 @@ describe('Noise Gate envelope state machine and controller', () => {
       }).status,
     ).toBe('achieved');
   });
+
+  it('keeps envelope follower active if a superseded async source load finishes late', async () => {
+    const rig = createFakeAudioRig();
+    let resolveFirst!: () => void;
+    let loadCalls = 0;
+    const loader = {
+      load(ctx: typeof rig.context) {
+        loadCalls += 1;
+        const buf = ctx.createBuffer(1, 64, ctx.sampleRate);
+        if (loadCalls === 1) {
+          return new Promise<{ buffer: typeof buf; origin: 'synthesized' }>((resolve) => {
+            resolveFirst = () => resolve({ buffer: buf, origin: 'synthesized' });
+          });
+        }
+        return Promise.resolve({ buffer: buf, origin: 'sample' as const });
+      },
+    };
+
+    const controller = createNoiseGateController(rig.audioService, loader);
+    const firstStart = controller.start();
+    await Promise.resolve();
+    await Promise.resolve();
+    await controller.setSourceKind?.('drum-fill');
+
+    // Now the stale first load resolves late — must NOT wipe out the active envelope follower
+    resolveFirst();
+    await firstStart;
+
+    rig.setTimeDomainWave([0.5, -0.5]);
+    const metrics = controller.stepEnvelope(20);
+    expect(metrics.phase).toBe('open');
+    expect(controller.getSourceOrigin?.()).toBe('sample');
+
+    controller.dispose();
+  });
 });

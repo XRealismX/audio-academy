@@ -5,6 +5,8 @@
     FeedbackStatus,
     GoalEvaluation,
   } from '../../lib/audio/effectRunner';
+  import type { ProceduralSourceKind } from '../../lib/audio/proceduralSources';
+  import { AUDIO_SOURCE_CATALOG, type SampleSourceOrigin } from '../../lib/audio/sampleLoader';
   import { drawWaveformCanvas } from '../../lib/audio/waveform';
   import AnnotatedText from '../AnnotatedText.svelte';
 
@@ -63,12 +65,21 @@
     onFrame,
   }: Props = $props();
 
+  const sourceSelectId = $props.id();
   let playing = $state(false);
   let bypassed = $state(false);
+  let switchingSource = $state(false);
+  // svelte-ignore state_referenced_locally
+  let selectedSource = $state<ProceduralSourceKind | null>(controller.getSourceKind?.() ?? null);
+  let sourceOrigin = $state<SampleSourceOrigin | null>(null);
   let audioError = $state<string | null>(null);
   let canvasEl = $state<HTMLCanvasElement | null>(null);
   let rafId: number | null = null;
   let lastFrameTime = 0;
+
+  let supportsSourceSwitcher = $derived(
+    Boolean(controller.getSourceKind && controller.setSourceKind),
+  );
 
   let showingBonus = $derived(
     goalMode === 'bonus' &&
@@ -129,6 +140,7 @@
     if (playing) {
       controller.stop();
       playing = false;
+      sourceOrigin = null;
       stopRenderLoop();
       if (canvasEl) {
         drawWaveformCanvas(canvasEl, controller.getWaveformSamples(), false);
@@ -138,11 +150,48 @@
 
     try {
       await controller.start();
-      playing = true;
-      startRenderLoop();
+      playing = controller.isPlaying();
+      sourceOrigin = controller.getSourceOrigin?.() ?? null;
+      if (playing) {
+        startRenderLoop();
+      } else {
+        stopRenderLoop();
+      }
     } catch (err) {
-      playing = false;
+      playing = controller.isPlaying();
+      sourceOrigin = controller.getSourceOrigin?.() ?? null;
+      if (!playing) {
+        stopRenderLoop();
+      }
       audioError = err instanceof Error ? err.message : String(err);
+    }
+  }
+
+  async function handleSourceChange(event: Event): Promise<void> {
+    const nextKind = (event.currentTarget as HTMLSelectElement).value as ProceduralSourceKind;
+    selectedSource = nextKind;
+    if (!controller.setSourceKind) return;
+
+    audioError = null;
+    switchingSource = true;
+    try {
+      await controller.setSourceKind(nextKind);
+      playing = controller.isPlaying();
+      sourceOrigin = controller.getSourceOrigin?.() ?? null;
+      if (playing) {
+        startRenderLoop();
+      } else {
+        stopRenderLoop();
+      }
+    } catch (err) {
+      playing = controller.isPlaying();
+      sourceOrigin = controller.getSourceOrigin?.() ?? null;
+      if (!playing) {
+        stopRenderLoop();
+      }
+      audioError = err instanceof Error ? err.message : String(err);
+    } finally {
+      switchingSource = false;
     }
   }
 
@@ -153,6 +202,8 @@
 
   onMount(() => {
     bypassed = controller.isBypassed();
+    selectedSource = controller.getSourceKind?.() ?? null;
+    sourceOrigin = controller.getSourceOrigin?.() ?? null;
     if (canvasEl) {
       drawWaveformCanvas(canvasEl, controller.getWaveformSamples(), false);
     }
@@ -215,6 +266,36 @@
       </button>
     </div>
   </div>
+
+  {#if supportsSourceSwitcher && selectedSource}
+    <div class="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-zinc-800/80 bg-zinc-950/50 px-3.5 py-2.5">
+      <div class="flex flex-wrap items-center gap-2.5">
+        <label for={sourceSelectId} class="text-xs font-medium text-zinc-300">
+          Audio Source
+        </label>
+        <select
+          id={sourceSelectId}
+          value={selectedSource}
+          disabled={switchingSource}
+          onchange={handleSourceChange}
+          class="rounded-md border border-zinc-700 bg-zinc-900 px-2.5 py-1 text-xs text-zinc-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-400"
+        >
+          {#each AUDIO_SOURCE_CATALOG as item (item.id)}
+            <option value={item.id}>{item.label}</option>
+          {/each}
+        </select>
+      </div>
+      {#if sourceOrigin}
+        <span
+          class="rounded-full border px-2 py-0.5 text-[10px] font-medium {sourceOrigin === 'sample'
+            ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-300'
+            : 'border-zinc-700 bg-zinc-800 text-zinc-300'}"
+        >
+          {sourceOrigin === 'sample' ? 'CC0 Sample' : 'Synthesized'}
+        </span>
+      {/if}
+    </div>
+  {/if}
 
   {#if audioError}
     <p

@@ -173,6 +173,7 @@ export interface FakeAudioRig {
       }
   >;
   readonly buffers: AudioBufferLike[];
+  readonly decodeAudioData: ReturnType<typeof vi.fn<(audioData: ArrayBuffer) => Promise<AudioBufferLike>>>;
   setTimeDomainWave(samples: readonly number[]): void;
 }
 
@@ -180,6 +181,7 @@ export function createFakeAudioRig(options?: {
   initialState?: AudioContextState;
   currentTime?: number;
   sampleRate?: number;
+  decodeAudioData?: (audioData: ArrayBuffer) => Promise<AudioBufferLike>;
 }): FakeAudioRig {
   let state: AudioContextState = options?.initialState ?? 'suspended';
   const currentTime = options?.currentTime ?? 1.25;
@@ -204,6 +206,13 @@ export function createFakeAudioRig(options?: {
   const mergers: FakeAudioRig['mergers'] = [];
   const bufferSources: FakeAudioRig['bufferSources'] = [];
   const buffers: FakeAudioRig['buffers'] = [];
+
+  const decodeAudioData = vi.fn(async (audioData: ArrayBuffer) => {
+    if (options?.decodeAudioData) {
+      return options.decodeAudioData(audioData);
+    }
+    return context.createBuffer(1, 256, sampleRate);
+  });
 
   const context: AudioContextLike = {
     get state() {
@@ -361,6 +370,7 @@ export function createFakeAudioRig(options?: {
       bufferSources.push(node);
       return node;
     },
+    decodeAudioData,
   };
 
   const createContext = vi.fn(() => context);
@@ -383,6 +393,7 @@ export function createFakeAudioRig(options?: {
     mergers,
     bufferSources,
     buffers,
+    decodeAudioData,
     setTimeDomainWave(samples: readonly number[]) {
       waveformSource = samples;
     },

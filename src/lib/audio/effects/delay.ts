@@ -1,6 +1,7 @@
 import type { AudioService } from '../audioContext';
 import { createEffectController, type EffectController, type GoalEvaluation } from '../effectRunner';
-import { RHYTHMIC_GROOVE_BPM, createLoopingProceduralSource } from '../proceduralSources';
+import { RHYTHMIC_GROOVE_BPM } from '../proceduralSources';
+import { createLoopingSampleSource, sharedSampleLoader, type SampleLoader } from '../sampleLoader';
 
 export type DelayDivision = 'slapback' | 'quarter' | 'eighth' | 'dotted-eighth';
 
@@ -121,12 +122,20 @@ export function evaluateDelayBonusGoal(params: DelayParams): GoalEvaluation {
   };
 }
 
-export function createDelayController(audioService: AudioService): EffectController<DelayParams> {
+export function createDelayController(
+  audioService: AudioService,
+  sampleLoader: SampleLoader = sharedSampleLoader,
+): EffectController<DelayParams> {
   return createEffectController(audioService, {
     initialParams: DEFAULT_DELAY_PARAMS,
+    initialSourceKind: 'rhythmic-groove',
     normalizeParams: clampDelayParams,
-    buildGraph(ctx, initialParams) {
-      const source = createLoopingProceduralSource(ctx, 'rhythmic-groove');
+    async buildGraph(ctx, initialParams, sourceKind) {
+      const source = await createLoopingSampleSource(
+        ctx,
+        sourceKind ?? 'rhythmic-groove',
+        sampleLoader,
+      );
       const delayL = ctx.createDelay(1.5);
       const delayR = ctx.createDelay(1.5);
       const fbL = ctx.createGain();
@@ -193,6 +202,7 @@ export function createDelayController(audioService: AudioService): EffectControl
       return {
         dryOutput: source.sourceNode,
         wetOutput: mixOut,
+        sourceOrigin: source.origin,
         updateParams(next) {
           applyParams(next);
         },

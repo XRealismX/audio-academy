@@ -1,7 +1,7 @@
 import type { AudioService } from '../audioContext';
 import { createEffectController, type EffectController, type GoalEvaluation } from '../effectRunner';
 import { dbToLinear } from '../levels';
-import { createLoopingProceduralSource } from '../proceduralSources';
+import { createLoopingSampleSource, sharedSampleLoader, type SampleLoader } from '../sampleLoader';
 
 export type SaturationMode = 'tape' | 'tube' | 'transistor';
 
@@ -117,11 +117,17 @@ export function evaluateSaturationBonusGoal(params: SaturationParams): GoalEvalu
 
 export function createSaturationController(
   audioService: AudioService,
+  sampleLoader: SampleLoader = sharedSampleLoader,
 ): EffectController<SaturationParams> {
   return createEffectController(audioService, {
     initialParams: DEFAULT_SATURATION_PARAMS,
-    buildGraph(ctx, initialParams) {
-      const source = createLoopingProceduralSource(ctx, 'thin-synth-bass');
+    initialSourceKind: 'thin-synth-bass',
+    async buildGraph(ctx, initialParams, sourceKind) {
+      const source = await createLoopingSampleSource(
+        ctx,
+        sourceKind ?? 'thin-synth-bass',
+        sampleLoader,
+      );
       const driveGain = ctx.createGain();
       const shaper = ctx.createWaveShaper();
       const makeupGain = ctx.createGain();
@@ -158,6 +164,7 @@ export function createSaturationController(
       return {
         dryOutput: source.sourceNode,
         wetOutput: mixOut,
+        sourceOrigin: source.origin,
         updateParams(next) {
           applyParams(next);
         },

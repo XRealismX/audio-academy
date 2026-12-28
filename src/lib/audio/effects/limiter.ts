@@ -1,7 +1,7 @@
 import type { AudioService } from '../audioContext';
 import { createEffectController, type EffectController, type GoalEvaluation } from '../effectRunner';
 import { createHardClipCurve, dbToLinear, MIN_DB } from '../levels';
-import { createLoopingProceduralSource } from '../proceduralSources';
+import { createLoopingSampleSource, sharedSampleLoader, type SampleLoader } from '../sampleLoader';
 
 export interface LimiterParams {
   readonly driveDb: number;
@@ -84,13 +84,19 @@ export function evaluateLimiterBonusGoal(params: LimiterParams): GoalEvaluation 
 
 export function createLimiterController(
   audioService: AudioService,
+  sampleLoader: SampleLoader = sharedSampleLoader,
 ): EffectController<LimiterParams, LimiterMetrics> {
   let controllerRef: EffectController<LimiterParams, LimiterMetrics> | null = null;
 
   const controller = createEffectController<LimiterParams, LimiterMetrics>(audioService, {
     initialParams: DEFAULT_LIMITER_PARAMS,
-    buildGraph(ctx, initialParams) {
-      const source = createLoopingProceduralSource(ctx, 'master-mix');
+    initialSourceKind: 'master-mix',
+    async buildGraph(ctx, initialParams, sourceKind) {
+      const source = await createLoopingSampleSource(
+        ctx,
+        sourceKind ?? 'master-mix',
+        sampleLoader,
+      );
       const driveGain = ctx.createGain();
       const compressor = ctx.createDynamicsCompressor();
       const ceilingGain = ctx.createGain();
@@ -122,6 +128,7 @@ export function createLimiterController(
       return {
         dryOutput: source.sourceNode,
         wetOutput: ceilingGain,
+        sourceOrigin: source.origin,
         updateParams(next) {
           applyParams(next);
         },

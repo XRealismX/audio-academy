@@ -1,6 +1,6 @@
 import type { AudioService } from '../audioContext';
 import { createEffectController, type EffectController, type GoalEvaluation } from '../effectRunner';
-import { createLoopingProceduralSource } from '../proceduralSources';
+import { createLoopingSampleSource, sharedSampleLoader, type SampleLoader } from '../sampleLoader';
 
 export interface ChorusParams {
   readonly rateHz: number;
@@ -81,11 +81,19 @@ export function evaluateChorusBonusGoal(params: ChorusParams): GoalEvaluation {
   };
 }
 
-export function createChorusController(audioService: AudioService): EffectController<ChorusParams> {
+export function createChorusController(
+  audioService: AudioService,
+  sampleLoader: SampleLoader = sharedSampleLoader,
+): EffectController<ChorusParams> {
   return createEffectController(audioService, {
     initialParams: DEFAULT_CHORUS_PARAMS,
-    buildGraph(ctx, initialParams) {
-      const source = createLoopingProceduralSource(ctx, 'mono-guitar');
+    initialSourceKind: 'mono-guitar',
+    async buildGraph(ctx, initialParams, sourceKind) {
+      const source = await createLoopingSampleSource(
+        ctx,
+        sourceKind ?? 'mono-guitar',
+        sampleLoader,
+      );
       const delayL = ctx.createDelay(0.1);
       const delayR = ctx.createDelay(0.1);
       const lfoL = ctx.createOscillator();
@@ -142,6 +150,7 @@ export function createChorusController(audioService: AudioService): EffectContro
       return {
         dryOutput: source.sourceNode,
         wetOutput: mixOut,
+        sourceOrigin: source.origin,
         updateParams(next) {
           applyParams(next);
         },
