@@ -54,6 +54,7 @@ GitHub Actions automatically runs only the checks relevant to changed files (for
 Please match Audio Academy's shared language and architecture decisions:
 
 - [`GLOSSARY.md`](GLOSSARY.md) — Shared terminology (Learner, Module, Lesson, Widget, Knowledge Check, Path, Library, XP, Badge, Progress).
+- [`docs/learning-design-framework.md`](docs/learning-design-framework.md) — Learning design framework for authoring consistent Modules, Lessons, Widgets, and Knowledge Checks.
 - [`docs/adr/0001-web-audio-api-only.md`](docs/adr/0001-web-audio-api-only.md) — Web Audio API only; no native DSP in v1.
 - [`docs/adr/0002-svelte-tauri-stack.md`](docs/adr/0002-svelte-tauri-stack.md) — Tauri v2 + Svelte 5 + TypeScript + Vite stack.
 - [`docs/adr/0003-content-as-typed-typescript.md`](docs/adr/0003-content-as-typed-typescript.md) — Learning content authored as typed TypeScript Modules.
