@@ -243,4 +243,60 @@ export const AUDIO_TERMS: readonly AudioTermDefinition[] = [
       'A stereo delay mode whose repeating echoes alternate cleanly between left and right channels.',
     lessonId: 'delay-echoes',
   },
+  {
+    id: 'saturation',
+    term: 'Saturation',
+    definition:
+      'Gentle harmonic distortion and soft peak rounding that adds analog-style warmth, body, and presence.',
+    lessonId: 'saturation-harmonics',
+  },
+  {
+    id: 'drive',
+    term: 'Drive',
+    definition:
+      'The input gain pushing a signal harder into saturation or limiting to increase harmonic coloration.',
+    lessonId: 'saturation-harmonics',
+  },
+  {
+    id: 'soft-clipping',
+    term: 'Soft Clipping',
+    definition:
+      'Gradually rounding waveform peaks instead of chopping them flat, producing smoother harmonic overtones.',
+    lessonId: 'saturation-harmonics',
+  },
+  {
+    id: 'chorus',
+    term: 'Chorus',
+    definition:
+      'Thickening and widening a sound by mixing it with slightly delayed, pitch-modulated copies across stereo.',
+    lessonId: 'chorus-width',
+  },
+  {
+    id: 'modulation-rate',
+    term: 'Modulation Rate',
+    definition:
+      'How fast an LFO sweeps a chorus, flanger, or other time-based modulation parameter (in Hz).',
+    lessonId: 'chorus-width',
+  },
+  {
+    id: 'modulation-depth',
+    term: 'Modulation Depth',
+    definition:
+      'How wide the LFO swings delay time or pitch in a modulation effect such as chorus or flanger.',
+    lessonId: 'chorus-width',
+  },
+  {
+    id: 'flanger',
+    term: 'Flanger',
+    definition:
+      'A dramatic sweeping effect created by mixing a signal with a very short (0.5–10 ms) modulated-delay copy.',
+    lessonId: 'flanger-comb-filtering',
+  },
+  {
+    id: 'comb-filtering',
+    term: 'Comb Filtering',
+    definition:
+      'A comb-like series of frequency peaks and notches caused by summing a signal with a very short delayed copy.',
+    lessonId: 'flanger-comb-filtering',
+  },
 ];
