@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onDestroy, onMount, type Snippet } from 'svelte';
+  import { onDestroy, onMount, untrack, type Snippet } from 'svelte';
   import type {
     EffectTransportController,
     FeedbackStatus,
@@ -63,7 +63,10 @@
   let feedbackStyle = $derived(FEEDBACK_STYLES[feedbackStatus]);
 
   $effect(() => {
-    onGoalChange?.({ status: feedbackStatus, message: feedback });
+    const goal: GoalEvaluation = { status: feedbackStatus, message: feedback };
+    untrack(() => {
+      onGoalChange?.(goal);
+    });
   });
 
   function startRenderLoop(): void {

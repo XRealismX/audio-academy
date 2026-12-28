@@ -137,7 +137,49 @@ export const compressionLesson: Lesson = {
       ],
       correctOptionId: 'catch-peaks-only',
     },
+    {
+      kind: 'matching',
+      id: 'compression-controls-match',
+      prompt: 'Match each compressor control to its primary job.',
+      pairs: [
+        {
+          id: 'threshold',
+          prompt: 'Threshold',
+          answer: 'Level where gain reduction begins',
+        },
+        {
+          id: 'ratio',
+          prompt: 'Ratio',
+          answer: 'Strength of attenuation above the threshold',
+        },
+        {
+          id: 'attack',
+          prompt: 'Attack',
+          answer: 'How fast gain reduction grabs a transient',
+        },
+        {
+          id: 'release',
+          prompt: 'Release',
+          answer: 'How quickly gain returns to normal after a peak',
+        },
+      ],
+      correctFeedback:
+        'Spot on — knowing how Threshold, Ratio, Attack, and Release interact makes every compressor predictable.',
+      incorrectFeedback:
+        'Double-check which knob sets the trigger level, which scales reduction strength, and which two control timing.',
+    },
   ],
+  appliedChallenge: {
+    kind: 'widget',
+    id: 'compression-widget-challenge',
+    title: 'Smooth the dynamic vocal live',
+    prompt:
+      'Dial Threshold (-30 to -14 dB), Ratio (3:1–5:1), Attack (≥ 8 ms), and Makeup Gain (+2 to +8 dB) in the Vocal Dynamics Compressor above, then verify.',
+    widgetId: 'compression-vocal-rack',
+    passFeedback:
+      'Verified — loud peaks are tamed smoothly while consonants stay crisp and makeup gain lifts quiet details.',
+    failFeedback: 'The compressor settings have not hit balanced vocal control yet.',
+  },
 };
 
 export const compressionModule: Module = {

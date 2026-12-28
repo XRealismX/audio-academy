@@ -136,7 +136,43 @@ export const chorusLesson: Lesson = {
       ],
       correctOptionId: 'creates-stereo-motion',
     },
+    {
+      kind: 'true-false',
+      id: 'chorus-width-vs-volume-tf',
+      prompt: 'Chorus widens a mono guitar purely by turning its center volume up louder.',
+      isTrue: false,
+      correctionOptions: [
+        {
+          id: 'offset-modulated-voices',
+          label: 'Chorus mixes stereo-panned, slightly delayed copies whose pitch and timing drift subtly.',
+          feedback:
+            'Exactly right — those modulated offset voices create natural ensemble width across the stereo field.',
+        },
+        {
+          id: 'brickwall-boost',
+          label: 'Chorus clamps the guitar at -1 dBFS using a fast limiter.',
+          feedback:
+            'Not quite — limiting controls peak ceiling without creating stereo ensemble width.',
+        },
+      ],
+      correctCorrectionId: 'offset-modulated-voices',
+      correctFeedback:
+        'Nice catch — stereo widening requires offset modulated copies, not more center gain.',
+      incorrectFeedback:
+        'That statement is false — raising mono volume keeps the guitar centered; chorus adds modulated stereo copies.',
+    },
   ],
+  appliedChallenge: {
+    kind: 'widget',
+    id: 'chorus-widget-challenge',
+    title: 'Widen the mono guitar live',
+    prompt:
+      'Set Rate around 0.4–2.2 Hz, Depth between 1.5 and 4.8 ms, and Wet/Dry Mix between 25% and 65% in the Stereo Modulation Chorus above, then verify.',
+    widgetId: 'chorus-stereo-rack',
+    passFeedback:
+      'Verified — the guitar blossoms across stereo with zero distracting pitch wobble.',
+    failFeedback: 'Adjust rate, depth, or wet/dry mix to achieve smooth widening without wobble.',
+  },
 };
 
 export const chorusModule: Module = {

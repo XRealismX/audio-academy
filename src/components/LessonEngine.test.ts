@@ -61,10 +61,14 @@ describe('LessonEngine', () => {
     expect(screen.getByText(/1 of 2 checks passed/i)).toBeInTheDocument();
     expect(screen.queryByText(/lesson complete/i)).not.toBeInTheDocument();
 
-    // Correct answer on Check 2 completes the Lesson
+    // Correct answer on Check 2 (still incomplete until Applied Challenge passes)
     await fireEvent.click(screen.getByRole('button', { name: /it rises by one octave/i }));
     expect(screen.getByText(/doubling frequency always moves the pitch up/i)).toBeInTheDocument();
     expect(screen.getByText(/2 of 2 checks passed/i)).toBeInTheDocument();
+    expect(screen.queryByText(/lesson complete/i)).not.toBeInTheDocument();
+
+    // Correct answer on Applied Challenge completes the Lesson
+    await fireEvent.click(screen.getByRole('button', { name: /^660 Hz$/i }));
     expect(screen.getByText(/lesson complete/i)).toBeInTheDocument();
   });
 

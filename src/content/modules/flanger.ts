@@ -132,7 +132,29 @@ export const flangerLesson: Lesson = {
       ],
       correctOptionId: 'chorus-guitar-flanger-transition',
     },
+    {
+      kind: 'fill-in-blank',
+      id: 'flanger-comb-term',
+      prompt: 'What term describes the sweeping peaks and phase-cancellation notches created by a flanger?',
+      acceptedAnswers: ['comb filtering', 'comb filter', 'comb-filtering'],
+      placeholder: 'e.g. two-word phrase',
+      correctFeedback:
+        'Correct — comb filtering creates the alternating notches and resonant peaks behind the jet-plane sweep.',
+      incorrectFeedback:
+        'Hint: look at the diagram caption above — the alternating peaks and notches are called comb filtering.',
+    },
   ],
+  appliedChallenge: {
+    kind: 'widget',
+    id: 'flanger-widget-challenge',
+    title: 'Dial a musical jet sweep live',
+    prompt:
+      'Set Depth ≥ 2.0 ms, Rate 0.15–1.2 Hz, Feedback 25–65%, and Wet/Dry Mix 30–75% in the Stereo Comb Flanger above, then verify.',
+    widgetId: 'flanger-sweep-rack',
+    passFeedback:
+      'Verified — the drum fill sweeps cleanly with musical comb-filtering resonance.',
+    failFeedback: 'Adjust depth, rate, feedback, or mix to create a clean sweep without ringing.',
+  },
 };
 
 export const flangerModule: Module = {

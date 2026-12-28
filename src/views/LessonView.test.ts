@@ -67,6 +67,7 @@ describe('LessonView bottom progression navigation', () => {
 
     await fireEvent.click(screen.getByRole('button', { name: /peak displacement from the centerline/i }));
     await fireEvent.click(screen.getByRole('button', { name: /higher amplitude and louder playback/i }));
+    await fireEvent.click(screen.getByRole('button', { name: /noticeably louder while pitch and sawtooth timbre stay unchanged/i }));
     await waitFor(() => {
       expect(screen.getByText(/\+60 XP earned/i)).toBeInTheDocument();
     });
@@ -137,8 +138,8 @@ describe('LessonView bottom progression navigation', () => {
       },
     });
 
-    const explainerSection = screen.getByRole('region', { name: /explainer/i });
-    const termButton = within(explainerSection).getAllByRole('button', {
+    const contentSection = screen.getByRole('region', { name: /lesson content/i });
+    const termButton = within(contentSection).getAllByRole('button', {
       name: /^decibels$/i,
     })[0];
     await fireEvent.click(termButton);

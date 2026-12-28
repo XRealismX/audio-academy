@@ -138,7 +138,34 @@ export const eqLesson: Lesson = {
       ],
       correctOptionId: 'cut-harsh-shelf-air',
     },
+    {
+      kind: 'ordering',
+      id: 'eq-workflow-order',
+      prompt: 'Order these four steps into a clean EQ troubleshooting workflow.',
+      items: [
+        { id: 'lift-presence', label: 'Add a gentle presence lift if the vocal still feels dull' },
+        { id: 'gain-stage', label: 'Check gain staging so the input sits cleanly below clipping' },
+        { id: 'cut-mud', label: 'Cut competing low-mid buildup (100–320 Hz)' },
+        { id: 'tame-resonance', label: 'Attenuate any piercing narrow resonance before boosting' },
+      ],
+      correctOrder: ['gain-stage', 'cut-mud', 'tame-resonance', 'lift-presence'],
+      correctFeedback:
+        'Great sequence — healthy input levels and subtractive cleanup first keep boosts subtle and musical.',
+      incorrectFeedback:
+        'Start with gain staging, then clear competing buildup and harsh resonances before adding any gentle lift.',
+    },
   ],
+  appliedChallenge: {
+    kind: 'widget',
+    id: 'eq-widget-challenge',
+    title: 'Clear the muddy mix live',
+    prompt:
+      'Use the 4-Band Parametric EQ above to cut low-mid mud (100–320 Hz) by at least -3 dB and lift high-mid vocal clarity (1.5–5 kHz) gently, then verify.',
+    widgetId: 'eq-parametric-rack',
+    passFeedback:
+      'Verified — you carved out low-mid buildup and lifted vocal clarity without harsh narrow resonances.',
+    failFeedback: 'The EQ curve has not cleared the low-mid mud and balanced vocal presence yet.',
+  },
 };
 
 export const eqModule: Module = {

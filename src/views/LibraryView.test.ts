@@ -70,6 +70,9 @@ describe('LibraryView free-browse access and Path independence', () => {
     await fireEvent.click(
       screen.getByRole('button', { name: /distance between the highest peak and 0 dBFS/i }),
     );
+    await fireEvent.click(
+      screen.getByRole('button', { name: /Takes A \(9 dB headroom\) and B \(3 dB headroom\) are clean/i }),
+    );
     await waitFor(() => {
       expect(progress.xp).toBe(60);
     });

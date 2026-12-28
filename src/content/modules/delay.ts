@@ -115,9 +115,11 @@ export const delayLesson: Lesson = {
       correctOptionId: 'musical-divisions',
     },
     {
+      kind: 'scenario',
       id: 'delay-transfer-vocal-slapback',
-      prompt:
-        'A retro rockabilly vocal needs thicker depth without long repeating tails cluttering the next lyric. Which setting fits best?',
+      prompt: 'Which delay setting fits this retro vocal without cluttering the next lyric?',
+      scenario:
+        'You are mixing a brisk rockabilly lead vocal that sounds too dry and thin, but every line follows immediately after the previous one.',
       options: [
         {
           id: 'short-slapback-low-fb',
@@ -141,6 +143,17 @@ export const delayLesson: Lesson = {
       correctOptionId: 'short-slapback-low-fb',
     },
   ],
+  appliedChallenge: {
+    kind: 'widget',
+    id: 'delay-widget-challenge',
+    title: 'Lock rhythmic echoes to the groove',
+    prompt:
+      'Dial an eighth-note tempo-synced delay at 120 BPM with controlled feedback and a balanced wet/dry mix in the Tempo-Synced Stereo Delay above, then verify.',
+    widgetId: 'delay-echo-rack',
+    passFeedback:
+      'Verified — clean eighth-note echoes bounce with the groove without runaway feedback buildup.',
+    failFeedback: 'The delay timing, feedback, or mix is not locked to the rhythmic groove yet.',
+  },
 };
 
 export const delayModule: Module = {

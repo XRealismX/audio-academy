@@ -136,7 +136,43 @@ export const saturationLesson: Lesson = {
       ],
       correctOptionId: 'soft-clip-low-drive',
     },
+    {
+      kind: 'true-false',
+      id: 'saturation-soft-vs-hard-tf',
+      prompt: 'Soft clipping saturation chops peaks flat with the exact same jagged corners as digital hard clipping.',
+      isTrue: false,
+      correctionOptions: [
+        {
+          id: 'rounds-peaks',
+          label: 'Soft clipping rounds peaks gradually to add smoother harmonic overtones.',
+          feedback:
+            'Right — gradual rounding adds warm musical harmonics instead of abrupt flat-top clipping.',
+        },
+        {
+          id: 'mutes-peaks',
+          label: 'Soft clipping drops peaks straight to silence whenever they cross 0 dBFS.',
+          feedback:
+            'Not quite — soft clipping reshapes peaks smoothly rather than muting them to silence.',
+        },
+      ],
+      correctCorrectionId: 'rounds-peaks',
+      correctFeedback:
+        'Good catch — soft clipping bends peaks smoothly rather than slicing them flat.',
+      incorrectFeedback:
+        'That statement is false — digital hard clipping slices peaks flat, while saturation rounds them gradually.',
+    },
   ],
+  appliedChallenge: {
+    kind: 'widget',
+    id: 'saturation-widget-challenge',
+    title: 'Add warm harmonic body live',
+    prompt:
+      'Raise Drive into 2.2–6.0× and blend Wet/Dry Mix between 25% and 75% in the Tape, Tube & Transistor Saturator above without crossing into harsh fuzz, then verify.',
+    widgetId: 'saturation-analog-rack',
+    passFeedback:
+      'Verified — the synth bass gains smooth harmonic thickness without losing definition to fuzz.',
+    failFeedback: 'The saturator still needs balanced drive and wet/dry mix for musical warmth.',
+  },
 };
 
 export const saturationModule: Module = {

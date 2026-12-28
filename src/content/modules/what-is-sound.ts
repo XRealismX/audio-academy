@@ -170,6 +170,34 @@ export const frequencyAndPitchLesson: Lesson = {
       correctOptionId: 'one-octave-up',
     },
   ],
+  appliedChallenge: {
+    kind: 'scenario',
+    id: 'frequency-octave-studio-challenge',
+    title: 'Match the octave harmonic',
+    prompt: 'Pick the frequency that sits one octave above the fundamental guitar note.',
+    scenario:
+      'You are tuning a bright octave layer to sit cleanly one octave above a sustained 330 Hz guitar note (E4) without changing volume.',
+    options: [
+      {
+        id: '660-hz',
+        label: '660 Hz',
+        feedback: 'Spot on — doubling 330 Hz gives 660 Hz, exactly one octave higher.',
+      },
+      {
+        id: '440-hz',
+        label: '440 Hz',
+        feedback:
+          'Not quite — adding +110 Hz does not produce an octave; pitch perception doubles by ratio (330 × 2 = 660 Hz).',
+      },
+      {
+        id: '165-hz',
+        label: '165 Hz',
+        feedback:
+          'Close, opposite direction — halving 330 Hz to 165 Hz drops the layer one octave below instead of above.',
+      },
+    ],
+    correctOptionId: '660-hz',
+  },
 };
 
 export const waveformsAndTimbreLesson: Lesson = {
@@ -265,6 +293,35 @@ export const waveformsAndTimbreLesson: Lesson = {
       correctOptionId: 'harmonic-overtones',
     },
   ],
+  appliedChallenge: {
+    kind: 'scenario',
+    id: 'timbre-layering-challenge',
+    title: 'Pick a complementary bass layer',
+    prompt: 'Choose the waveform pairing that keeps the low end clear beneath a bright lead.',
+    scenario:
+      'A dense synth lead already uses a buzzy sawtooth wave packed with even and odd upper harmonics. You need a solid low bass layer at 110 Hz that will not clash with the lead.',
+    options: [
+      {
+        id: 'sine-sub',
+        label: 'A pure sine wave at 110 Hz for clean fundamental weight',
+        feedback:
+          'Great choice — a sine wave anchors the low end without stacking extra upper harmonics against the lead.',
+      },
+      {
+        id: 'second-saw',
+        label: 'Another bright sawtooth wave with extra upper harmonics',
+        feedback:
+          'Not quite — stacking multiple sawtooth layers crowds the same upper harmonics and reduces mix clarity.',
+      },
+      {
+        id: 'raise-pitch-only',
+        label: 'A square wave raised two octaves up into the lead range',
+        feedback:
+          'Not quite — a bright square wave in the same octave adds competing hollow overtones right over the lead.',
+      },
+    ],
+    correctOptionId: 'sine-sub',
+  },
 };
 
 export const amplitudeAndLoudnessLesson: Lesson = {
@@ -355,6 +412,35 @@ export const amplitudeAndLoudnessLesson: Lesson = {
       correctOptionId: 'louder-same-pitch',
     },
   ],
+  appliedChallenge: {
+    kind: 'scenario',
+    id: 'amplitude-headroom-challenge',
+    title: 'Predict a level change safely',
+    prompt: 'Pick the outcome that matches what happens on a fixed-pitch synth tone.',
+    scenario:
+      'A 110 Hz sawtooth wave plays at 15% amplitude with frequency and waveform locked. You raise its amplitude slider to 60% while staying below the clipping ceiling.',
+    options: [
+      {
+        id: 'louder-fixed-pitch-tone',
+        label: 'It plays noticeably louder while pitch and sawtooth timbre stay unchanged',
+        feedback:
+          'Right — raising amplitude safely increases peak height and loudness without shifting pitch or waveform shape.',
+      },
+      {
+        id: 'higher-and-brighter',
+        label: 'It jumps up in pitch and becomes a brighter waveform',
+        feedback:
+          'Not quite — amplitude changes height and loudness alone; frequency sets pitch and waveform shape sets timbre.',
+      },
+      {
+        id: 'same-as-60-to-100',
+        label: 'It sounds the exact same step size as moving from 60% to 100%',
+        feedback:
+          'Not quite — human hearing is logarithmic, so multiplying 15% to 60% (4×) feels far bigger than 60% to 100%.',
+      },
+    ],
+    correctOptionId: 'louder-fixed-pitch-tone',
+  },
 };
 
 export const whatIsSoundModule: Module = {

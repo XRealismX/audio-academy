@@ -403,4 +403,30 @@ describe('Learning Design Framework alignment', () => {
       expectLessonAlignedWithFramework(lesson);
     }
   });
+
+  it('includes an Applied Challenge on every Lesson and covers all six Knowledge Check kinds', () => {
+    const kinds = new Set<string>();
+    for (const lesson of ALL_LESSONS) {
+      expect(lesson.appliedChallenge, `${lesson.id}: missing appliedChallenge`).toBeDefined();
+      if (lesson.appliedChallenge?.kind === 'widget') {
+        const widgetIds = new Set(lesson.widgets.map((w) => w.id));
+        expect(
+          widgetIds.has(lesson.appliedChallenge.widgetId),
+          `${lesson.id}: widgetId "${lesson.appliedChallenge.widgetId}" not found in Lesson widgets`,
+        ).toBe(true);
+      }
+      for (const check of lesson.knowledgeChecks) {
+        kinds.add(check.kind ?? 'multiple-choice');
+      }
+    }
+
+    expect([...kinds].sort()).toEqual([
+      'fill-in-blank',
+      'matching',
+      'multiple-choice',
+      'ordering',
+      'scenario',
+      'true-false',
+    ]);
+  });
 });

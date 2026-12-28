@@ -147,6 +147,35 @@ export const decibelsLesson: Lesson = {
       correctOptionId: 'full-scale',
     },
   ],
+  appliedChallenge: {
+    kind: 'scenario',
+    id: 'db-ratio-estimate-challenge',
+    title: 'Estimate a -12 dB drop',
+    prompt: 'Choose the linear amplitude remaining after cutting a 1.00 signal by -12 dB.',
+    scenario:
+      'You are level-matching a backing track down by -12 dB relative to a full-scale 1.00 test tone to sit comfortably behind a lead vocal.',
+    options: [
+      {
+        id: 'quarter-amp',
+        label: 'About 0.25 (one quarter of the original linear amplitude)',
+        feedback:
+          'Exactly right — two -6 dB halvings equal -12 dB, reducing amplitude to 0.5 × 0.5 = 0.25.',
+      },
+      {
+        id: 'eighty-eight',
+        label: 'About 0.88 (only 12% lower than full scale)',
+        feedback:
+          'Not quite — decibels are logarithmic ratios, not percentages; -12 dB cuts far more than 12%.',
+      },
+      {
+        id: 'silent-zero',
+        label: '0.00 (completely muted)',
+        feedback:
+          'Not quite — 0.00 corresponds to -∞ dBFS; -12 dB is still clearly audible at roughly 25% amplitude.',
+      },
+    ],
+    correctOptionId: 'quarter-amp',
+  },
 };
 
 export const gainStagingLesson: Lesson = {
@@ -241,6 +270,35 @@ export const gainStagingLesson: Lesson = {
       correctOptionId: 'headroom-room',
     },
   ],
+  appliedChallenge: {
+    kind: 'scenario',
+    id: 'gain-staging-trim-challenge',
+    title: 'Trim a quiet bass into the nominal zone',
+    prompt: 'Select the input trim adjustment that lands the bass cleanly in the -18 to -12 dBFS window.',
+    scenario:
+      'A recorded bass guitar enters your channel strip averaging around -30 dBFS before heading into an EQ and compressor.',
+    options: [
+      {
+        id: 'trim-plus-12-18',
+        label: 'Apply +12 dB to +18 dB of input trim so it averages -18 to -12 dBFS',
+        feedback:
+          'Spot on — bringing the source up into the healthy nominal range gives both the EQ and compressor consistent headroom.',
+      },
+      {
+        id: 'trim-plus-30',
+        label: 'Boost +30 dB so the average rides right at 0 dBFS',
+        feedback:
+          'Not quite — averaging at 0 dBFS leaves zero headroom for transient peaks or processing boosts.',
+      },
+      {
+        id: 'trim-minus-12',
+        label: 'Cut another -12 dB down to -42 dBFS before processing',
+        feedback:
+          'Not quite — dropping further toward the noise floor reduces signal clarity and forces excessive makeup gain later.',
+      },
+    ],
+    correctOptionId: 'trim-plus-12-18',
+  },
 };
 
 export const clippingAndHeadroomLesson: Lesson = {
@@ -335,6 +393,35 @@ export const clippingAndHeadroomLesson: Lesson = {
       correctOptionId: 'distance-to-ceiling',
     },
   ],
+  appliedChallenge: {
+    kind: 'scenario',
+    id: 'clipping-meter-diagnosis-challenge',
+    title: 'Identify clean headroom vs. hard clipping',
+    prompt: 'Pick the diagnosis that correctly describes all three recorded waveforms.',
+    scenario:
+      'Take A has rounded peaks reaching -9 dBFS. Take B has rounded peaks reaching -3 dBFS. Take C has visibly flattened tops hitting 0 dBFS.',
+    options: [
+      {
+        id: 'a-b-clean-c-clipped',
+        label: 'Takes A (9 dB headroom) and B (3 dB headroom) are clean; Take C is hard-clipped',
+        feedback:
+          'Correct — rounded peaks below 0 dBFS retain clean headroom, while flattened tops at 0 dBFS indicate hard clipping.',
+      },
+      {
+        id: 'only-a-clean',
+        label: 'Only Take A is clean because anything above -6 dBFS clips automatically',
+        feedback:
+          'Not quite — digital clipping starts at 0 dBFS, so Take B at -3 dBFS still has 3 dB of clean headroom.',
+      },
+      {
+        id: 'all-three-clean',
+        label: 'All three are clean because flattened tops only mean a louder sine wave',
+        feedback:
+          'Not quite — flat tops at 0 dBFS add sharp corners and harsh unwanted harmonics from clipping.',
+      },
+    ],
+    correctOptionId: 'a-b-clean-c-clipped',
+  },
 };
 
 export const gainAndDecibelsModule: Module = {

@@ -137,6 +137,10 @@
   }
 
   function handleWidgetGoal(widgetId: string, goal: GoalEvaluation): void {
+    const prev = widgetGoals[widgetId];
+    if (prev && prev.status === goal.status && prev.message === goal.message) {
+      return;
+    }
     widgetGoals = { ...widgetGoals, [widgetId]: goal };
   }
 

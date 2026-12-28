@@ -42,7 +42,7 @@ describe('LoudnessWidget', () => {
 
     const slider = screen.getByRole('slider', { name: /amplitude/i });
     await fireEvent.input(slider, { target: { value: '25' } });
-    expect(screen.getByText(/25%/)).toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent(/25%/);
     expect(rig.gains[0].gain.setValueAtTime).toHaveBeenLastCalledWith(
       0.25,
       rig.context.currentTime,

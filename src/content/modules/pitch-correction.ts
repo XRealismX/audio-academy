@@ -137,7 +137,30 @@ export const pitchCorrectionLesson: Lesson = {
       ],
       correctOptionId: 'matching-key-moderate-speed',
     },
+    {
+      kind: 'fill-in-blank',
+      id: 'pitch-instant-retune-ms',
+      prompt: 'What retune speed in milliseconds creates an instant hard-tune pitch snap?',
+      numericAnswer: { target: 0, tolerance: 2 },
+      unit: 'ms',
+      placeholder: 'e.g. 0',
+      correctFeedback:
+        'Correct — 0 ms retune speed snaps notes instantaneously with zero natural glide.',
+      incorrectFeedback:
+        'Not quite — an instant hard-tune snap removes all glide time, setting retune speed to 0 ms.',
+    },
   ],
+  appliedChallenge: {
+    kind: 'widget',
+    id: 'pitch-correction-widget-challenge',
+    title: 'Tune the vocal phrase transparently',
+    prompt:
+      'Switch Key to C and Scale to Major with a natural Retune Speed (35–130 ms) in the Scale-Quantized Pitch Corrector above, then verify.',
+    widgetId: 'pitch-correction-rack',
+    passFeedback:
+      'Verified — drifting notes glide smoothly into C Major while preserving natural human expression.',
+    failFeedback: 'Switch to C Major and raise retune speed into the natural range (35–130 ms).',
+  },
 };
 
 export const pitchCorrectionModule: Module = {

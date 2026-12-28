@@ -137,7 +137,44 @@ export const reverbLesson: Lesson = {
       ],
       correctOptionId: 'short-decay-low-wet',
     },
+    {
+      kind: 'matching',
+      id: 'reverb-controls-match',
+      prompt: 'Match each reverb parameter to the spatial cue it controls.',
+      pairs: [
+        {
+          id: 'predelay',
+          prompt: 'Predelay',
+          answer: 'Silent gap separating dry words from reflections',
+        },
+        {
+          id: 'decay',
+          prompt: 'Decay time',
+          answer: 'How long the reverb tail rings out',
+        },
+        {
+          id: 'wet-mix',
+          prompt: 'Wet/Dry mix',
+          answer: 'Balance between direct sound and room reflections',
+        },
+      ],
+      correctFeedback:
+        'Exact match — balancing predelay, decay, and wet/dry mix places sounds cleanly front-to-back.',
+      incorrectFeedback:
+        'Review which parameter shifts reflection onset, which sets tail length, and which sets direct-vs-room blend.',
+    },
   ],
+  appliedChallenge: {
+    kind: 'widget',
+    id: 'reverb-widget-challenge',
+    title: 'Add clear vocal space live',
+    prompt:
+      'Set a Plate or Hall decay (1.2–2.8 s), add 15–70 ms of predelay, and blend Wet/Dry Mix between 20% and 45% in the Room & Hall Reverb above, then verify.',
+    widgetId: 'reverb-space-rack',
+    passFeedback:
+      'Verified — the vocal sits inside a wide, natural space while predelay keeps consonants clear.',
+    failFeedback: 'The reverb tail still needs balanced decay, predelay, or wet/dry mix.',
+  },
 };
 
 export const reverbModule: Module = {
