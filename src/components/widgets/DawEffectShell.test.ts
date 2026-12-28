@@ -38,7 +38,7 @@ describe('DawEffectShell', () => {
 
     expect(screen.getByText('Test Effect Rack')).toBeInTheDocument();
     expect(screen.getByText('Dial the control into the target range.')).toBeInTheDocument();
-    expect(screen.getByRole('status')).toHaveTextContent(
+    expect(screen.getByRole('status', { name: /goal feedback/i })).toHaveTextContent(
       'Too gentle — adjust the control further.',
     );
 

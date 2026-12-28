@@ -189,7 +189,11 @@
     <p class="text-xs font-medium text-zinc-200">
       <span class="mr-1.5 uppercase tracking-wider text-amber-400">Goal:</span>{prompt}
     </p>
-    <p role="status" class="rounded-md border px-3 py-2 text-xs leading-5 {feedbackStyle.className}">
+    <p
+      role="status"
+      aria-label="Goal feedback"
+      class="rounded-md border px-3 py-2 text-xs leading-5 {feedbackStyle.className}"
+    >
       <span class="mr-1.5 font-semibold">{feedbackStyle.label}:</span>{feedback}
     </p>
   </div>
