@@ -43,18 +43,18 @@ const gainStagingMeterSvg = `<svg viewBox="0 0 640 150" role="img" aria-label="D
   <text x="544" y="130" text-anchor="middle" fill="#fcd34d" font-size="11" font-family="ui-sans-serif, system-ui, sans-serif">Headroom</text>
 </svg>`;
 
-const cleanVsClippedSvg = `<svg viewBox="0 0 640 180" role="img" aria-label="Comparison of a clean two-cycle sine wave below the ceiling and a hard-clipped two-cycle wave flattened at 0 dBFS" xmlns="http://www.w3.org/2000/svg" class="w-full h-auto">
-  <rect width="640" height="180" rx="10" fill="#18181b" />
-  <text x="20" y="20" fill="#6ee7b7" font-size="12" font-family="ui-sans-serif, system-ui, sans-serif">Clean signal — peaks stay below 0 dBFS</text>
-  <line x1="20" y1="26" x2="620" y2="26" stroke="#3f3f46" stroke-width="1" stroke-dasharray="4 4" />
-  <line x1="20" y1="52" x2="620" y2="52" stroke="#27272a" stroke-width="1" />
-  <line x1="20" y1="78" x2="620" y2="78" stroke="#3f3f46" stroke-width="1" stroke-dasharray="4 4" />
-  <path d="M20 52 C70 22, 120 22, 170 52 S270 82, 320 52 S420 22, 470 52 S570 82, 620 52" fill="none" stroke="#34d399" stroke-width="2.5" stroke-linecap="round" />
-  <text x="20" y="100" fill="#fca5a5" font-size="12" font-family="ui-sans-serif, system-ui, sans-serif">Hard-clipped signal — peaks flattened at 0 dBFS ceiling</text>
-  <line x1="20" y1="108" x2="620" y2="108" stroke="#ef4444" stroke-width="1" stroke-dasharray="4 4" />
-  <line x1="20" y1="130" x2="620" y2="130" stroke="#27272a" stroke-width="1" />
-  <line x1="20" y1="152" x2="620" y2="152" stroke="#ef4444" stroke-width="1" stroke-dasharray="4 4" />
-  <path d="M20 130 L45 108 L145 108 L170 130 L195 152 L295 152 L320 130 L345 108 L445 108 L470 130 L495 152 L595 152 L620 130" fill="none" stroke="#f87171" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" />
+const cleanVsClippedSvg = `<svg viewBox="0 0 640 204" role="img" aria-label="Comparison of a clean two-cycle sine wave below the ceiling and a hard-clipped two-cycle wave flattened at 0 dBFS" xmlns="http://www.w3.org/2000/svg" class="w-full h-auto">
+  <rect width="640" height="204" rx="10" fill="#18181b" />
+  <text x="20" y="22" fill="#6ee7b7" font-size="12" font-family="ui-sans-serif, system-ui, sans-serif">Clean signal — peaks stay below 0 dBFS</text>
+  <line x1="20" y1="34" x2="620" y2="34" stroke="#3f3f46" stroke-width="1" stroke-dasharray="4 4" />
+  <line x1="20" y1="60" x2="620" y2="60" stroke="#27272a" stroke-width="1" />
+  <line x1="20" y1="86" x2="620" y2="86" stroke="#3f3f46" stroke-width="1" stroke-dasharray="4 4" />
+  <path d="M20 60 C70 30, 120 30, 170 60 S270 90, 320 60 S420 30, 470 60 S570 90, 620 60" fill="none" stroke="#34d399" stroke-width="2.5" stroke-linecap="round" />
+  <text x="20" y="114" fill="#fca5a5" font-size="12" font-family="ui-sans-serif, system-ui, sans-serif">Hard-clipped signal — peaks flattened at 0 dBFS ceiling</text>
+  <line x1="20" y1="126" x2="620" y2="126" stroke="#ef4444" stroke-width="1" stroke-dasharray="4 4" />
+  <line x1="20" y1="148" x2="620" y2="148" stroke="#27272a" stroke-width="1" />
+  <line x1="20" y1="170" x2="620" y2="170" stroke="#ef4444" stroke-width="1" stroke-dasharray="4 4" />
+  <path d="M20 148 L45 126 L145 126 L170 148 L195 170 L295 170 L320 148 L345 126 L445 126 L470 148 L495 170 L595 170 L620 148" fill="none" stroke="#f87171" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" />
 </svg>`;
 
 export const decibelsLesson: Lesson = {
