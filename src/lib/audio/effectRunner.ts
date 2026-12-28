@@ -40,6 +40,7 @@ export interface EffectController<TParams, TMetrics = Record<string, never>>
 export interface EffectControllerConfig<TParams, TMetrics = Record<string, never>> {
   readonly initialParams: TParams;
   readonly masterGain?: MasterGainSource;
+  normalizeParams?(params: TParams): TParams;
   buildGraph(ctx: AudioContextLike, initialParams: TParams): EffectGraphHandle<TParams, TMetrics>;
 }
 
@@ -210,9 +211,10 @@ export function createEffectController<TParams, TMetrics = Record<string, never>
     },
 
     setParams(nextParams: TParams): void {
-      params = nextParams;
+      const normalized = config.normalizeParams ? config.normalizeParams(nextParams) : nextParams;
+      params = normalized;
       if (graph && context) {
-        graph.updateParams(nextParams, context);
+        graph.updateParams(normalized, context);
       }
     },
 

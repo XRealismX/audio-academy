@@ -173,4 +173,74 @@ export const AUDIO_TERMS: readonly AudioTermDefinition[] = [
       'The amount in dB that a compressor or limiter is actively turning a signal down at any moment.',
     lessonId: 'compression-dynamics',
   },
+  {
+    id: 'reverb',
+    term: 'Reverb',
+    definition:
+      'Decaying acoustic reflections that place a dry signal inside a simulated room, plate, hall, or large space.',
+    lessonId: 'reverb-space',
+  },
+  {
+    id: 'predelay',
+    term: 'Predelay',
+    definition:
+      'The short gap in milliseconds before reverb reflections begin, keeping dry vocals clear and upfront.',
+    lessonId: 'reverb-space',
+  },
+  {
+    id: 'decay-time',
+    term: 'Decay Time',
+    definition:
+      'How long a reverb tail continues ringing before fading out into silence.',
+    lessonId: 'reverb-space',
+  },
+  {
+    id: 'wet-dry-mix',
+    term: 'Wet/Dry Mix',
+    definition:
+      'The balance between the unprocessed direct signal (dry) and the effected output (wet).',
+    lessonId: 'reverb-space',
+  },
+  {
+    id: 'diffusion',
+    term: 'Diffusion',
+    definition:
+      'How densely individual reflections blend together to form a smooth reverb tail.',
+    lessonId: 'reverb-space',
+  },
+  {
+    id: 'delay',
+    term: 'Delay',
+    definition:
+      'A time-based effect that plays back repeating copies of a signal at set intervals or note divisions.',
+    lessonId: 'delay-echoes',
+  },
+  {
+    id: 'feedback',
+    term: 'Feedback',
+    definition:
+      'Routing a portion of an effect’s output back into its input to control echo repeats or flanger resonance.',
+    lessonId: 'delay-echoes',
+  },
+  {
+    id: 'slapback',
+    term: 'Slapback',
+    definition:
+      'A very short single echo (around 80–120 ms) that adds vintage depth and thickness without long tails.',
+    lessonId: 'delay-echoes',
+  },
+  {
+    id: 'tempo-sync',
+    term: 'Tempo Sync',
+    definition:
+      'Locking delay timing to musical note divisions derived from the song’s BPM.',
+    lessonId: 'delay-echoes',
+  },
+  {
+    id: 'ping-pong-delay',
+    term: 'Ping-Pong Delay',
+    definition:
+      'A stereo delay mode whose repeating echoes alternate cleanly between left and right channels.',
+    lessonId: 'delay-echoes',
+  },
 ];
