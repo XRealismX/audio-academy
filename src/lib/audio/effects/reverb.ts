@@ -1,10 +1,10 @@
 import type { AudioService } from '../audioContext';
 import { createEffectController, type EffectController, type GoalEvaluation } from '../effectRunner';
 import {
-  createLoopingProceduralSource,
   createProceduralImpulseResponse,
   type ReverbPreset,
 } from '../proceduralSources';
+import { createLoopingSampleSource, sharedSampleLoader, type SampleLoader } from '../sampleLoader';
 
 export interface ReverbParams {
   readonly preset: ReverbPreset;
@@ -97,11 +97,19 @@ export function evaluateReverbBonusGoal(params: ReverbParams): GoalEvaluation {
   };
 }
 
-export function createReverbController(audioService: AudioService): EffectController<ReverbParams> {
+export function createReverbController(
+  audioService: AudioService,
+  sampleLoader: SampleLoader = sharedSampleLoader,
+): EffectController<ReverbParams> {
   return createEffectController(audioService, {
     initialParams: DEFAULT_REVERB_PARAMS,
-    buildGraph(ctx, initialParams) {
-      const source = createLoopingProceduralSource(ctx, 'dry-vocal');
+    initialSourceKind: 'dry-vocal',
+    async buildGraph(ctx, initialParams, sourceKind) {
+      const source = await createLoopingSampleSource(
+        ctx,
+        sourceKind ?? 'dry-vocal',
+        sampleLoader,
+      );
       const predelay = ctx.createDelay(0.25);
       const convolver = ctx.createConvolver();
       const dryBlend = ctx.createGain();
@@ -140,6 +148,7 @@ export function createReverbController(audioService: AudioService): EffectContro
       return {
         dryOutput: source.sourceNode,
         wetOutput: mixOut,
+        sourceOrigin: source.origin,
         updateParams(next) {
           applyParams(next);
         },

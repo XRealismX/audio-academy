@@ -6,6 +6,8 @@ import type {
   GainNodeLike,
 } from './audioContext';
 import { linearToDb, MIN_DB } from './levels';
+import type { ProceduralSourceKind } from './proceduralSources';
+import type { SampleSourceOrigin } from './sampleLoader';
 import { audioSettingsStore, type MasterGainSource } from './settings.svelte';
 
 const SAFE_OUTPUT_GAIN = 0.25;
@@ -21,6 +23,7 @@ export interface GoalEvaluation {
 export interface EffectGraphHandle<TParams, TMetrics = Record<string, never>> {
   readonly dryOutput: AudioNodeLike;
   readonly wetOutput: AudioNodeLike;
+  readonly sourceOrigin?: SampleSourceOrigin;
   updateParams(params: TParams, ctx: AudioContextLike): void;
   getMetrics?(): TMetrics;
   stop(): void;
@@ -33,6 +36,9 @@ export interface EffectTransportController {
   isPlaying(): boolean;
   setBypassed(bypassed: boolean): void;
   isBypassed(): boolean;
+  getSourceKind?(): ProceduralSourceKind;
+  setSourceKind?(kind: ProceduralSourceKind): Promise<void>;
+  getSourceOrigin?(): SampleSourceOrigin | null;
   getWaveformSamples(): Float32Array<ArrayBuffer>;
   getPeakDbfs(): number;
 }
@@ -46,9 +52,14 @@ export interface EffectController<TParams, TMetrics = Record<string, never>>
 
 export interface EffectControllerConfig<TParams, TMetrics = Record<string, never>> {
   readonly initialParams: TParams;
+  readonly initialSourceKind?: ProceduralSourceKind;
   readonly masterGain?: MasterGainSource;
   normalizeParams?(params: TParams): TParams;
-  buildGraph(ctx: AudioContextLike, initialParams: TParams): EffectGraphHandle<TParams, TMetrics>;
+  buildGraph(
+    ctx: AudioContextLike,
+    initialParams: TParams,
+    sourceKind?: ProceduralSourceKind,
+  ): EffectGraphHandle<TParams, TMetrics> | Promise<EffectGraphHandle<TParams, TMetrics>>;
 }
 
 function allocateSampleBuffer(length: number): Float32Array<ArrayBuffer> {
@@ -62,6 +73,8 @@ export function createEffectController<TParams, TMetrics = Record<string, never>
   const masterGain = config.masterGain ?? audioSettingsStore;
 
   let params = config.initialParams;
+  let sourceKind = config.initialSourceKind;
+  let sourceOrigin: SampleSourceOrigin | null = null;
   let bypassed = false;
   let playing = false;
   let starting = false;
@@ -121,6 +134,7 @@ export function createEffectController<TParams, TMetrics = Record<string, never>
     }
 
     playing = false;
+    sourceOrigin = null;
     waveformBuffer.fill(0);
   }
 
@@ -133,69 +147,80 @@ export function createEffectController<TParams, TMetrics = Record<string, never>
     return waveformBuffer;
   }
 
-  return {
-    async start(): Promise<void> {
-      if (playing || starting) return;
+  async function start(): Promise<void> {
+    if (playing || starting) return;
 
-      starting = true;
-      const startGeneration = generation;
+    starting = true;
+    const startGeneration = generation;
+    const requestedSource = sourceKind;
 
-      try {
-        const ctx = await audioService.acquireContext();
-        if (startGeneration !== generation) {
-          return;
-        }
-
-        context = ctx;
-        const builtGraph = config.buildGraph(ctx, params);
-        const dryNode = ctx.createGain();
-        const wetNode = ctx.createGain();
-        const analyserNode = ctx.createAnalyser();
-        analyserNode.fftSize = ANALYSER_FFT_SIZE;
-
-        const outNode = ctx.createGain();
-        const applyOutputGain = (multiplier: number) => {
-          const scaled = SAFE_OUTPUT_GAIN * multiplier;
-          outNode.gain.value = scaled;
-          outNode.gain.setValueAtTime(scaled, ctx.currentTime);
-        };
-        applyOutputGain(masterGain.getMultiplier());
-
-        unsubscribeMasterGain = masterGain.subscribe((multiplier) => {
-          if (outputGain && context) {
-            applyOutputGain(multiplier);
-          }
-        });
-
-        builtGraph.dryOutput.connect(dryNode);
-        builtGraph.wetOutput.connect(wetNode);
-        dryNode.connect(analyserNode);
-        wetNode.connect(analyserNode);
-        analyserNode.connect(outNode);
-        outNode.connect(ctx.destination);
-
-        graph = builtGraph;
-        dryGate = dryNode;
-        wetGate = wetNode;
-        analyser = analyserNode;
-        outputGain = outNode;
-
-        applyBypassGains();
-
-        if (waveformBuffer.length !== analyserNode.fftSize) {
-          waveformBuffer = allocateSampleBuffer(analyserNode.fftSize);
-        }
-
-        playing = true;
-      } catch (err) {
-        stop();
-        throw err;
-      } finally {
-        if (startGeneration === generation) {
-          starting = false;
-        }
+    try {
+      const ctx = await audioService.acquireContext();
+      if (startGeneration !== generation) {
+        return;
       }
-    },
+
+      context = ctx;
+      const builtGraph = await config.buildGraph(ctx, params, requestedSource);
+      if (startGeneration !== generation) {
+        builtGraph.stop();
+        return;
+      }
+
+      const dryNode = ctx.createGain();
+      const wetNode = ctx.createGain();
+      const analyserNode = ctx.createAnalyser();
+      analyserNode.fftSize = ANALYSER_FFT_SIZE;
+
+      const outNode = ctx.createGain();
+      const applyOutputGain = (multiplier: number) => {
+        const scaled = SAFE_OUTPUT_GAIN * multiplier;
+        outNode.gain.value = scaled;
+        outNode.gain.setValueAtTime(scaled, ctx.currentTime);
+      };
+      applyOutputGain(masterGain.getMultiplier());
+
+      unsubscribeMasterGain = masterGain.subscribe((multiplier) => {
+        if (outputGain && context) {
+          applyOutputGain(multiplier);
+        }
+      });
+
+      builtGraph.dryOutput.connect(dryNode);
+      builtGraph.wetOutput.connect(wetNode);
+      dryNode.connect(analyserNode);
+      wetNode.connect(analyserNode);
+      analyserNode.connect(outNode);
+      outNode.connect(ctx.destination);
+
+      graph = builtGraph;
+      sourceOrigin = builtGraph.sourceOrigin ?? null;
+      dryGate = dryNode;
+      wetGate = wetNode;
+      analyser = analyserNode;
+      outputGain = outNode;
+
+      applyBypassGains();
+
+      if (waveformBuffer.length !== analyserNode.fftSize) {
+        waveformBuffer = allocateSampleBuffer(analyserNode.fftSize);
+      }
+
+      playing = true;
+    } catch (err) {
+      if (startGeneration === generation) {
+        stop();
+      }
+      throw err;
+    } finally {
+      if (startGeneration === generation) {
+        starting = false;
+      }
+    }
+  }
+
+  const controller: EffectController<TParams, TMetrics> = {
+    start,
 
     stop,
 
@@ -246,4 +271,27 @@ export function createEffectController<TParams, TMetrics = Record<string, never>
       return Math.max(MIN_DB, linearToDb(maxAbs));
     },
   };
+
+  if (config.initialSourceKind !== undefined) {
+    return {
+      ...controller,
+      getSourceKind(): ProceduralSourceKind {
+        return sourceKind ?? config.initialSourceKind!;
+      },
+      getSourceOrigin(): SampleSourceOrigin | null {
+        return sourceOrigin;
+      },
+      async setSourceKind(nextKind: ProceduralSourceKind): Promise<void> {
+        const wasActive = playing || starting;
+        sourceKind = nextKind;
+        if (!wasActive) {
+          return;
+        }
+        stop();
+        await start();
+      },
+    };
+  }
+
+  return controller;
 }

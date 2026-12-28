@@ -1,7 +1,7 @@
 import type { AnalyserNodeLike, AudioContextLike, AudioService, GainNodeLike } from '../audioContext';
 import { createEffectController, type EffectController, type GoalEvaluation } from '../effectRunner';
 import { dbToLinear, linearToDb, MIN_DB } from '../levels';
-import { createLoopingProceduralSource } from '../proceduralSources';
+import { createLoopingSampleSource, sharedSampleLoader, type SampleLoader } from '../sampleLoader';
 
 export type GatePhase = 'closed' | 'open' | 'hold' | 'release';
 
@@ -169,7 +169,10 @@ export interface NoiseGateController extends EffectController<NoiseGateParams, N
   stepEnvelope(dtMs: number): NoiseGateState;
 }
 
-export function createNoiseGateController(audioService: AudioService): NoiseGateController {
+export function createNoiseGateController(
+  audioService: AudioService,
+  sampleLoader: SampleLoader = sharedSampleLoader,
+): NoiseGateController {
   let state: NoiseGateState = createInitialGateState(DEFAULT_NOISE_GATE_PARAMS.rangeDb);
   let activeAnalyser: AnalyserNodeLike | null = null;
   let activeGateGain: GainNodeLike | null = null;
@@ -178,8 +181,13 @@ export function createNoiseGateController(audioService: AudioService): NoiseGate
 
   const base = createEffectController<NoiseGateParams, NoiseGateState>(audioService, {
     initialParams: DEFAULT_NOISE_GATE_PARAMS,
-    buildGraph(ctx, initialParams) {
-      const source = createLoopingProceduralSource(ctx, 'noisy-guitar');
+    initialSourceKind: 'noisy-guitar',
+    async buildGraph(ctx, initialParams, sourceKind) {
+      const source = await createLoopingSampleSource(
+        ctx,
+        sourceKind ?? 'noisy-guitar',
+        sampleLoader,
+      );
       const detector = ctx.createAnalyser();
       detector.fftSize = 512;
       const gateGain = ctx.createGain();
@@ -197,6 +205,7 @@ export function createNoiseGateController(audioService: AudioService): NoiseGate
       return {
         dryOutput: source.sourceNode,
         wetOutput: gateGain,
+        sourceOrigin: source.origin,
         updateParams() {
           // Envelope follower reads updated params on next step
         },

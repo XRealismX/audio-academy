@@ -1,7 +1,7 @@
 import type { AudioService } from '../audioContext';
 import { createEffectController, type EffectController, type GoalEvaluation } from '../effectRunner';
 import { dbToLinear } from '../levels';
-import { createLoopingProceduralSource } from '../proceduralSources';
+import { createLoopingSampleSource, sharedSampleLoader, type SampleLoader } from '../sampleLoader';
 
 export interface CompressionParams {
   readonly thresholdDb: number;
@@ -110,11 +110,17 @@ export function evaluateCompressionBonusGoal(params: CompressionParams): GoalEva
 
 export function createCompressionController(
   audioService: AudioService,
+  sampleLoader: SampleLoader = sharedSampleLoader,
 ): EffectController<CompressionParams, CompressionMetrics> {
   return createEffectController<CompressionParams, CompressionMetrics>(audioService, {
     initialParams: DEFAULT_COMPRESSION_PARAMS,
-    buildGraph(ctx, initialParams) {
-      const source = createLoopingProceduralSource(ctx, 'dynamic-vocal');
+    initialSourceKind: 'dynamic-vocal',
+    async buildGraph(ctx, initialParams, sourceKind) {
+      const source = await createLoopingSampleSource(
+        ctx,
+        sourceKind ?? 'dynamic-vocal',
+        sampleLoader,
+      );
       const compressor = ctx.createDynamicsCompressor();
       const makeupGain = ctx.createGain();
       compressor.knee.setValueAtTime(12, ctx.currentTime);
@@ -136,6 +142,7 @@ export function createCompressionController(
       return {
         dryOutput: source.sourceNode,
         wetOutput: makeupGain,
+        sourceOrigin: source.origin,
         updateParams(next) {
           applyParams(next);
         },

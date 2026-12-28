@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { createEffectController } from './effectRunner';
+import { createEffectController, type EffectGraphHandle } from './effectRunner';
 import type { MasterGainSource } from './settings.svelte';
 import { createFakeAudioRig } from './testAudioFake';
 
@@ -114,5 +114,86 @@ describe('createEffectController', () => {
 
     expect(controller.isPlaying()).toBe(false);
     expect(buildGraph).not.toHaveBeenCalled();
+  });
+
+  it('stops a late async buildGraph if stop() was called mid-load', async () => {
+    const rig = createFakeAudioRig();
+    const lateStop = vi.fn();
+    let resolveBuild!: () => void;
+
+    const controller = createEffectController(rig.audioService, {
+      initialParams: {},
+      initialSourceKind: 'dry-vocal',
+      buildGraph(ctx) {
+        const src = ctx.createBufferSource();
+        return new Promise<EffectGraphHandle<Record<string, never>>>((resolve) => {
+          resolveBuild = () =>
+            resolve({
+              dryOutput: src,
+              wetOutput: src,
+              sourceOrigin: 'sample',
+              updateParams() {},
+              stop: lateStop,
+            });
+        });
+      },
+    });
+
+    const startPromise = controller.start();
+    await Promise.resolve();
+    await Promise.resolve();
+    controller.stop();
+    resolveBuild();
+    await startPromise;
+
+    expect(controller.isPlaying()).toBe(false);
+    expect(lateStop).toHaveBeenCalledTimes(1);
+    expect(controller.getSourceOrigin?.()).toBeNull();
+  });
+
+  it('switches source kind while stopped and live while playing without resetting bypassed', async () => {
+    const rig = createFakeAudioRig();
+    const seenSources: string[] = [];
+    const stops: string[] = [];
+
+    const controller = createEffectController(rig.audioService, {
+      initialParams: {},
+      initialSourceKind: 'dry-vocal',
+      async buildGraph(ctx, _params, kind) {
+        const label = kind ?? 'dry-vocal';
+        seenSources.push(label);
+        const src = ctx.createBufferSource();
+        return {
+          dryOutput: src,
+          wetOutput: src,
+          sourceOrigin: label === 'drum-fill' ? 'sample' : 'synthesized',
+          updateParams() {},
+          stop() {
+            stops.push(label);
+          },
+        };
+      },
+    });
+
+    expect(controller.getSourceKind?.()).toBe('dry-vocal');
+    await controller.setSourceKind?.('mono-guitar');
+    expect(controller.getSourceKind?.()).toBe('mono-guitar');
+    expect(seenSources).toEqual([]);
+
+    controller.setBypassed(true);
+    await controller.start();
+    expect(seenSources).toEqual(['mono-guitar']);
+    expect(controller.getSourceOrigin?.()).toBe('synthesized');
+
+    await controller.setSourceKind?.('drum-fill');
+    expect(controller.isPlaying()).toBe(true);
+    expect(controller.isBypassed()).toBe(true);
+    expect(controller.getSourceKind?.()).toBe('drum-fill');
+    expect(controller.getSourceOrigin?.()).toBe('sample');
+    expect(stops).toEqual(['mono-guitar']);
+    expect(seenSources).toEqual(['mono-guitar', 'drum-fill']);
+
+    controller.dispose();
+    expect(stops).toEqual(['mono-guitar', 'drum-fill']);
   });
 });

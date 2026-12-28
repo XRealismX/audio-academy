@@ -1,6 +1,6 @@
 import type { AudioService, BiquadFilterNodeLike } from '../audioContext';
 import { createEffectController, type EffectController, type GoalEvaluation } from '../effectRunner';
-import { createLoopingProceduralSource } from '../proceduralSources';
+import { createLoopingSampleSource, sharedSampleLoader, type SampleLoader } from '../sampleLoader';
 
 export interface EqParams {
   readonly lowShelfFreqHz: number;
@@ -163,11 +163,19 @@ export function evaluateEqBonusGoal(params: EqParams): GoalEvaluation {
   };
 }
 
-export function createEqController(audioService: AudioService): EffectController<EqParams> {
+export function createEqController(
+  audioService: AudioService,
+  sampleLoader: SampleLoader = sharedSampleLoader,
+): EffectController<EqParams> {
   return createEffectController(audioService, {
     initialParams: DEFAULT_EQ_PARAMS,
-    buildGraph(ctx, initialParams) {
-      const source = createLoopingProceduralSource(ctx, 'bass-vocal-mix');
+    initialSourceKind: 'bass-vocal-mix',
+    async buildGraph(ctx, initialParams, sourceKind) {
+      const source = await createLoopingSampleSource(
+        ctx,
+        sourceKind ?? 'bass-vocal-mix',
+        sampleLoader,
+      );
       const lowShelf = ctx.createBiquadFilter();
       const lowMid = ctx.createBiquadFilter();
       const mid = ctx.createBiquadFilter();
@@ -203,6 +211,7 @@ export function createEqController(audioService: AudioService): EffectController
       return {
         dryOutput: source.sourceNode,
         wetOutput: highShelf,
+        sourceOrigin: source.origin,
         updateParams(next) {
           applyParams(next);
         },

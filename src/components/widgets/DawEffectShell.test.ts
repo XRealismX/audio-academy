@@ -110,5 +110,60 @@ describe('DawEffectShell', () => {
     expect(screen.getByRole('status', { name: /goal feedback/i })).toHaveTextContent(
       'Bonus target reached.',
     );
+    expect(screen.queryByLabelText('Audio Source')).not.toBeInTheDocument();
+  });
+
+  it('renders Source Switcher and switches sources live during playback when controller supports it', async () => {
+    const rig = createFakeAudioRig();
+    const seenSources: string[] = [];
+    const controller = createEffectController(rig.audioService, {
+      initialParams: {},
+      initialSourceKind: 'dry-vocal',
+      async buildGraph(ctx, _params, sourceKind) {
+        const label = sourceKind ?? 'dry-vocal';
+        seenSources.push(label);
+        const source = ctx.createBufferSource();
+        source.buffer = ctx.createBuffer(1, 32, ctx.sampleRate);
+        source.start();
+        return {
+          dryOutput: source,
+          wetOutput: source,
+          sourceOrigin: label === 'drum-fill' ? 'sample' : 'synthesized',
+          updateParams() {},
+          stop() {
+            source.stop();
+            source.disconnect();
+          },
+        };
+      },
+    });
+
+    const { unmount } = render(DawEffectShell, {
+      props: {
+        title: 'Switchable Rack',
+        description: 'Audition multiple sources.',
+        controller,
+        prompt: 'Adjust controls.',
+        feedback: 'Ready.',
+        feedbackStatus: 'adjust',
+      },
+    });
+
+    const select = screen.getByLabelText('Audio Source');
+    expect(select).toHaveValue('dry-vocal');
+
+    await fireEvent.click(screen.getByRole('button', { name: /play/i }));
+    await waitFor(() => {
+      expect(screen.getByText('Synthesized')).toBeInTheDocument();
+    });
+
+    await fireEvent.change(select, { target: { value: 'drum-fill' } });
+    await waitFor(() => {
+      expect(select).toHaveValue('drum-fill');
+      expect(screen.getByText('CC0 Sample')).toBeInTheDocument();
+    });
+    expect(seenSources).toEqual(['dry-vocal', 'drum-fill']);
+
+    unmount();
   });
 });

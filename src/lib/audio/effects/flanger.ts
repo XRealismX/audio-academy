@@ -1,6 +1,6 @@
 import type { AudioService } from '../audioContext';
 import { createEffectController, type EffectController, type GoalEvaluation } from '../effectRunner';
-import { createLoopingProceduralSource } from '../proceduralSources';
+import { createLoopingSampleSource, sharedSampleLoader, type SampleLoader } from '../sampleLoader';
 
 export interface FlangerParams {
   readonly rateHz: number;
@@ -94,12 +94,18 @@ export function evaluateFlangerBonusGoal(params: FlangerParams): GoalEvaluation 
 
 export function createFlangerController(
   audioService: AudioService,
+  sampleLoader: SampleLoader = sharedSampleLoader,
 ): EffectController<FlangerParams> {
   return createEffectController(audioService, {
     initialParams: DEFAULT_FLANGER_PARAMS,
+    initialSourceKind: 'drum-fill',
     normalizeParams: clampFlangerParams,
-    buildGraph(ctx, initialParams) {
-      const source = createLoopingProceduralSource(ctx, 'drum-fill');
+    async buildGraph(ctx, initialParams, sourceKind) {
+      const source = await createLoopingSampleSource(
+        ctx,
+        sourceKind ?? 'drum-fill',
+        sampleLoader,
+      );
       const delay = ctx.createDelay(0.05);
       const lfo = ctx.createOscillator();
       const depthGain = ctx.createGain();
@@ -152,6 +158,7 @@ export function createFlangerController(
       return {
         dryOutput: source.sourceNode,
         wetOutput: mixOut,
+        sourceOrigin: source.origin,
         updateParams(next) {
           applyParams(next);
         },

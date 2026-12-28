@@ -107,6 +107,7 @@ export interface AudioContextLike {
   createChannelMerger(numberOfInputs?: number): ChannelMergerNodeLike;
   createBuffer(numberOfChannels: number, length: number, sampleRate: number): AudioBufferLike;
   createBufferSource(): AudioBufferSourceNodeLike;
+  decodeAudioData(audioData: ArrayBuffer): Promise<AudioBufferLike>;
 }
 
 export interface AudioService {
