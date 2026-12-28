@@ -98,3 +98,11 @@ src-tauri/target/release/bundle/nsis/Audio Academy_0.1.0_x64-setup.exe
 - [`docs/adr/0001-web-audio-api-only.md`](docs/adr/0001-web-audio-api-only.md) — Web Audio API only; no native DSP in v1.
 - [`docs/adr/0002-svelte-tauri-stack.md`](docs/adr/0002-svelte-tauri-stack.md) — Tauri v2 + Svelte 5 + TypeScript + Vite stack.
 - [`docs/adr/0003-content-as-typed-typescript.md`](docs/adr/0003-content-as-typed-typescript.md) — Learning content authored as typed TypeScript Modules.
+
+## Contributing
+
+Contributions are welcome — see [`CONTRIBUTING.md`](CONTRIBUTING.md) for how to report issues, propose changes, and submit pull requests.
+
+## License
+
+Licensed under the [GNU General Public License v3.0](LICENSE) (`GPL-3.0-only`).
