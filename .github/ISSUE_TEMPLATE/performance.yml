@@ -1,5 +1,6 @@
 name: Performance issue
 description: Report slow rendering, UI lag, or Web Audio glitches
+title: "[Performance]: "
 labels: ["performance", "needs-triage"]
 body:
   - type: textarea

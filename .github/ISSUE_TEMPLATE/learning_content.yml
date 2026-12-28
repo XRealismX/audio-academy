@@ -1,5 +1,6 @@
 name: New learning content
 description: Propose a new Module, Lesson, Widget, or Path
+title: "[Content]: "
 labels: ["content", "needs-triage"]
 body:
   - type: dropdown

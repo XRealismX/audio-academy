@@ -1,5 +1,6 @@
 name: Feature request
 description: Suggest a new app capability or workflow improvement
+title: "[Feature]: "
 labels: ["enhancement", "needs-triage"]
 body:
   - type: textarea
