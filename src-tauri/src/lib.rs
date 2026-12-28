@@ -7,6 +7,7 @@ pub fn run() {
                 .build(),
         )
         .plugin(tauri_plugin_store::Builder::new().build())
+        .plugin(tauri_plugin_opener::init())
         .setup(|_app| {
             log::info!("Audio Academy initialized");
             Ok(())

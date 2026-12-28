@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
+  import HelpReportMenu from './components/HelpReportMenu.svelte';
   import { ALL_LESSONS } from './content';
   import { FALLBACK_APP_VERSION, formatAppVersion, getAppVersion } from './lib/appVersion';
   import { NAV_ITEMS, type ViewId } from './lib/navigation';
@@ -72,6 +73,7 @@
     </nav>
 
     <footer class="mt-auto space-y-3 border-t border-zinc-800 pt-4">
+      <HelpReportMenu version={appVersion} />
       <div class="px-2">
         <span class="font-mono text-xs text-zinc-500">{formatAppVersion(appVersion)}</span>
       </div>
