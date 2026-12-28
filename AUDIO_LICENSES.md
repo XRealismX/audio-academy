@@ -5,7 +5,7 @@ This file documents every bundled audio clip shipped in **Audio Academy**, follo
 ## Policy
 
 - Every bundled real-world musical clip is verified **CC0 1.0 Universal** or **Public Domain** with **zero attribution requirements** and zero non-commercial / share-alike restrictions.
-- All 9 clips live under `public/audio/samples/<slot-id>.ogg` (44.1 kHz mono Vorbis, zero-click edge fades, peak-normalized to `-1.0 dBFS`, `-0.8 dBFS` for `master-mix`, total bundle size ~235 KB).
+- All 9 clips live under `public/audio/samples/<slot-id>.ogg` (44.1 kHz mono Vorbis, zero-click edge fades, peak-normalized to `-1.0 dBFS` pre-encode — `-0.8 dBFS` for `master-mix`, ~±0.1 dB after Vorbis encoding — total bundle size ~235 KB).
 - The app's offline sample loader (`src/lib/audio/sampleLoader.ts`) fetches and decodes clips from `/audio/samples/<slot-id>.ogg` once per `AudioContext`, and falls back cleanly to procedural Web Audio synthesis during unit tests or if decoding fails.
 - Pure-tone Foundations **Widgets** (`Oscillator`, `Waveform`, `Loudness`, `Decibels`, `Gain Staging`, `Clipping`) and **Pitch Correction**'s controllable detuned voice remain synthesized per ADR-0005.
 

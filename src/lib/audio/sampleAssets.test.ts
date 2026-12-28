@@ -27,18 +27,39 @@ describe('bundled CC0 audio assets and provenance registry', () => {
     expect(totalBytes).toBeLessThan(MAX_TOTAL_BYTES);
   });
 
-  it('documents verified CC0 provenance for every bundled clip in AUDIO_LICENSES.md', () => {
+  it('documents verified CC0 provenance on every table row in AUDIO_LICENSES.md', () => {
     expect(existsSync(LICENSES_FILE)).toBe(true);
     const content = readFileSync(LICENSES_FILE, 'utf8');
 
     expect(content).not.toMatch(/_TBD_/i);
     expect(content).not.toMatch(/Pending curation/i);
-    expect(content).toContain('CC0 1.0 Universal');
+
+    const rows = content
+      .split(/\r?\n/)
+      .filter((line) => line.startsWith('| `'))
+      .map((line) =>
+        line
+          .split('|')
+          .slice(1, -1)
+          .map((cell) => cell.trim()),
+      );
+
+    expect(rows).toHaveLength(AUDIO_SOURCE_CATALOG.length);
 
     for (const item of AUDIO_SOURCE_CATALOG) {
-      expect(content, `AUDIO_LICENSES.md missing ${item.id}`).toContain(item.id);
-      expect(content, `AUDIO_LICENSES.md missing ${item.id}.ogg`).toContain(`${item.id}.ogg`);
+      const row = rows.find((cells) => cells[0] === `\`${item.id}\``);
+      expect(row, `AUDIO_LICENSES.md missing table row for ${item.id}`).toBeDefined();
+      const [, fileCell, , sourceUrlCell, authorCell, licenseCell, attributionCell, bpmCell, statusCell] = row!;
+
+      expect(fileCell).toBe(`\`public/audio/samples/${item.id}.ogg\``);
+      expect(sourceUrlCell).toMatch(/https:\/\//);
+      expect(authorCell.length).toBeGreaterThan(0);
+      expect(licenseCell).toBe('CC0 1.0 Universal');
+      expect(attributionCell).toBe('none');
+      expect(statusCell).toBe('Verified');
+      if (item.id === 'rhythmic-groove') {
+        expect(bpmCell).toBe('120');
+      }
     }
-    expect(content).toContain('120');
   });
 });
