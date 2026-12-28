@@ -191,4 +191,16 @@ export const reverbModule: Module = {
       description: 'Complete the Reverb Module.',
     },
   },
+  bonusChallenge: {
+    kind: 'widget',
+    id: 'reverb-bonus',
+    title: 'Precision Plate & Hall Depth',
+    prompt:
+      'Toggle Bonus Target on the Room & Hall Reverb, pick Plate or Hall (decay 1.4–2.2 s, room size ≥ 0.55), set predelay 25–45 ms, and blend wet/dry mix at 22%–35%.',
+    widgetId: 'reverb-space-rack',
+    passFeedback:
+      'Mastered — balanced decay, focused predelay, and restrained mix give the vocal studio depth without blurring lyrics.',
+    failFeedback:
+      'Refine preset, decay, predelay, or wet/dry mix to match the tighter Bonus Goal window.',
+  },
 };

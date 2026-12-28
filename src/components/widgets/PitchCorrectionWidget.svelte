@@ -4,8 +4,10 @@
     DEFAULT_PITCH_CORRECTION_PARAMS,
     DETUNED_PHRASE_HZ,
     MUSICAL_KEYS,
+    PITCH_CORRECTION_BONUS_GOAL_PROMPT,
     SCALE_TYPES,
     createPitchCorrectionController,
+    evaluatePitchCorrectionBonusGoal,
     evaluatePitchCorrectionGoal,
     snapFrequencyToScale,
     type MusicalKey,
@@ -21,7 +23,7 @@
     readonly audioService?: AudioService;
   }
 
-  let { title, description, audioService, onGoalChange }: Props = $props();
+  let { title, description, audioService, goalMode = 'standard', onGoalChange, onBonusGoalChange }: Props = $props();
   const uid = $props.id();
   const keySelectId = `${uid}-key`;
   const scaleSelectId = `${uid}-scale`;
@@ -41,6 +43,7 @@
     outputHz: DETUNED_PHRASE_HZ[0],
   });
   let goal = $derived(evaluatePitchCorrectionGoal(params));
+  let bonusGoal = $derived(evaluatePitchCorrectionBonusGoal(params));
 
   let correctedPath = $derived.by(() => {
     const snap = params.mode === 'hard' || params.retuneSpeedMs <= 8;
@@ -69,10 +72,15 @@
   {controller}
   {isDirty}
   onReset={() => apply({ ...DEFAULT_PITCH_CORRECTION_PARAMS })}
+  {goalMode}
   {onGoalChange}
+  {onBonusGoalChange}
   prompt="Match the detuned vocal phrase to C Major and set retune speed for transparent correction rather than robotic pitch-snap."
   feedback={goal.message}
   feedbackStatus={goal.status}
+  bonusPrompt={PITCH_CORRECTION_BONUS_GOAL_PROMPT}
+  bonusFeedback={bonusGoal.message}
+  bonusFeedbackStatus={bonusGoal.status}
   onFrame={stepFrame}
 >
   {#snippet visual()}

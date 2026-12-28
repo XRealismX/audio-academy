@@ -2,7 +2,9 @@
   import { sharedAudioService, type AudioService } from '../../lib/audio/audioContext';
   import {
     DEFAULT_EQ_PARAMS,
+    EQ_BONUS_GOAL_PROMPT,
     createEqController,
+    evaluateEqBonusGoal,
     evaluateEqGoal,
     previewEqCurveDb,
     type EqParams,
@@ -16,7 +18,7 @@
     readonly audioService?: AudioService;
   }
 
-  let { title, description, audioService, onGoalChange }: Props = $props();
+  let { title, description, audioService, goalMode = 'standard', onGoalChange, onBonusGoalChange }: Props = $props();
 
   // svelte-ignore state_referenced_locally
   const controller = createEqController(audioService ?? sharedAudioService);
@@ -24,6 +26,7 @@
   let params = $state<EqParams>({ ...DEFAULT_EQ_PARAMS });
   let isDirty = $derived(JSON.stringify(params) !== JSON.stringify(DEFAULT_EQ_PARAMS));
   let goal = $derived(evaluateEqGoal(params));
+  let bonusGoal = $derived(evaluateEqBonusGoal(params));
   let curveDb = $derived(previewEqCurveDb(params));
 
   let curvePath = $derived.by(() => {
@@ -56,10 +59,15 @@
   {controller}
   {isDirty}
   onReset={resetAll}
+  {goalMode}
   {onGoalChange}
+  {onBonusGoalChange}
   prompt="Carve out low-mid mud (100–320 Hz) and lift vocal clarity (1.5–5 kHz) without creating a harsh narrow resonance."
   feedback={goal.message}
   feedbackStatus={goal.status}
+  bonusPrompt={EQ_BONUS_GOAL_PROMPT}
+  bonusFeedback={bonusGoal.message}
+  bonusFeedbackStatus={bonusGoal.status}
 >
   {#snippet visual()}
     <svg

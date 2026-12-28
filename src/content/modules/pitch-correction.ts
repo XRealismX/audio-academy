@@ -177,4 +177,16 @@ export const pitchCorrectionModule: Module = {
       description: 'Complete the Pitch Correction Module.',
     },
   },
+  bonusChallenge: {
+    kind: 'widget',
+    id: 'pitch-correction-bonus',
+    title: 'Invisible Vocal Retune',
+    prompt:
+      'Toggle Bonus Target on the Pitch Corrector, lock to C Major in Natural mode with Retune Speed 55–90 ms, and keep Formant Shift within ±1 semitone.',
+    widgetId: 'pitch-correction-rack',
+    passFeedback:
+      'Mastered — drifting notes settle seamlessly into C Major while preserving natural formant character.',
+    failFeedback:
+      'Keep C Major, Natural mode, Retune Speed 55–90 ms, and Formant Shift within ±1 semitone.',
+  },
 };

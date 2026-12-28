@@ -118,4 +118,22 @@ describe('LibraryView free-browse access and Path independence', () => {
     expect(progress.xp).toBe(0);
     expect(progress.completedLessonIds.size).toBe(0);
   });
+
+  it('displays a Mastered pill on Modules whose Bonus Challenge is completed', async () => {
+    const progress = createProgressStore(createMemoryStorage(), {
+      modules: MODULES,
+      paths: PATHS,
+      now: () => '2026-12-28T12:00:00.000Z',
+    });
+    await progress.completeBonusChallenge('what-is-sound-bonus');
+
+    render(LibraryView, {
+      props: { modules: MODULES, progress },
+    });
+
+    const soundSection = screen.getByRole('region', { name: 'What is Sound?' });
+    expect(within(soundSection).getByText('Mastered')).toBeInTheDocument();
+    const eqSection = screen.getByRole('region', { name: 'EQ (Equalization)' });
+    expect(within(eqSection).queryByText('Mastered')).not.toBeInTheDocument();
+  });
 });

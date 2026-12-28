@@ -60,6 +60,43 @@ export function evaluateReverbGoal(params: ReverbParams): GoalEvaluation {
   };
 }
 
+export const REVERB_BONUS_GOAL_PROMPT =
+  'Pro vocal-space target: use Plate or Hall (decay 1.4–2.2 s, room size ≥ 0.55), set predelay tightly to 25–45 ms, and blend wet/dry mix at 22%–35%.';
+
+export function evaluateReverbBonusGoal(params: ReverbParams): GoalEvaluation {
+  if (params.wetMix >= 0.65 && params.decaySeconds >= 2.2) {
+    return {
+      status: 'warning',
+      message:
+        'Long decay mixed heavily washes out vocal clarity. Lower wet/dry mix or add predelay so words remain intelligible.',
+    };
+  }
+
+  const ok =
+    (params.preset === 'plate' || params.preset === 'hall') &&
+    params.decaySeconds >= 1.4 &&
+    params.decaySeconds <= 2.2 &&
+    params.roomSize >= 0.55 &&
+    params.predelayMs >= 25 &&
+    params.predelayMs <= 45 &&
+    params.wetMix >= 0.22 &&
+    params.wetMix <= 0.35;
+
+  if (ok) {
+    return {
+      status: 'achieved',
+      message:
+        'Lush upfront vocal depth — Plate/Hall tail blooms smoothly right after each consonant without blurring lyrics.',
+    };
+  }
+
+  return {
+    status: 'adjust',
+    message:
+      'Choose Plate or Hall with decay 1.4–2.2 s, room size ≥ 0.55, predelay 25–45 ms, and wet/dry mix 22%–35%.',
+  };
+}
+
 export function createReverbController(audioService: AudioService): EffectController<ReverbParams> {
   return createEffectController(audioService, {
     initialParams: DEFAULT_REVERB_PARAMS,

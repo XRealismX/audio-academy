@@ -4,7 +4,7 @@
   import { ALL_LESSONS, MODULES, PATHS } from '../content';
   import { playCompletionChime } from '../lib/audio/chime';
   import { audioSettingsStore } from '../lib/audio/settings.svelte';
-  import type { Lesson, Module } from '../lib/content/schema';
+  import type { AppliedChallenge, Lesson, Module } from '../lib/content/schema';
   import { hasAward, type LessonCompletionAward } from '../lib/progress/engine';
   import { progressStore, type ProgressStore } from '../lib/progress/store.svelte';
   import type { ViewId } from '../lib/navigation';
@@ -21,6 +21,7 @@
     $props();
   let internalLessonId = $state(ALL_LESSONS[0].id);
   let lastAward = $state<LessonCompletionAward | null>(null);
+  let lastAwardTitle = $state<string | undefined>(undefined);
   let menuOpen = $state(false);
   let menuContainerEl: HTMLElement | null = null;
   let menuTriggerEl: HTMLButtonElement | null = null;
@@ -49,6 +50,20 @@
     activeModule.lessons.length > 0
       ? Math.round((activeModuleCompleted / activeModule.lessons.length) * 100)
       : 0,
+  );
+  let isFinalLessonInModule = $derived(
+    activeModule.lessons[activeModule.lessons.length - 1]?.id === activeLesson.id,
+  );
+  let activeBonusChallenge = $derived(
+    isFinalLessonInModule ? activeModule.bonusChallenge : undefined,
+  );
+  let activeBonusUnlocked = $derived(
+    activeModule.lessons.length > 0 && activeModuleCompleted === activeModule.lessons.length,
+  );
+  let activeBonusCompleted = $derived(
+    activeBonusChallenge
+      ? progress.completedBonusChallengeIds.has(activeBonusChallenge.id)
+      : false,
   );
 
   let groupedModules = $derived.by(() => {
@@ -85,6 +100,7 @@
     internalLessonId = nextLessonId;
     onSelectLesson?.(nextLessonId);
     lastAward = null;
+    lastAwardTitle = undefined;
     menuOpen = false;
     if (scrollTop) {
       onScrollTop?.();
@@ -142,9 +158,21 @@
     const award = await progress.completeLesson(lesson);
     if (hasAward(award)) {
       lastAward = award;
+      lastAwardTitle = undefined;
       if (audioSettingsStore.celebrationSoundsEnabled) {
         const tier = award.newlyUnlockedBadges.length > 0 ? 'badge' : 'lesson';
         void playCompletionChime(tier);
+      }
+    }
+  }
+
+  async function handleBonusComplete(challenge: AppliedChallenge): Promise<void> {
+    const award = await progress.completeBonusChallenge(challenge.id);
+    if (hasAward(award)) {
+      lastAward = award;
+      lastAwardTitle = 'Bonus Challenge Mastered';
+      if (audioSettingsStore.celebrationSoundsEnabled) {
+        void playCompletionChime('lesson');
       }
     }
   }
@@ -264,15 +292,23 @@
   {#if lastAward}
     <CompletionToast
       award={lastAward}
+      title={lastAwardTitle}
       badgeDefinitions={progress.badgeDefinitions}
-      onDismiss={() => (lastAward = null)}
+      onDismiss={() => {
+        lastAward = null;
+        lastAwardTitle = undefined;
+      }}
     />
   {/if}
 
   <LessonEngine
     lesson={activeLesson}
     completed={progress.completedLessonIds.has(activeLesson.id)}
+    bonusChallenge={activeBonusChallenge}
+    bonusUnlocked={activeBonusUnlocked}
+    bonusCompleted={activeBonusCompleted}
     onComplete={handleLessonComplete}
+    onBonusComplete={handleBonusComplete}
     onSelectLesson={(nextId) => selectLesson(nextId, true)}
   />
 

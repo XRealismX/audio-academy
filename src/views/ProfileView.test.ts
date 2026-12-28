@@ -35,6 +35,7 @@ describe('ProfileView and Lesson completion integration', () => {
 
     expect(screen.getByText('0 XP')).toBeInTheDocument();
     expect(screen.getByText('0 of 3 Lessons completed')).toBeInTheDocument();
+    expect(screen.getByText('0 of 12 mastered')).toBeInTheDocument();
     expect(screen.getByText('First Steps')).toBeInTheDocument();
     expect(screen.getByText('Sound Foundations')).toBeInTheDocument();
     expect(screen.getAllByText('Locked')).toHaveLength(2);

@@ -7,15 +7,16 @@
   interface Props {
     readonly award: LessonCompletionAward;
     readonly badgeDefinitions: readonly BadgeDefinition[];
+    readonly title?: string;
     readonly onDismiss: () => void;
     readonly autoDismissMs?: number;
   }
 
-  let { award, badgeDefinitions, onDismiss, autoDismissMs = 6000 }: Props = $props();
+  let { award, badgeDefinitions, title, onDismiss, autoDismissMs = 6000 }: Props = $props();
 
   let badgeById = $derived(new Map(badgeDefinitions.map((badge) => [badge.id, badge])));
   let headingLabel = $derived(
-    award.newlyUnlockedBadges.length > 0 ? 'Milestone Unlocked' : 'Lesson Complete',
+    title ?? (award.newlyUnlockedBadges.length > 0 ? 'Milestone Unlocked' : 'Lesson Complete'),
   );
   let timerId: ReturnType<typeof setTimeout> | null = null;
 

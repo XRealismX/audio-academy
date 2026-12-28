@@ -127,6 +127,44 @@ export function evaluateNoiseGateGoal(params: NoiseGateParams): GoalEvaluation {
   };
 }
 
+export const NOISE_GATE_BONUS_GOAL_PROMPT =
+  'Pro natural-cleanup target: threshold -28 to -22 dB, fast attack ≤ 8 ms, hold 40–120 ms, release 120–240 ms, and moderate range (-22 to -35 dB) so tails breathe.';
+
+export function evaluateNoiseGateBonusGoal(params: NoiseGateParams): GoalEvaluation {
+  if (params.releaseMs <= 25 && params.thresholdDb >= -34) {
+    return {
+      status: 'warning',
+      message:
+        'Release is too fast — guitar note decays and word endings get chopped unnaturally. Raise release above 80 ms.',
+    };
+  }
+
+  const ok =
+    params.thresholdDb >= -28 &&
+    params.thresholdDb <= -22 &&
+    params.attackMs <= 8 &&
+    params.holdMs >= 40 &&
+    params.holdMs <= 120 &&
+    params.releaseMs >= 120 &&
+    params.releaseMs <= 240 &&
+    params.rangeDb <= -22 &&
+    params.rangeDb >= -35;
+
+  if (ok) {
+    return {
+      status: 'achieved',
+      message:
+        'Natural studio gating — pick attacks stay crisp, chord tails hold smoothly, and hum fades cleanly instead of slamming shut.',
+    };
+  }
+
+  return {
+    status: 'adjust',
+    message:
+      'Set threshold -28 to -22 dB, attack ≤ 8 ms, hold 40–120 ms, release 120–240 ms, and range between -22 and -35 dB.',
+  };
+}
+
 export interface NoiseGateController extends EffectController<NoiseGateParams, NoiseGateState> {
   stepEnvelope(dtMs: number): NoiseGateState;
 }

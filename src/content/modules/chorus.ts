@@ -189,4 +189,16 @@ export const chorusModule: Module = {
       description: 'Complete the Chorus Module.',
     },
   },
+  bonusChallenge: {
+    kind: 'widget',
+    id: 'chorus-bonus',
+    title: 'Invisible Studio Doubler',
+    prompt:
+      'Toggle Bonus Target on the Stereo Modulation Chorus and dial rate 0.5–1.2 Hz, depth 2.0–3.5 ms, base delay 18–26 ms, and wet/dry mix 30%–45%.',
+    widgetId: 'chorus-stereo-rack',
+    passFeedback:
+      'Mastered — subtle stereo doubling widens the guitar seamlessly with zero audible wobble.',
+    failFeedback:
+      'Tighten rate, depth, base delay, and wet/dry mix to match the studio-doubler Bonus Goal.',
+  },
 };

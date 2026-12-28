@@ -182,4 +182,16 @@ export const eqModule: Module = {
       description: 'Complete the EQ (Equalization) Module.',
     },
   },
+  bonusChallenge: {
+    kind: 'widget',
+    id: 'eq-bonus',
+    title: 'Broadcast Vocal EQ Polish',
+    prompt:
+      'Toggle Bonus Target on the 4-Band Parametric EQ, carve 180–260 Hz (-4 to -8 dB, Q 1.2–3.0), lift 2.2–3.8 kHz (+2 to +4.5 dB), and add subtle high-shelf air (≥ 8 kHz, +1.5 to +4 dB).',
+    widgetId: 'eq-parametric-rack',
+    passFeedback:
+      'Mastered — your EQ curve hits broadcast balance with tight mud removal, focused vocal presence, and smooth air.',
+    failFeedback:
+      'Not quite at the pro EQ target yet — refine all three bands inside the Bonus Goal window.',
+  },
 };

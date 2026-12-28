@@ -2,7 +2,9 @@
   import { sharedAudioService, type AudioService } from '../../lib/audio/audioContext';
   import {
     DEFAULT_LIMITER_PARAMS,
+    LIMITER_BONUS_GOAL_PROMPT,
     createLimiterController,
+    evaluateLimiterBonusGoal,
     evaluateLimiterGoal,
     type LimiterParams,
   } from '../../lib/audio/effects/limiter';
@@ -15,7 +17,7 @@
     readonly audioService?: AudioService;
   }
 
-  let { title, description, audioService, onGoalChange }: Props = $props();
+  let { title, description, audioService, goalMode = 'standard', onGoalChange, onBonusGoalChange }: Props = $props();
 
   // svelte-ignore state_referenced_locally
   const controller = createLimiterController(audioService ?? sharedAudioService);
@@ -25,6 +27,7 @@
   let reductionDb = $state(0);
   let peakDbfs = $state(MIN_DB);
   let goal = $derived(evaluateLimiterGoal(params));
+  let bonusGoal = $derived(evaluateLimiterBonusGoal(params));
   let peakPercent = $derived(
     Math.min(100, Math.max(0, Math.round(((peakDbfs - MIN_DB) / (0 - MIN_DB)) * 100))),
   );
@@ -53,10 +56,15 @@
   {controller}
   {isDirty}
   onReset={resetAll}
+  {goalMode}
   {onGoalChange}
+  {onBonusGoalChange}
   prompt="Limit the master mini-mix to -1.0 dBFS and add gentle input drive so overall loudness rises without pumping or distortion."
   feedback={goal.message}
   feedbackStatus={goal.status}
+  bonusPrompt={LIMITER_BONUS_GOAL_PROMPT}
+  bonusFeedback={bonusGoal.message}
+  bonusFeedbackStatus={bonusGoal.status}
   onFrame={sampleMetrics}
 >
   <div class="grid gap-4 sm:grid-cols-2">

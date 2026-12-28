@@ -1,20 +1,28 @@
 <script lang="ts">
-  import { ALL_LESSONS } from '../content';
+  import { ALL_LESSONS, MODULES } from '../content';
   import BadgeIcon from '../components/BadgeIcon.svelte';
   import { progressStore, type ProgressStore } from '../lib/progress/store.svelte';
 
   interface Props {
     readonly progress?: ProgressStore;
     readonly totalLessons?: number;
+    readonly totalBonusChallenges?: number;
   }
 
-  let { progress = progressStore, totalLessons = ALL_LESSONS.length }: Props = $props();
+  let {
+    progress = progressStore,
+    totalLessons = ALL_LESSONS.length,
+    totalBonusChallenges = MODULES.filter((module) => module.bonusChallenge).length,
+  }: Props = $props();
   let resetting = $state(false);
   let resetError = $state<string | null>(null);
 
   let completedCount = $derived(Math.min(progress.completedLessons.length, totalLessons));
   let completionPercent = $derived(
     totalLessons > 0 ? Math.min(100, Math.round((completedCount / totalLessons) * 100)) : 0,
+  );
+  let masteredCount = $derived(
+    Math.min(progress.completedBonusChallengeIds.size, totalBonusChallenges),
   );
   let unlockedBadgeIds = $derived(new Set(progress.badges.map((record) => record.badgeId)));
 
@@ -60,7 +68,7 @@
     </p>
   {/if}
 
-  <div class="grid gap-4 sm:grid-cols-2">
+  <div class="grid gap-4 sm:grid-cols-3">
     <div class="rounded-xl border border-zinc-800 bg-zinc-900/60 p-6">
       <p class="text-xs font-medium uppercase tracking-wide text-zinc-400">Total XP</p>
       <p class="mt-2 font-mono text-3xl font-semibold text-amber-400">{progress.xp} XP</p>
@@ -80,6 +88,14 @@
           style="width: {completionPercent}%"
         ></div>
       </div>
+    </div>
+
+    <div class="space-y-2 rounded-xl border border-zinc-800 bg-zinc-900/60 p-6">
+      <p class="text-xs font-medium uppercase tracking-wide text-zinc-400">Bonus Challenges</p>
+      <p class="text-lg font-semibold text-zinc-100">
+        {masteredCount} of {totalBonusChallenges} mastered
+      </p>
+      <p class="text-xs text-zinc-400">Optional mastery tasks unlocked per Module.</p>
     </div>
   </div>
 

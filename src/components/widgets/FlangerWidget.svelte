@@ -2,9 +2,11 @@
   import { sharedAudioService, type AudioService } from '../../lib/audio/audioContext';
   import {
     DEFAULT_FLANGER_PARAMS,
+    FLANGER_BONUS_GOAL_PROMPT,
     MAX_FLANGER_FEEDBACK,
     clampFlangerParams,
     createFlangerController,
+    evaluateFlangerBonusGoal,
     evaluateFlangerGoal,
     type FlangerParams,
   } from '../../lib/audio/effects/flanger';
@@ -16,7 +18,7 @@
     readonly audioService?: AudioService;
   }
 
-  let { title, description, audioService, onGoalChange }: Props = $props();
+  let { title, description, audioService, goalMode = 'standard', onGoalChange, onBonusGoalChange }: Props = $props();
 
   // svelte-ignore state_referenced_locally
   const controller = createFlangerController(audioService ?? sharedAudioService);
@@ -24,6 +26,7 @@
   let params = $state<FlangerParams>({ ...DEFAULT_FLANGER_PARAMS });
   let isDirty = $derived(JSON.stringify(params) !== JSON.stringify(DEFAULT_FLANGER_PARAMS));
   let goal = $derived(evaluateFlangerGoal(params));
+  let bonusGoal = $derived(evaluateFlangerBonusGoal(params));
   let combPath = $derived.by(() => {
     const pts: string[] = [];
     const resonance = 10 + params.feedback * 34;
@@ -50,10 +53,15 @@
   {controller}
   {isDirty}
   onReset={() => apply({ ...DEFAULT_FLANGER_PARAMS })}
+  {goalMode}
   {onGoalChange}
+  {onBonusGoalChange}
   prompt="Create a musical jet-plane whoosh sweep across the drum fill without pushing feedback into harsh metallic ringing."
   feedback={goal.message}
   feedbackStatus={goal.status}
+  bonusPrompt={FLANGER_BONUS_GOAL_PROMPT}
+  bonusFeedback={bonusGoal.message}
+  bonusFeedbackStatus={bonusGoal.status}
 >
   {#snippet visual()}
     <svg

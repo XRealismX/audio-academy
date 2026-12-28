@@ -1,8 +1,10 @@
 <script lang="ts">
   import { sharedAudioService, type AudioService } from '../../lib/audio/audioContext';
   import {
+    CHORUS_BONUS_GOAL_PROMPT,
     DEFAULT_CHORUS_PARAMS,
     createChorusController,
+    evaluateChorusBonusGoal,
     evaluateChorusGoal,
     type ChorusParams,
   } from '../../lib/audio/effects/chorus';
@@ -14,7 +16,7 @@
     readonly audioService?: AudioService;
   }
 
-  let { title, description, audioService, onGoalChange }: Props = $props();
+  let { title, description, audioService, goalMode = 'standard', onGoalChange, onBonusGoalChange }: Props = $props();
 
   // svelte-ignore state_referenced_locally
   const controller = createChorusController(audioService ?? sharedAudioService);
@@ -22,6 +24,7 @@
   let params = $state<ChorusParams>({ ...DEFAULT_CHORUS_PARAMS });
   let isDirty = $derived(JSON.stringify(params) !== JSON.stringify(DEFAULT_CHORUS_PARAMS));
   let goal = $derived(evaluateChorusGoal(params));
+  let bonusGoal = $derived(evaluateChorusBonusGoal(params));
   function buildLfoPath(rateHz: number, depthMs: number, phaseOffset: number): string {
     const pts: string[] = [];
     for (let i = 0; i <= 48; i++) {
@@ -53,10 +56,15 @@
   {controller}
   {isDirty}
   onReset={resetAll}
+  {goalMode}
   {onGoalChange}
+  {onBonusGoalChange}
   prompt="Widen the mono electric guitar smoothly without crossing into obvious wobbly pitch detuning."
   feedback={goal.message}
   feedbackStatus={goal.status}
+  bonusPrompt={CHORUS_BONUS_GOAL_PROMPT}
+  bonusFeedback={bonusGoal.message}
+  bonusFeedbackStatus={bonusGoal.status}
 >
   {#snippet visual()}
     <svg

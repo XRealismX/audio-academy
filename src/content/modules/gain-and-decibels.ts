@@ -438,4 +438,33 @@ export const gainAndDecibelsModule: Module = {
       description: 'Complete every Lesson in the "Gain & Decibels" Module.',
     },
   },
+  bonusChallenge: {
+    kind: 'scenario',
+    id: 'gain-and-decibels-bonus',
+    title: 'Two-Stage Gain Chain Rescue',
+    prompt: 'Pick the gain-staging move that fixes both noise margin and peak clipping.',
+    scenario:
+      'A snare track enters an EQ at -30 dBFS (far too quiet), leaves the EQ with +22 dB of boost hitting +2 dBFS peaks (hard-clipping into the compressor), and the meter turns red.',
+    options: [
+      {
+        id: 'trim-up-eq-down',
+        label: 'Trim input up +12 to +18 dB (to ~-15 dBFS average), cut excessive EQ makeup so peaks stay near -6 dBFS',
+        feedback:
+          'Mastered — healthy input gain avoids noise buildup and trimming output back preserves ~6 dB of clean headroom before compression.',
+      },
+      {
+        id: 'lower-input-more',
+        label: 'Pull input trim down another -12 dB and leave the +22 dB EQ boost untouched',
+        feedback:
+          'Not quite — feeding an even quieter signal into a massive boost worsens the noise floor while leaving gain staging unbalanced.',
+      },
+      {
+        id: 'keep-clipping-add-makeup',
+        label: 'Leave the EQ clipping at +2 dBFS and add +6 dB makeup gain afterward',
+        feedback:
+          'Not quite — once peaks hard-clip above 0 dBFS, turning them up further only compounds harsh distortion.',
+      },
+    ],
+    correctOptionId: 'trim-up-eq-down',
+  },
 };

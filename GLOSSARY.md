@@ -30,6 +30,10 @@ _Avoid_: quiz, test, question
 An end-of-**Lesson** practical task (such as dialing a **Widget** to a target outcome or diagnosing a fresh scenario) that gates **Lesson** completion by verifying the **Learner** can apply the concept in context.
 _Avoid_: final exam, project, quiz
 
+**Bonus Challenge**:
+An optional, harder mastery task unlocked by completing a **Module** — either a stricter live **Widget** target or a multi-concept scenario — that awards one-time bonus **XP** without gating core **Progress**.
+_Avoid_: extra credit, secret level, power-up
+
 **Path**:
 A named, data-defined ordered sequence of **Modules** forming one guided learning route. Data, not code — any Path can reference any Module.
 _Avoid_: track, course, curriculum

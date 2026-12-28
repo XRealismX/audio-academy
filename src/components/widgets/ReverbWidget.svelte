@@ -2,8 +2,10 @@
   import { sharedAudioService, type AudioService } from '../../lib/audio/audioContext';
   import {
     DEFAULT_REVERB_PARAMS,
+    REVERB_BONUS_GOAL_PROMPT,
     REVERB_PRESETS,
     createReverbController,
+    evaluateReverbBonusGoal,
     evaluateReverbGoal,
     type ReverbParams,
   } from '../../lib/audio/effects/reverb';
@@ -18,7 +20,7 @@
 
   const PRESET_ORDER: readonly ReverbPreset[] = ['small-room', 'plate', 'hall', 'church'];
 
-  let { title, description, audioService, onGoalChange }: Props = $props();
+  let { title, description, audioService, goalMode = 'standard', onGoalChange, onBonusGoalChange }: Props = $props();
 
   // svelte-ignore state_referenced_locally
   const controller = createReverbController(audioService ?? sharedAudioService);
@@ -26,6 +28,7 @@
   let params = $state<ReverbParams>({ ...DEFAULT_REVERB_PARAMS });
   let isDirty = $derived(JSON.stringify(params) !== JSON.stringify(DEFAULT_REVERB_PARAMS));
   let goal = $derived(evaluateReverbGoal(params));
+  let bonusGoal = $derived(evaluateReverbBonusGoal(params));
 
   let decayPath = $derived.by(() => {
     const startX = 30 + (params.predelayMs / 100) * 90;
@@ -65,10 +68,15 @@
   {controller}
   {isDirty}
   onReset={resetAll}
+  {goalMode}
   {onGoalChange}
+  {onBonusGoalChange}
   prompt="Place the dry vocal in a Hall or Plate space using predelay (15–70 ms) and moderate wet/dry mix so words stay clear."
   feedback={goal.message}
   feedbackStatus={goal.status}
+  bonusPrompt={REVERB_BONUS_GOAL_PROMPT}
+  bonusFeedback={bonusGoal.message}
+  bonusFeedbackStatus={bonusGoal.status}
 >
   {#snippet visual()}
     <svg

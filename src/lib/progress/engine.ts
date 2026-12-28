@@ -6,6 +6,7 @@ export type { BadgeDefinition };
 export const PROGRESS_SCHEMA_VERSION = 1;
 export const XP_PER_KNOWLEDGE_CHECK = 10;
 export const LESSON_COMPLETION_BONUS_XP = 40;
+export const BONUS_CHALLENGE_XP = 50;
 export const FIRST_STEPS_BADGE_ID = 'first-steps';
 
 export const FIRST_STEPS_BADGE: BadgeDefinition = {
@@ -50,10 +51,16 @@ export interface LessonCompletionRecord {
   readonly completedAt: string;
 }
 
+export interface BonusChallengeCompletionRecord {
+  readonly challengeId: string;
+  readonly completedAt: string;
+}
+
 export interface ProgressProfile {
   readonly schemaVersion: number;
   readonly xp: number;
   readonly completedLessons: readonly LessonCompletionRecord[];
+  readonly completedBonusChallenges: readonly BonusChallengeCompletionRecord[];
   readonly badges: readonly BadgeRecord[];
   readonly updatedAt: string;
 }
@@ -73,6 +80,7 @@ export function createEmptyProgress(now: string = new Date().toISOString()): Pro
     schemaVersion: PROGRESS_SCHEMA_VERSION,
     xp: 0,
     completedLessons: [],
+    completedBonusChallenges: [],
     badges: [],
     updatedAt: now,
   };
@@ -134,6 +142,9 @@ export function parseProgressProfile(
     schemaVersion: PROGRESS_SCHEMA_VERSION,
     xp: raw.xp,
     completedLessons: parseTimestampedRecords(raw.completedLessons, 'lessonId', 'completedAt'),
+    completedBonusChallenges: Array.isArray(raw.completedBonusChallenges)
+      ? parseTimestampedRecords(raw.completedBonusChallenges, 'challengeId', 'completedAt')
+      : [],
     badges: parseTimestampedRecords(raw.badges, 'badgeId', 'unlockedAt'),
     updatedAt,
   };
@@ -204,12 +215,45 @@ export function recordLessonCompletion(
       schemaVersion: PROGRESS_SCHEMA_VERSION,
       xp: profile.xp + xpAwarded,
       completedLessons,
+      completedBonusChallenges: profile.completedBonusChallenges,
       badges: [...profile.badges, ...newlyUnlockedBadges],
       updatedAt: now,
     },
     award: {
       xpAwarded,
       newlyUnlockedBadges,
+    },
+  };
+}
+
+export function recordBonusChallengeCompletion(
+  profile: ProgressProfile,
+  challengeId: string,
+  now: string = new Date().toISOString(),
+): { readonly profile: ProgressProfile; readonly award: LessonCompletionAward } {
+  const alreadyCompleted = profile.completedBonusChallenges.some(
+    (entry) => entry.challengeId === challengeId,
+  );
+  if (alreadyCompleted) {
+    return {
+      profile,
+      award: { xpAwarded: 0, newlyUnlockedBadges: [] },
+    };
+  }
+
+  return {
+    profile: {
+      ...profile,
+      xp: profile.xp + BONUS_CHALLENGE_XP,
+      completedBonusChallenges: [
+        ...profile.completedBonusChallenges,
+        { challengeId, completedAt: now },
+      ],
+      updatedAt: now,
+    },
+    award: {
+      xpAwarded: BONUS_CHALLENGE_XP,
+      newlyUnlockedBadges: [],
     },
   };
 }

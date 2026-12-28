@@ -156,5 +156,33 @@ export function validateModule(module: Module): readonly string[] {
     }
   }
 
+  if (module.bonusChallenge) {
+    const bonus = module.bonusChallenge;
+    if (bonus.kind === 'scenario') {
+      validateOptions(`Bonus Challenge "${bonus.id}"`, bonus.options, bonus.correctOptionId, errors);
+    } else {
+      const lastLesson = module.lessons[module.lessons.length - 1];
+      const widgetIds = new Set<string>();
+      if (lastLesson) {
+        for (const w of lastLesson.widgets) {
+          widgetIds.add(w.id);
+        }
+        for (const block of getLessonBlocks(lastLesson)) {
+          if (block.kind === 'widget') {
+            widgetIds.add(block.widget.id);
+          }
+        }
+      }
+      if (!widgetIds.has(bonus.widgetId)) {
+        errors.push(
+          `Bonus Challenge "${bonus.id}" widgetId "${bonus.widgetId}" does not match any Widget in the final Lesson of Module "${module.id}".`,
+        );
+      }
+      if (bonus.passFeedback.trim().length === 0 || bonus.failFeedback.trim().length === 0) {
+        errors.push(`Bonus Challenge "${bonus.id}" must include non-empty feedback.`);
+      }
+    }
+  }
+
   return errors;
 }

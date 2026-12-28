@@ -457,4 +457,33 @@ export const whatIsSoundModule: Module = {
       description: 'Complete every Lesson in the "What is Sound?" Module.',
     },
   },
+  bonusChallenge: {
+    kind: 'scenario',
+    id: 'what-is-sound-bonus',
+    title: 'Layered Synth Diagnosis',
+    prompt: 'Diagnose which parameter change solves all three problems at once.',
+    scenario:
+      'A bass synth plays a bright sawtooth at 220 Hz and 80% amplitude. It sits an octave too high, crowds the vocal with upper harmonics, and blasts louder than the drums.',
+    options: [
+      {
+        id: 'halve-sine-lower-amp',
+        label: 'Halve frequency to 110 Hz, switch to a pure sine (or soft triangle), and reduce amplitude to ~40%',
+        feedback:
+          'Mastered — 110 Hz drops exactly one octave, a simpler waveform removes clashing harmonics, and lower amplitude pulls back loudness cleanly.',
+      },
+      {
+        id: 'raise-square-raise-amp',
+        label: 'Raise frequency to 440 Hz, switch to a square wave, and push amplitude to 95%',
+        feedback:
+          'Not quite — doubling frequency moves an octave higher, square adds harsh odd harmonics, and higher amplitude makes it louder still.',
+      },
+      {
+        id: 'subtract-110-only',
+        label: 'Keep the sawtooth at 80% amplitude and drop frequency by 50 Hz to 170 Hz',
+        feedback:
+          'Not quite — 170 Hz is not an octave below 220 Hz (half is 110 Hz), and neither the harmonic clutter nor the excessive loudness is fixed.',
+      },
+    ],
+    correctOptionId: 'halve-sine-lower-amp',
+  },
 };

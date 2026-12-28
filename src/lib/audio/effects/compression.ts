@@ -62,6 +62,52 @@ export function evaluateCompressionGoal(params: CompressionParams): GoalEvaluati
   };
 }
 
+export const COMPRESSION_BONUS_GOAL_PROMPT =
+  'Pro vocal target: dial threshold (-24 to -18 dB), ratio (3:1–4.5:1), attack (12–28 ms), release (80–180 ms), and makeup gain (+3 to +6 dB) for transparent control.';
+
+export function evaluateCompressionBonusGoal(params: CompressionParams): GoalEvaluation {
+  if (params.thresholdDb <= -32 && params.ratio >= 8) {
+    return {
+      status: 'warning',
+      message:
+        'Heavy over-compression is squashing the vocal dynamics. Raise the threshold or lower the ratio to keep the performance lively.',
+    };
+  }
+  if (params.attackMs <= 3 && params.ratio >= 6) {
+    return {
+      status: 'warning',
+      message:
+        'Very fast attack with high ratio clamps initial transients and can dull vocal punch. Try lengthening attack above 8 ms.',
+    };
+  }
+
+  const ok =
+    params.thresholdDb >= -24 &&
+    params.thresholdDb <= -18 &&
+    params.ratio >= 3 &&
+    params.ratio <= 4.5 &&
+    params.attackMs >= 12 &&
+    params.attackMs <= 28 &&
+    params.releaseMs >= 80 &&
+    params.releaseMs <= 180 &&
+    params.makeupGainDb >= 3 &&
+    params.makeupGainDb <= 6;
+
+  if (ok) {
+    return {
+      status: 'achieved',
+      message:
+        'Studio vocal polish — controlled peaks, snappy consonants, smooth release recovery, and honest makeup level.',
+    };
+  }
+
+  return {
+    status: 'adjust',
+    message:
+      'Aim for threshold -24 to -18 dB, ratio 3:1–4.5:1, attack 12–28 ms, release 80–180 ms, and makeup gain +3 to +6 dB.',
+  };
+}
+
 export function createCompressionController(
   audioService: AudioService,
 ): EffectController<CompressionParams, CompressionMetrics> {

@@ -1,11 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import type { Module, Path } from '../content/schema';
 import {
+  BONUS_CHALLENGE_XP,
   createEmptyProgress,
   FIRST_STEPS_BADGE_ID,
   getBadgeDefinitions,
   parseProgressProfile,
   PROGRESS_SCHEMA_VERSION,
+  recordBonusChallengeCompletion,
   recordLessonCompletion,
 } from './engine';
 
@@ -18,6 +20,7 @@ describe('progress engine', () => {
       schemaVersion: PROGRESS_SCHEMA_VERSION,
       xp: 0,
       completedLessons: [],
+      completedBonusChallenges: [],
       badges: [],
       updatedAt: T1,
     });
@@ -39,6 +42,7 @@ describe('progress engine', () => {
       schemaVersion: PROGRESS_SCHEMA_VERSION,
       xp: 60,
       completedLessons: [{ lessonId: 'frequency-and-pitch', completedAt: T2 }],
+      completedBonusChallenges: [],
       badges: [{ badgeId: FIRST_STEPS_BADGE_ID, unlockedAt: T2 }],
       updatedAt: T2,
     });
@@ -281,5 +285,45 @@ describe('progress engine', () => {
       paths,
     );
     expect(repeatM2.award).toEqual({ xpAwarded: 0, newlyUnlockedBadges: [] });
+  });
+
+  it('hydrates legacy v1 profiles without completedBonusChallenges and awards +50 XP once', () => {
+    const legacyRaw = {
+      schemaVersion: 1,
+      xp: 280,
+      completedLessons: [{ lessonId: 'frequency-and-pitch', completedAt: T1 }],
+      badges: [{ badgeId: FIRST_STEPS_BADGE_ID, unlockedAt: T1 }],
+      updatedAt: T1,
+    };
+
+    const hydrated = parseProgressProfile(legacyRaw, T2);
+    expect(hydrated.xp).toBe(280);
+    expect(hydrated.completedLessons).toHaveLength(1);
+    expect(hydrated.badges).toHaveLength(1);
+    expect(hydrated.completedBonusChallenges).toEqual([]);
+
+    const first = recordBonusChallengeCompletion(hydrated, 'eq-bonus', T2);
+    expect(first.award).toEqual({ xpAwarded: BONUS_CHALLENGE_XP, newlyUnlockedBadges: [] });
+    expect(first.profile.xp).toBe(330);
+    expect(first.profile.completedBonusChallenges).toEqual([
+      { challengeId: 'eq-bonus', completedAt: T2 },
+    ]);
+
+    const repeat = recordBonusChallengeCompletion(first.profile, 'eq-bonus', T2);
+    expect(repeat.award).toEqual({ xpAwarded: 0, newlyUnlockedBadges: [] });
+    expect(repeat.profile.xp).toBe(330);
+    expect(repeat.profile.completedBonusChallenges).toHaveLength(1);
+
+    const parsedDup = parseProgressProfile(
+      {
+        ...first.profile,
+        completedBonusChallenges: [
+          ...first.profile.completedBonusChallenges,
+          ...first.profile.completedBonusChallenges,
+        ],
+      },
+      T2,
+    );
+    expect(parsedDup.completedBonusChallenges).toHaveLength(1);
   });
 });

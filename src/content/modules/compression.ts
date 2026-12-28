@@ -196,4 +196,16 @@ export const compressionModule: Module = {
       description: 'Complete the Compression Module.',
     },
   },
+  bonusChallenge: {
+    kind: 'widget',
+    id: 'compression-bonus',
+    title: 'Transparent Vocal Leveling',
+    prompt:
+      'Toggle Bonus Target on the Vocal Dynamics Compressor and dial threshold -24 to -18 dB, ratio 3:1–4.5:1, attack 12–28 ms, release 80–180 ms, and makeup gain +3 to +6 dB.',
+    widgetId: 'compression-vocal-rack',
+    passFeedback:
+      'Mastered — smooth peak control with crisp consonants, natural release recovery, and matched output level.',
+    failFeedback:
+      'Keep dialing until threshold, ratio, attack, release, and makeup gain all sit inside the Bonus Goal window.',
+  },
 };

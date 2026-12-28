@@ -10,7 +10,9 @@ export type ExplainerBlock =
 export interface WidgetProps {
   readonly title: string;
   readonly description: string;
+  readonly goalMode?: 'standard' | 'bonus';
   readonly onGoalChange?: (goal: GoalEvaluation) => void;
+  readonly onBonusGoalChange?: (goal: GoalEvaluation) => void;
 }
 
 export interface WidgetSlot extends WidgetProps {
@@ -186,6 +188,7 @@ export interface Module {
   readonly description: string;
   readonly lessons: readonly Lesson[];
   readonly completionAward: ModuleCompletionAward;
+  readonly bonusChallenge?: AppliedChallenge;
 }
 
 export interface Path {

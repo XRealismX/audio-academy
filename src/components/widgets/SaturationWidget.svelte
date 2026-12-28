@@ -2,9 +2,11 @@
   import { sharedAudioService, type AudioService } from '../../lib/audio/audioContext';
   import {
     DEFAULT_SATURATION_PARAMS,
+    SATURATION_BONUS_GOAL_PROMPT,
     SATURATION_MODES,
     createSaturationController,
     createSaturationCurve,
+    evaluateSaturationBonusGoal,
     evaluateSaturationGoal,
     type SaturationParams,
   } from '../../lib/audio/effects/saturation';
@@ -17,7 +19,7 @@
     readonly audioService?: AudioService;
   }
 
-  let { title, description, audioService, onGoalChange }: Props = $props();
+  let { title, description, audioService, goalMode = 'standard', onGoalChange, onBonusGoalChange }: Props = $props();
 
   // svelte-ignore state_referenced_locally
   const controller = createSaturationController(audioService ?? sharedAudioService);
@@ -25,6 +27,7 @@
   let params = $state<SaturationParams>({ ...DEFAULT_SATURATION_PARAMS });
   let isDirty = $derived(JSON.stringify(params) !== JSON.stringify(DEFAULT_SATURATION_PARAMS));
   let goal = $derived(evaluateSaturationGoal(params));
+  let bonusGoal = $derived(evaluateSaturationBonusGoal(params));
 
   let transferPath = $derived.by(() => {
     const curve = createSaturationCurve(params.mode, params.drive, 65);
@@ -57,10 +60,15 @@
   {controller}
   {isDirty}
   onReset={resetAll}
+  {goalMode}
   {onGoalChange}
+  {onBonusGoalChange}
   prompt="Add gentle harmonic warmth to the thin synth bass without pushing drive into harsh audible distortion."
   feedback={goal.message}
   feedbackStatus={goal.status}
+  bonusPrompt={SATURATION_BONUS_GOAL_PROMPT}
+  bonusFeedback={bonusGoal.message}
+  bonusFeedbackStatus={bonusGoal.status}
 >
   {#snippet visual()}
     <svg

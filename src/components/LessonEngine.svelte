@@ -19,6 +19,7 @@
   import { setLessonAnnotationContext } from '../lib/content/lessonContext';
   import {
     isMultipleChoiceCheck,
+    type AppliedChallenge,
     type KnowledgeCheckOption,
     type Lesson,
     type MultipleChoiceCheck,
@@ -35,12 +36,26 @@
   interface Props {
     readonly lesson: Lesson;
     readonly completed?: boolean;
+    readonly bonusChallenge?: AppliedChallenge;
+    readonly bonusUnlocked?: boolean;
+    readonly bonusCompleted?: boolean;
     readonly onComplete?: (lesson: Lesson) => void;
+    readonly onBonusComplete?: (challenge: AppliedChallenge) => void;
     readonly onSelectLesson?: (lessonId: string) => void;
     readonly rng?: () => number;
   }
 
-  let { lesson, completed = false, onComplete, onSelectLesson, rng = Math.random }: Props = $props();
+  let {
+    lesson,
+    completed = false,
+    bonusChallenge,
+    bonusUnlocked = false,
+    bonusCompleted = false,
+    onComplete,
+    onBonusComplete,
+    onSelectLesson,
+    rng = Math.random,
+  }: Props = $props();
 
   let activeTooltipState = $state<{
     lessonId: string;
@@ -69,6 +84,34 @@
   }>({ lessonId: '', goals: {} });
   let widgetGoals = $derived(
     widgetGoalState.lessonId === lesson.id ? widgetGoalState.goals : {},
+  );
+
+  let goalModeState = $state<{ lessonId: string; mode: 'standard' | 'bonus' }>({
+    lessonId: '',
+    mode: 'standard',
+  });
+  let goalMode = $derived(goalModeState.lessonId === lesson.id ? goalModeState.mode : 'standard');
+
+  let bonusWidgetGoalState = $state<{
+    lessonId: string;
+    goals: Record<string, GoalEvaluation>;
+  }>({ lessonId: '', goals: {} });
+  let bonusWidgetGoals = $derived(
+    bonusWidgetGoalState.lessonId === lesson.id ? bonusWidgetGoalState.goals : {},
+  );
+
+  let bonusAttemptState = $state<{
+    challengeId: string;
+    attempt: AppliedChallengeAttempt;
+  } | null>(null);
+  let bonusAttempt = $derived(
+    bonusChallenge
+      ? bonusAttemptState?.challengeId === bonusChallenge.id
+        ? bonusAttemptState.attempt
+        : bonusCompleted
+          ? createPassedAppliedChallengeAttempt(bonusChallenge)
+          : null
+      : null,
   );
 
   let displayedOptionsByCheckId = $derived.by(() => {
@@ -154,6 +197,41 @@
     };
   }
 
+  function handleBonusWidgetGoal(widgetId: string, goal: GoalEvaluation): void {
+    const currentGoals =
+      bonusWidgetGoalState.lessonId === lesson.id ? bonusWidgetGoalState.goals : {};
+    const prev = currentGoals[widgetId];
+    if (prev && prev.status === goal.status && prev.message === goal.message) {
+      return;
+    }
+    bonusWidgetGoalState = {
+      lessonId: lesson.id,
+      goals: { ...currentGoals, [widgetId]: goal },
+    };
+  }
+
+  function toggleBonusGoalMode(): void {
+    goalModeState = {
+      lessonId: lesson.id,
+      mode: goalMode === 'bonus' ? 'standard' : 'bonus',
+    };
+  }
+
+  function recordBonusChallenge(selectedOptionId?: string): void {
+    if (!bonusChallenge || !bonusUnlocked) return;
+    const wasMastered = bonusCompleted || bonusAttempt?.isCorrect === true;
+    const result = evaluateAppliedChallenge(bonusChallenge, {
+      selectedOptionId,
+      widgetGoal:
+        bonusChallenge.kind === 'widget' ? bonusWidgetGoals[bonusChallenge.widgetId] : undefined,
+    });
+    bonusAttemptState = { challengeId: bonusChallenge.id, attempt: result };
+
+    if (!wasMastered && result.isCorrect) {
+      onBonusComplete?.(bonusChallenge);
+    }
+  }
+
   function optionClasses(attempt: CheckAttemptResult | undefined, optionId: string): string {
     if (attempt?.selectedOptionId !== optionId) {
       return 'border-zinc-700 bg-zinc-950/60 text-zinc-200 hover:border-zinc-500 hover:bg-zinc-800/70';
@@ -205,7 +283,11 @@
             <block.widget.component
               title={block.widget.title}
               description={block.widget.description}
+              goalMode={bonusUnlocked && bonusChallenge?.kind === 'widget' && bonusChallenge.widgetId === block.widget.id
+                ? goalMode
+                : 'standard'}
               onGoalChange={(goal) => handleWidgetGoal(block.widget.id, goal)}
+              onBonusGoalChange={(goal) => handleBonusWidgetGoal(block.widget.id, goal)}
             />
           {:else}
             <StubWidget title={block.widget.title} description={block.widget.description} />
@@ -249,7 +331,11 @@
             <slot.component
               title={slot.title}
               description={slot.description}
+              goalMode={bonusUnlocked && bonusChallenge?.kind === 'widget' && bonusChallenge.widgetId === slot.id
+                ? goalMode
+                : 'standard'}
               onGoalChange={(goal) => handleWidgetGoal(slot.id, goal)}
+              onBonusGoalChange={(goal) => handleBonusWidgetGoal(slot.id, goal)}
             />
           {:else}
             <StubWidget title={slot.title} description={slot.description} />
@@ -407,5 +493,99 @@
         ? ' and the Applied Challenge'
         : ''}.
     </div>
+  {/if}
+
+  {#if bonusChallenge}
+    <section
+      aria-labelledby="bonus-challenge-heading"
+      class="space-y-3 rounded-xl border p-5 {bonusUnlocked
+        ? bonusAttempt?.isCorrect
+          ? 'border-emerald-500/40 bg-emerald-500/5'
+          : 'border-amber-400/50 bg-amber-400/5'
+        : 'border-zinc-800 bg-zinc-900/40'}"
+    >
+      <div class="flex flex-wrap items-start justify-between gap-3">
+        <div class="space-y-1">
+          <p class="text-[11px] font-semibold uppercase tracking-widest {bonusUnlocked ? 'text-amber-400' : 'text-zinc-500'}">
+            Bonus Challenge · +50 XP
+          </p>
+          <h3 id="bonus-challenge-heading" class="text-base font-semibold {bonusUnlocked ? 'text-zinc-100' : 'text-zinc-400'}">
+            {bonusChallenge.title}
+          </h3>
+        </div>
+        {#if !bonusUnlocked}
+          <span class="shrink-0 rounded-full border border-zinc-700 bg-zinc-800 px-2.5 py-0.5 text-[11px] font-medium text-zinc-400">
+            Locked
+          </span>
+        {:else if bonusAttempt?.isCorrect}
+          <span class="shrink-0 rounded-full border border-emerald-500/40 bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-medium text-emerald-300">
+            Mastered
+          </span>
+        {/if}
+      </div>
+
+      {#if !bonusUnlocked}
+        <p class="text-sm text-zinc-400">
+          Complete this Module to unlock the Bonus Challenge (+50 XP).
+        </p>
+      {:else}
+        <p class="text-sm text-zinc-300">{bonusChallenge.prompt}</p>
+
+        {#if bonusChallenge.kind === 'scenario'}
+          <p class="rounded-lg border border-zinc-800 bg-zinc-950/60 px-3.5 py-2.5 text-xs leading-5 text-zinc-300">
+            {bonusChallenge.scenario}
+          </p>
+          <div class="grid gap-2">
+            {#each bonusChallenge.options as option (option.id)}
+              <button
+                type="button"
+                onclick={() => recordBonusChallenge(option.id)}
+                aria-pressed={bonusAttempt?.selectedOptionId === option.id}
+                class="rounded-lg border px-4 py-2.5 text-left text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-400 {bonusAttempt?.selectedOptionId ===
+                option.id
+                  ? bonusAttempt.isCorrect
+                    ? 'border-emerald-500/70 bg-emerald-500/15 text-emerald-100'
+                    : 'border-red-500/70 bg-red-500/15 text-red-100'
+                  : 'border-zinc-700 bg-zinc-950/60 text-zinc-200 hover:border-zinc-500'}"
+              >
+                {option.label}
+              </button>
+            {/each}
+          </div>
+        {:else}
+          <div class="flex flex-wrap items-center gap-2.5">
+            <button
+              type="button"
+              onclick={toggleBonusGoalMode}
+              aria-pressed={goalMode === 'bonus'}
+              class="rounded-lg border px-3.5 py-2 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-400 {goalMode ===
+              'bonus'
+                ? 'border-amber-400/70 bg-amber-400/20 text-amber-100'
+                : 'border-zinc-700 bg-zinc-900 text-zinc-200 hover:border-amber-400/60'}"
+            >
+              {goalMode === 'bonus' ? 'Return to Standard Target' : 'Try Bonus Target on Widget'}
+            </button>
+            <button
+              type="button"
+              onclick={() => recordBonusChallenge()}
+              class="rounded-lg border border-amber-400/60 bg-amber-400/15 px-4 py-2 text-xs font-semibold text-amber-200 transition-colors hover:bg-amber-400/25 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-400"
+            >
+              Verify bonus settings
+            </button>
+          </div>
+        {/if}
+
+        {#if bonusAttempt}
+          <p
+            role="status"
+            class="rounded-lg border px-3.5 py-2.5 text-sm {bonusAttempt.isCorrect
+              ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-200'
+              : 'border-red-500/40 bg-red-500/10 text-red-200'}"
+          >
+            {bonusAttempt.feedback}
+          </p>
+        {/if}
+      {/if}
+    </section>
   {/if}
 </article>

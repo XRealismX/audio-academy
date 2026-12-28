@@ -2,12 +2,14 @@
   import { sharedAudioService, type AudioService } from '../../lib/audio/audioContext';
   import {
     DEFAULT_DELAY_PARAMS,
+    DELAY_BONUS_GOAL_PROMPT,
     DELAY_DIVISIONS,
     DELAY_SOURCE_BPM,
     MAX_SAFE_FEEDBACK,
     clampDelayParams,
     computeSyncedDelayMs,
     createDelayController,
+    evaluateDelayBonusGoal,
     evaluateDelayGoal,
     type DelayDivision,
     type DelayParams,
@@ -20,7 +22,7 @@
     readonly audioService?: AudioService;
   }
 
-  let { title, description, audioService, onGoalChange }: Props = $props();
+  let { title, description, audioService, goalMode = 'standard', onGoalChange, onBonusGoalChange }: Props = $props();
 
   // svelte-ignore state_referenced_locally
   const controller = createDelayController(audioService ?? sharedAudioService);
@@ -28,6 +30,7 @@
   let params = $state<DelayParams>({ ...DEFAULT_DELAY_PARAMS });
   let isDirty = $derived(JSON.stringify(params) !== JSON.stringify(DEFAULT_DELAY_PARAMS));
   let goal = $derived(evaluateDelayGoal(params));
+  let bonusGoal = $derived(evaluateDelayBonusGoal(params));
 
   let echoTaps = $derived.by(() => {
     const taps: Array<{ x: number; height: number; side: 'L' | 'R' | 'C' }> = [];
@@ -63,10 +66,15 @@
   {controller}
   {isDirty}
   onReset={() => apply({ ...DEFAULT_DELAY_PARAMS })}
+  {goalMode}
   {onGoalChange}
+  {onBonusGoalChange}
   prompt="Lock a rhythmic 1/8 note delay to the 120 BPM groove (250 ms) with musical feedback below the runaway zone."
   feedback={goal.message}
   feedbackStatus={goal.status}
+  bonusPrompt={DELAY_BONUS_GOAL_PROMPT}
+  bonusFeedback={bonusGoal.message}
+  bonusFeedbackStatus={bonusGoal.status}
 >
   {#snippet visual()}
     <svg

@@ -119,6 +119,50 @@ export function evaluateEqGoal(params: EqParams): GoalEvaluation {
   };
 }
 
+export const EQ_BONUS_GOAL_PROMPT =
+  'Pro mix target: cut low-mid mud (180–260 Hz, -4 to -8 dB, Q 1.2–3.0), lift vocal presence (2.2–3.8 kHz, +2 to +4.5 dB), and add subtle air (+1.5 to +4 dB high shelf ≥ 8 kHz) with zero narrow spikes.';
+
+export function evaluateEqBonusGoal(params: EqParams): GoalEvaluation {
+  if ((params.midGainDb >= 9 && params.midQ >= 3.5) || (params.lowMidGainDb >= 9 && params.lowMidQ >= 3.5)) {
+    return {
+      status: 'warning',
+      message:
+        'A narrow +9 dB or larger boost creates piercing resonance. Pull the gain back or widen Q for a smoother tone.',
+    };
+  }
+
+  const tightMudCut =
+    params.lowMidFreqHz >= 180 &&
+    params.lowMidFreqHz <= 260 &&
+    params.lowMidGainDb <= -4 &&
+    params.lowMidGainDb >= -8 &&
+    params.lowMidQ >= 1.2 &&
+    params.lowMidQ <= 3.0;
+  const focusedPresence =
+    params.midFreqHz >= 2200 &&
+    params.midFreqHz <= 3800 &&
+    params.midGainDb >= 2 &&
+    params.midGainDb <= 4.5;
+  const subtleAir =
+    params.highShelfFreqHz >= 8000 &&
+    params.highShelfGainDb >= 1.5 &&
+    params.highShelfGainDb <= 4;
+
+  if (tightMudCut && focusedPresence && subtleAir) {
+    return {
+      status: 'achieved',
+      message:
+        'Broadcast-ready tonal balance — focused mud cut, natural vocal presence, and gentle top-end air with zero harsh spikes.',
+    };
+  }
+
+  return {
+    status: 'adjust',
+    message:
+      'Cut 180–260 Hz by -4 to -8 dB (Q 1.2–3.0), boost 2.2–3.8 kHz by +2 to +4.5 dB, and lift a high shelf (≥ 8 kHz) by +1.5 to +4 dB.',
+  };
+}
+
 export function createEqController(audioService: AudioService): EffectController<EqParams> {
   return createEffectController(audioService, {
     initialParams: DEFAULT_EQ_PARAMS,

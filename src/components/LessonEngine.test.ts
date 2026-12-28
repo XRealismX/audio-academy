@@ -514,4 +514,98 @@ describe('LessonEngine', () => {
     expect(screen.getByText(/lesson complete.*applied challenge/i)).toBeInTheDocument();
     expect(hydrateComplete).not.toHaveBeenCalled();
   });
+
+  it('shows locked teaser before unlock, toggles Widget bonus mode when unlocked, and hydrates mastered state', async () => {
+    const onBonusComplete = vi.fn();
+    const bonusLesson: Lesson = {
+      id: 'bonus-widget-lesson',
+      title: 'Bonus Test Lesson',
+      summary: 'Tests locked/unlocked/mastered Bonus Challenge lifecycle.',
+      explainer: [{ kind: 'paragraph', text: 'Practice bonus tuning below.' }],
+      widgets: [
+        {
+          id: 'goal-rack',
+          title: 'Goal Test Rack',
+          description: 'Mock widget reporting standard and bonus goals.',
+          component: TestGoalWidget,
+        },
+      ],
+      knowledgeChecks: [
+        {
+          id: 'bc-check',
+          prompt: 'Ready?',
+          options: [
+            { id: 'yes', label: 'Yes', feedback: 'Great — now try the Bonus Challenge below.' },
+            { id: 'no', label: 'No', feedback: 'Choose Yes once you are ready to proceed.' },
+          ],
+          correctOptionId: 'yes',
+        },
+      ],
+    };
+
+    const bonusChallenge = {
+      kind: 'widget' as const,
+      id: 'test-bonus',
+      title: 'Pro Tuning Challenge',
+      prompt: 'Hit the tighter target inside Goal Test Rack.',
+      widgetId: 'goal-rack',
+      passFeedback: 'Bonus challenge mastered and verified.',
+      failFeedback: 'Bonus target not reached yet.',
+    };
+
+    const locked = render(LessonEngine, {
+      props: {
+        lesson: bonusLesson,
+        completed: false,
+        bonusChallenge,
+        bonusUnlocked: false,
+        bonusCompleted: false,
+        onBonusComplete,
+      },
+    });
+    expect(screen.getByText(/Complete this Module to unlock the Bonus Challenge/i)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Verify bonus settings/i })).not.toBeInTheDocument();
+    locked.unmount();
+
+    const unlocked = render(LessonEngine, {
+      props: {
+        lesson: bonusLesson,
+        completed: true,
+        bonusChallenge,
+        bonusUnlocked: true,
+        bonusCompleted: false,
+        onBonusComplete,
+      },
+    });
+    expect(screen.getByTestId('goal-widget')).toHaveAttribute('data-goal-mode', 'standard');
+    await fireEvent.click(screen.getByRole('button', { name: /Try Bonus Target on Widget/i }));
+    expect(screen.getByTestId('goal-widget')).toHaveAttribute('data-goal-mode', 'bonus');
+
+    await fireEvent.click(screen.getByRole('button', { name: 'Report Bonus Below' }));
+    await fireEvent.click(screen.getByRole('button', { name: 'Verify bonus settings' }));
+    expect(screen.getByText(/Bonus target not reached yet/i)).toBeInTheDocument();
+    expect(onBonusComplete).not.toHaveBeenCalled();
+
+    await fireEvent.click(screen.getByRole('button', { name: 'Achieve Bonus Goal' }));
+    await fireEvent.click(screen.getByRole('button', { name: 'Verify bonus settings' }));
+    expect(screen.getByText(/Bonus challenge mastered and verified/i)).toBeInTheDocument();
+    expect(screen.getByText('Mastered')).toBeInTheDocument();
+    expect(onBonusComplete).toHaveBeenCalledTimes(1);
+    unlocked.unmount();
+
+    const hydrateSpy = vi.fn();
+    render(LessonEngine, {
+      props: {
+        lesson: bonusLesson,
+        completed: true,
+        bonusChallenge,
+        bonusUnlocked: true,
+        bonusCompleted: true,
+        onBonusComplete: hydrateSpy,
+      },
+    });
+    expect(screen.getByText('Mastered')).toBeInTheDocument();
+    expect(screen.getByText(/Bonus challenge mastered and verified/i)).toBeInTheDocument();
+    expect(hydrateSpy).not.toHaveBeenCalled();
+  });
 });

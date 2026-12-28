@@ -2,8 +2,10 @@
   import { sharedAudioService, type AudioService } from '../../lib/audio/audioContext';
   import {
     DEFAULT_NOISE_GATE_PARAMS,
+    NOISE_GATE_BONUS_GOAL_PROMPT,
     createInitialGateState,
     createNoiseGateController,
+    evaluateNoiseGateBonusGoal,
     evaluateNoiseGateGoal,
     type NoiseGateParams,
     type NoiseGateState,
@@ -17,7 +19,7 @@
     readonly audioService?: AudioService;
   }
 
-  let { title, description, audioService, onGoalChange }: Props = $props();
+  let { title, description, audioService, goalMode = 'standard', onGoalChange, onBonusGoalChange }: Props = $props();
 
   // svelte-ignore state_referenced_locally
   const controller = createNoiseGateController(audioService ?? sharedAudioService);
@@ -26,6 +28,7 @@
   let isDirty = $derived(JSON.stringify(params) !== JSON.stringify(DEFAULT_NOISE_GATE_PARAMS));
   let gateState = $state<NoiseGateState>(createInitialGateState(DEFAULT_NOISE_GATE_PARAMS.rangeDb));
   let goal = $derived(evaluateNoiseGateGoal(params));
+  let bonusGoal = $derived(evaluateNoiseGateBonusGoal(params));
   let thresholdY = $derived(110 - ((params.thresholdDb - MIN_DB) / (0 - MIN_DB)) * 90);
   let levelY = $derived(110 - ((gateState.levelDb - MIN_DB) / (0 - MIN_DB)) * 90);
 
@@ -50,10 +53,15 @@
   {controller}
   {isDirty}
   onReset={resetAll}
+  {goalMode}
   {onGoalChange}
+  {onBonusGoalChange}
   prompt="Remove background amp hum between chords while allowing guitar notes to decay naturally without choppy cut-offs."
   feedback={goal.message}
   feedbackStatus={goal.status}
+  bonusPrompt={NOISE_GATE_BONUS_GOAL_PROMPT}
+  bonusFeedback={bonusGoal.message}
+  bonusFeedbackStatus={bonusGoal.status}
   onFrame={stepFrame}
 >
   {#snippet visual()}
