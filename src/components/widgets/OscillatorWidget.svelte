@@ -20,18 +20,34 @@
   // svelte-ignore state_referenced_locally
   const controller = createOscillatorController(audioService ?? sharedAudioService);
   let frequencyHz = $state(DEFAULT_FREQUENCY_HZ);
+  let isDirty = $derived(frequencyHz !== DEFAULT_FREQUENCY_HZ);
+
+  function setFrequency(nextHz: number): void {
+    controller.setFrequency(nextHz);
+    frequencyHz = controller.getFrequency();
+  }
 
   function handleFrequencyInput(event: Event): void {
     const input = event.currentTarget as HTMLInputElement;
-    controller.setFrequency(Number(input.value));
-    frequencyHz = controller.getFrequency();
+    setFrequency(Number(input.value));
   }
 </script>
 
-<AudioWidgetShell {title} {description} {controller}>
+<AudioWidgetShell
+  {title}
+  {description}
+  {controller}
+  {isDirty}
+  onReset={() => setFrequency(DEFAULT_FREQUENCY_HZ)}
+>
   <div class="space-y-2">
     <div class="flex items-center justify-between text-xs">
-      <label for={frequencyInputId} class="font-medium text-zinc-300">Frequency</label>
+      <label for={frequencyInputId} class="inline-flex items-center gap-1.5 font-medium text-zinc-300">
+        <span>Frequency</span>
+        {#if isDirty}
+          <span data-modified="true" class="h-1.5 w-1.5 rounded-full bg-amber-400" aria-hidden="true"></span>
+        {/if}
+      </label>
       <output for={frequencyInputId} class="font-mono text-sm font-semibold text-amber-400">
         {frequencyHz} Hz
       </output>
@@ -44,7 +60,9 @@
       max={MAX_FREQUENCY_HZ}
       step="1"
       value={frequencyHz}
+      title="Double-click to reset to default"
       oninput={handleFrequencyInput}
+      ondblclick={() => setFrequency(DEFAULT_FREQUENCY_HZ)}
       class="w-full cursor-pointer accent-amber-400"
     />
 

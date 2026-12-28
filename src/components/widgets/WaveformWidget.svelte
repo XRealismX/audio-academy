@@ -30,6 +30,7 @@
     waveform: DEFAULT_WAVEFORM,
   });
   let waveform = $state<OscillatorType>(DEFAULT_WAVEFORM);
+  let isDirty = $derived(waveform !== DEFAULT_WAVEFORM);
 
   function selectWaveform(next: OscillatorType): void {
     waveform = next;
@@ -37,7 +38,13 @@
   }
 </script>
 
-<AudioWidgetShell {title} {description} {controller}>
+<AudioWidgetShell
+  {title}
+  {description}
+  {controller}
+  {isDirty}
+  onReset={() => selectWaveform(DEFAULT_WAVEFORM)}
+>
   <div class="grid gap-2 sm:grid-cols-4" role="group" aria-label="Waveform shape">
     {#each WAVEFORMS as option (option.type)}
       <button

@@ -23,6 +23,7 @@
   const controller = createSaturationController(audioService ?? sharedAudioService);
 
   let params = $state<SaturationParams>({ ...DEFAULT_SATURATION_PARAMS });
+  let isDirty = $derived(JSON.stringify(params) !== JSON.stringify(DEFAULT_SATURATION_PARAMS));
   let goal = $derived(evaluateSaturationGoal(params));
 
   let transferPath = $derived.by(() => {
@@ -43,12 +44,19 @@
     params = { ...params, [key]: value };
     controller.setParams(params);
   }
+
+  function resetAll(): void {
+    params = { ...DEFAULT_SATURATION_PARAMS };
+    controller.setParams(params);
+  }
 </script>
 
 <DawEffectShell
   {title}
   {description}
   {controller}
+  {isDirty}
+  onReset={resetAll}
   prompt="Add gentle harmonic warmth to the thin synth bass without pushing drive into harsh audible distortion."
   feedback={goal.message}
   feedbackStatus={goal.status}
@@ -91,6 +99,7 @@
     <DawKnobSlider
       label="Drive"
       value={params.drive}
+      defaultValue={DEFAULT_SATURATION_PARAMS.drive}
       min={1}
       max={10}
       step={0.1}
@@ -100,6 +109,7 @@
     <DawKnobSlider
       label="Output / Makeup"
       value={params.makeupGainDb}
+      defaultValue={DEFAULT_SATURATION_PARAMS.makeupGainDb}
       min={-6}
       max={6}
       step={0.5}
@@ -109,6 +119,7 @@
     <DawKnobSlider
       label="Wet/Dry Mix"
       value={Math.round(params.wetMix * 100)}
+      defaultValue={Math.round(DEFAULT_SATURATION_PARAMS.wetMix * 100)}
       min={0}
       max={100}
       step={5}

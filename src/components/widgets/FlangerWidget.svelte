@@ -22,6 +22,7 @@
   const controller = createFlangerController(audioService ?? sharedAudioService);
 
   let params = $state<FlangerParams>({ ...DEFAULT_FLANGER_PARAMS });
+  let isDirty = $derived(JSON.stringify(params) !== JSON.stringify(DEFAULT_FLANGER_PARAMS));
   let goal = $derived(evaluateFlangerGoal(params));
   let combPath = $derived.by(() => {
     const pts: string[] = [];
@@ -47,6 +48,8 @@
   {title}
   {description}
   {controller}
+  {isDirty}
+  onReset={() => apply({ ...DEFAULT_FLANGER_PARAMS })}
   prompt="Create a musical jet-plane whoosh sweep across the drum fill without pushing feedback into harsh metallic ringing."
   feedback={goal.message}
   feedbackStatus={goal.status}
@@ -72,6 +75,7 @@
     <DawKnobSlider
       label="Rate"
       value={params.rateHz}
+      defaultValue={DEFAULT_FLANGER_PARAMS.rateHz}
       min={0.1}
       max={2.0}
       step={0.05}
@@ -81,6 +85,7 @@
     <DawKnobSlider
       label="Depth"
       value={params.depthMs}
+      defaultValue={DEFAULT_FLANGER_PARAMS.depthMs}
       min={0.2}
       max={4.8}
       step={0.1}
@@ -90,6 +95,7 @@
     <DawKnobSlider
       label="Feedback"
       value={Math.round(params.feedback * 100)}
+      defaultValue={Math.round(DEFAULT_FLANGER_PARAMS.feedback * 100)}
       min={0}
       max={Math.round(MAX_FLANGER_FEEDBACK * 100)}
       step={1}
@@ -100,6 +106,7 @@
     <DawKnobSlider
       label="Wet/Dry Mix"
       value={Math.round(params.wetMix * 100)}
+      defaultValue={Math.round(DEFAULT_FLANGER_PARAMS.wetMix * 100)}
       min={0}
       max={100}
       step={5}

@@ -21,18 +21,34 @@
   });
   let amplitude = $state(INITIAL_AMPLITUDE);
   let amplitudePercent = $derived(Math.round(amplitude * 100));
+  let isDirty = $derived(Math.abs(amplitude - INITIAL_AMPLITUDE) > 1e-6);
+
+  function setAmplitude(next: number): void {
+    controller.setAmplitude(next);
+    amplitude = controller.getAmplitude();
+  }
 
   function handleAmplitudeInput(event: Event): void {
     const input = event.currentTarget as HTMLInputElement;
-    controller.setAmplitude(Number(input.value) / 100);
-    amplitude = controller.getAmplitude();
+    setAmplitude(Number(input.value) / 100);
   }
 </script>
 
-<AudioWidgetShell {title} {description} {controller}>
+<AudioWidgetShell
+  {title}
+  {description}
+  {controller}
+  {isDirty}
+  onReset={() => setAmplitude(INITIAL_AMPLITUDE)}
+>
   <div class="space-y-2">
     <div class="flex items-center justify-between text-xs">
-      <label for={amplitudeInputId} class="font-medium text-zinc-300">Amplitude</label>
+      <label for={amplitudeInputId} class="inline-flex items-center gap-1.5 font-medium text-zinc-300">
+        <span>Amplitude</span>
+        {#if isDirty}
+          <span data-modified="true" class="h-1.5 w-1.5 rounded-full bg-amber-400" aria-hidden="true"></span>
+        {/if}
+      </label>
       <output for={amplitudeInputId} class="font-mono text-sm font-semibold text-amber-400">
         {amplitudePercent}% ({amplitude.toFixed(2)})
       </output>
@@ -45,7 +61,9 @@
       max="100"
       step="1"
       value={amplitudePercent}
+      title="Double-click to reset to default"
       oninput={handleAmplitudeInput}
+      ondblclick={() => setAmplitude(INITIAL_AMPLITUDE)}
       class="w-full cursor-pointer accent-amber-400"
     />
 

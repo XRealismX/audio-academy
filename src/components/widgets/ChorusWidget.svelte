@@ -20,6 +20,7 @@
   const controller = createChorusController(audioService ?? sharedAudioService);
 
   let params = $state<ChorusParams>({ ...DEFAULT_CHORUS_PARAMS });
+  let isDirty = $derived(JSON.stringify(params) !== JSON.stringify(DEFAULT_CHORUS_PARAMS));
   let goal = $derived(evaluateChorusGoal(params));
   function buildLfoPath(rateHz: number, depthMs: number, phaseOffset: number): string {
     const pts: string[] = [];
@@ -39,12 +40,19 @@
     params = { ...params, [key]: value };
     controller.setParams(params);
   }
+
+  function resetAll(): void {
+    params = { ...DEFAULT_CHORUS_PARAMS };
+    controller.setParams(params);
+  }
 </script>
 
 <DawEffectShell
   {title}
   {description}
   {controller}
+  {isDirty}
+  onReset={resetAll}
   prompt="Widen the mono electric guitar smoothly without crossing into obvious wobbly pitch detuning."
   feedback={goal.message}
   feedbackStatus={goal.status}
@@ -70,6 +78,7 @@
     <DawKnobSlider
       label="Rate"
       value={params.rateHz}
+      defaultValue={DEFAULT_CHORUS_PARAMS.rateHz}
       min={0.1}
       max={4.5}
       step={0.1}
@@ -79,6 +88,7 @@
     <DawKnobSlider
       label="Depth"
       value={params.depthMs}
+      defaultValue={DEFAULT_CHORUS_PARAMS.depthMs}
       min={0}
       max={10}
       step={0.5}
@@ -88,6 +98,7 @@
     <DawKnobSlider
       label="Base Delay"
       value={params.delayMs}
+      defaultValue={DEFAULT_CHORUS_PARAMS.delayMs}
       min={15}
       max={35}
       step={1}
@@ -97,6 +108,7 @@
     <DawKnobSlider
       label="Wet/Dry Mix"
       value={Math.round(params.wetMix * 100)}
+      defaultValue={Math.round(DEFAULT_CHORUS_PARAMS.wetMix * 100)}
       min={0}
       max={100}
       step={5}

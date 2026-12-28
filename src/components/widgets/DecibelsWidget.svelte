@@ -25,12 +25,16 @@
 
   let db = $state(INITIAL_DB);
   let linearPercent = $derived(Math.round(dbToLinear(db) * 100));
+  let isDirty = $derived(Math.abs(db - INITIAL_DB) > 1e-6);
+
+  function setDb(nextDb: number): void {
+    db = nextDb;
+    controller.setAmplitude(dbToLinear(nextDb));
+  }
 
   function handleDbInput(event: Event): void {
     const input = event.currentTarget as HTMLInputElement;
-    const nextDb = Number(input.value);
-    db = nextDb;
-    controller.setAmplitude(dbToLinear(nextDb));
+    setDb(Number(input.value));
   }
 
   function handleLinearInput(event: Event): void {
@@ -41,11 +45,16 @@
   }
 </script>
 
-<AudioWidgetShell {title} {description} {controller}>
+<AudioWidgetShell {title} {description} {controller} {isDirty} onReset={() => setDb(INITIAL_DB)}>
   <div class="grid gap-5 sm:grid-cols-2">
     <div class="space-y-2">
       <div class="flex items-center justify-between text-xs">
-        <label for={dbInputId} class="font-medium text-zinc-300">Decibels (dBFS)</label>
+        <label for={dbInputId} class="inline-flex items-center gap-1.5 font-medium text-zinc-300">
+          <span>Decibels (dBFS)</span>
+          {#if isDirty}
+            <span data-modified="true" class="h-1.5 w-1.5 rounded-full bg-amber-400" aria-hidden="true"></span>
+          {/if}
+        </label>
         <output for={dbInputId} class="font-mono text-sm font-semibold text-amber-400">
           {formatDb(db)}
         </output>
@@ -57,7 +66,9 @@
         max={MAX_DB}
         step="0.5"
         value={db}
+        title="Double-click to reset to default"
         oninput={handleDbInput}
+        ondblclick={() => setDb(INITIAL_DB)}
         class="w-full cursor-pointer accent-amber-400"
       />
       <div class="flex justify-between font-mono text-[11px] text-zinc-500">
@@ -80,7 +91,9 @@
         max="100"
         step="1"
         value={linearPercent}
+        title="Double-click to reset to default"
         oninput={handleLinearInput}
+        ondblclick={() => setDb(INITIAL_DB)}
         class="w-full cursor-pointer accent-blue-400"
       />
       <div class="flex justify-between font-mono text-[11px] text-zinc-500">

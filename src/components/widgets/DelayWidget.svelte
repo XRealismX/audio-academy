@@ -26,6 +26,7 @@
   const controller = createDelayController(audioService ?? sharedAudioService);
 
   let params = $state<DelayParams>({ ...DEFAULT_DELAY_PARAMS });
+  let isDirty = $derived(JSON.stringify(params) !== JSON.stringify(DEFAULT_DELAY_PARAMS));
   let goal = $derived(evaluateDelayGoal(params));
 
   let echoTaps = $derived.by(() => {
@@ -60,6 +61,8 @@
   {title}
   {description}
   {controller}
+  {isDirty}
+  onReset={() => apply({ ...DEFAULT_DELAY_PARAMS })}
   prompt="Lock a rhythmic 1/8 note delay to the 120 BPM groove (250 ms) with musical feedback below the runaway zone."
   feedback={goal.message}
   feedbackStatus={goal.status}
@@ -125,6 +128,7 @@
     <DawKnobSlider
       label="Delay Time"
       value={params.delayMs}
+      defaultValue={DEFAULT_DELAY_PARAMS.delayMs}
       min={40}
       max={750}
       step={5}
@@ -134,6 +138,7 @@
     <DawKnobSlider
       label="Feedback"
       value={Math.round(params.feedback * 100)}
+      defaultValue={Math.round(DEFAULT_DELAY_PARAMS.feedback * 100)}
       min={0}
       max={Math.round(MAX_SAFE_FEEDBACK * 100)}
       step={1}
@@ -144,6 +149,7 @@
     <DawKnobSlider
       label="Wet/Dry Mix"
       value={Math.round(params.wetMix * 100)}
+      defaultValue={Math.round(DEFAULT_DELAY_PARAMS.wetMix * 100)}
       min={0}
       max={100}
       step={5}

@@ -23,6 +23,7 @@
   const controller = createNoiseGateController(audioService ?? sharedAudioService);
 
   let params = $state<NoiseGateParams>({ ...DEFAULT_NOISE_GATE_PARAMS });
+  let isDirty = $derived(JSON.stringify(params) !== JSON.stringify(DEFAULT_NOISE_GATE_PARAMS));
   let gateState = $state<NoiseGateState>(createInitialGateState(DEFAULT_NOISE_GATE_PARAMS.rangeDb));
   let goal = $derived(evaluateNoiseGateGoal(params));
   let thresholdY = $derived(110 - ((params.thresholdDb - MIN_DB) / (0 - MIN_DB)) * 90);
@@ -30,6 +31,11 @@
 
   function update<K extends keyof NoiseGateParams>(key: K, value: NoiseGateParams[K]): void {
     params = { ...params, [key]: value };
+    controller.setParams(params);
+  }
+
+  function resetAll(): void {
+    params = { ...DEFAULT_NOISE_GATE_PARAMS };
     controller.setParams(params);
   }
 
@@ -42,6 +48,8 @@
   {title}
   {description}
   {controller}
+  {isDirty}
+  onReset={resetAll}
   prompt="Remove background amp hum between chords while allowing guitar notes to decay naturally without choppy cut-offs."
   feedback={goal.message}
   feedbackStatus={goal.status}
@@ -86,6 +94,7 @@
     <DawKnobSlider
       label="Threshold"
       value={params.thresholdDb}
+      defaultValue={DEFAULT_NOISE_GATE_PARAMS.thresholdDb}
       min={-55}
       max={-6}
       step={1}
@@ -95,6 +104,7 @@
     <DawKnobSlider
       label="Attack"
       value={params.attackMs}
+      defaultValue={DEFAULT_NOISE_GATE_PARAMS.attackMs}
       min={1}
       max={50}
       step={1}
@@ -104,6 +114,7 @@
     <DawKnobSlider
       label="Hold"
       value={params.holdMs}
+      defaultValue={DEFAULT_NOISE_GATE_PARAMS.holdMs}
       min={0}
       max={250}
       step={10}
@@ -113,6 +124,7 @@
     <DawKnobSlider
       label="Release"
       value={params.releaseMs}
+      defaultValue={DEFAULT_NOISE_GATE_PARAMS.releaseMs}
       min={10}
       max={400}
       step={10}
@@ -122,6 +134,7 @@
     <DawKnobSlider
       label="Range"
       value={params.rangeDb}
+      defaultValue={DEFAULT_NOISE_GATE_PARAMS.rangeDb}
       min={-60}
       max={0}
       step={2}

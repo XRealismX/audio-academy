@@ -24,6 +24,7 @@
   const controller = createReverbController(audioService ?? sharedAudioService);
 
   let params = $state<ReverbParams>({ ...DEFAULT_REVERB_PARAMS });
+  let isDirty = $derived(JSON.stringify(params) !== JSON.stringify(DEFAULT_REVERB_PARAMS));
   let goal = $derived(evaluateReverbGoal(params));
 
   let decayPath = $derived.by(() => {
@@ -51,12 +52,19 @@
     };
     controller.setParams(params);
   }
+
+  function resetAll(): void {
+    params = { ...DEFAULT_REVERB_PARAMS };
+    controller.setParams(params);
+  }
 </script>
 
 <DawEffectShell
   {title}
   {description}
   {controller}
+  {isDirty}
+  onReset={resetAll}
   prompt="Place the dry vocal in a Hall or Plate space using predelay (15–70 ms) and moderate wet/dry mix so words stay clear."
   feedback={goal.message}
   feedbackStatus={goal.status}
@@ -99,6 +107,7 @@
     <DawKnobSlider
       label="Decay Time"
       value={params.decaySeconds}
+      defaultValue={DEFAULT_REVERB_PARAMS.decaySeconds}
       min={0.2}
       max={4.5}
       step={0.1}
@@ -108,6 +117,7 @@
     <DawKnobSlider
       label="Predelay"
       value={params.predelayMs}
+      defaultValue={DEFAULT_REVERB_PARAMS.predelayMs}
       min={0}
       max={100}
       step={5}
@@ -117,6 +127,7 @@
     <DawKnobSlider
       label="Room Size"
       value={Math.round(params.roomSize * 100)}
+      defaultValue={Math.round(DEFAULT_REVERB_PARAMS.roomSize * 100)}
       min={15}
       max={100}
       step={5}
@@ -126,6 +137,7 @@
     <DawKnobSlider
       label="Wet/Dry Mix"
       value={Math.round(params.wetMix * 100)}
+      defaultValue={Math.round(DEFAULT_REVERB_PARAMS.wetMix * 100)}
       min={0}
       max={100}
       step={5}

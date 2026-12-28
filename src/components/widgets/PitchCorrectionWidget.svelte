@@ -30,6 +30,7 @@
   const controller = createPitchCorrectionController(audioService ?? sharedAudioService);
 
   let params = $state<PitchCorrectionParams>({ ...DEFAULT_PITCH_CORRECTION_PARAMS });
+  let isDirty = $derived(JSON.stringify(params) !== JSON.stringify(DEFAULT_PITCH_CORRECTION_PARAMS));
   let metrics = $state<PitchCorrectionMetrics>({
     inputHz: DETUNED_PHRASE_HZ[0],
     targetHz: snapFrequencyToScale(
@@ -66,6 +67,8 @@
   {title}
   {description}
   {controller}
+  {isDirty}
+  onReset={() => apply({ ...DEFAULT_PITCH_CORRECTION_PARAMS })}
   prompt="Match the detuned vocal phrase to C Major and set retune speed for transparent correction rather than robotic pitch-snap."
   feedback={goal.message}
   feedbackStatus={goal.status}
@@ -149,6 +152,7 @@
     <DawKnobSlider
       label="Retune Speed"
       value={params.retuneSpeedMs}
+      defaultValue={DEFAULT_PITCH_CORRECTION_PARAMS.retuneSpeedMs}
       min={0}
       max={250}
       step={5}
@@ -160,6 +164,7 @@
     <DawKnobSlider
       label="Formant Shift"
       value={Math.round(params.formantShift * 100)}
+      defaultValue={Math.round(DEFAULT_PITCH_CORRECTION_PARAMS.formantShift * 100)}
       min={75}
       max={135}
       step={5}

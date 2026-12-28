@@ -22,6 +22,7 @@
   const controller = createEqController(audioService ?? sharedAudioService);
 
   let params = $state<EqParams>({ ...DEFAULT_EQ_PARAMS });
+  let isDirty = $derived(JSON.stringify(params) !== JSON.stringify(DEFAULT_EQ_PARAMS));
   let goal = $derived(evaluateEqGoal(params));
   let curveDb = $derived(previewEqCurveDb(params));
 
@@ -42,12 +43,19 @@
     params = { ...params, [key]: value };
     controller.setParams(params);
   }
+
+  function resetAll(): void {
+    params = { ...DEFAULT_EQ_PARAMS };
+    controller.setParams(params);
+  }
 </script>
 
 <DawEffectShell
   {title}
   {description}
   {controller}
+  {isDirty}
+  onReset={resetAll}
   prompt="Carve out low-mid mud (100–320 Hz) and lift vocal clarity (1.5–5 kHz) without creating a harsh narrow resonance."
   feedback={goal.message}
   feedbackStatus={goal.status}
@@ -77,6 +85,7 @@
       <DawKnobSlider
         label="Low Shelf Freq"
         value={params.lowShelfFreqHz}
+        defaultValue={DEFAULT_EQ_PARAMS.lowShelfFreqHz}
         min={40}
         max={200}
         step={5}
@@ -86,6 +95,7 @@
       <DawKnobSlider
         label="Low Shelf Gain"
         value={params.lowShelfGainDb}
+        defaultValue={DEFAULT_EQ_PARAMS.lowShelfGainDb}
         min={-12}
         max={12}
         step={0.5}
@@ -99,6 +109,7 @@
       <DawKnobSlider
         label="Low-Mid Freq"
         value={params.lowMidFreqHz}
+        defaultValue={DEFAULT_EQ_PARAMS.lowMidFreqHz}
         min={100}
         max={600}
         step={10}
@@ -108,6 +119,7 @@
       <DawKnobSlider
         label="Low-Mid Gain"
         value={params.lowMidGainDb}
+        defaultValue={DEFAULT_EQ_PARAMS.lowMidGainDb}
         min={-12}
         max={12}
         step={0.5}
@@ -117,6 +129,7 @@
       <DawKnobSlider
         label="Low-Mid Q"
         value={params.lowMidQ}
+        defaultValue={DEFAULT_EQ_PARAMS.lowMidQ}
         min={0.5}
         max={6}
         step={0.1}
@@ -130,6 +143,7 @@
       <DawKnobSlider
         label="High-Mid Freq"
         value={params.midFreqHz}
+        defaultValue={DEFAULT_EQ_PARAMS.midFreqHz}
         min={800}
         max={6000}
         step={100}
@@ -139,6 +153,7 @@
       <DawKnobSlider
         label="High-Mid Gain"
         value={params.midGainDb}
+        defaultValue={DEFAULT_EQ_PARAMS.midGainDb}
         min={-12}
         max={12}
         step={0.5}
@@ -148,6 +163,7 @@
       <DawKnobSlider
         label="High-Mid Q"
         value={params.midQ}
+        defaultValue={DEFAULT_EQ_PARAMS.midQ}
         min={0.5}
         max={6}
         step={0.1}
@@ -161,6 +177,7 @@
       <DawKnobSlider
         label="High Shelf Freq"
         value={params.highShelfFreqHz}
+        defaultValue={DEFAULT_EQ_PARAMS.highShelfFreqHz}
         min={4000}
         max={14000}
         step={250}
@@ -170,6 +187,7 @@
       <DawKnobSlider
         label="High Shelf Gain"
         value={params.highShelfGainDb}
+        defaultValue={DEFAULT_EQ_PARAMS.highShelfGainDb}
         min={-12}
         max={12}
         step={0.5}

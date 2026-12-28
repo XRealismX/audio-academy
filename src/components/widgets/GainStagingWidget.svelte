@@ -46,6 +46,7 @@
   });
 
   let trimDb = $state(INITIAL_TRIM_DB);
+  let isDirty = $derived(trimDb !== INITIAL_TRIM_DB);
   let rawLevelDb = $derived(NOMINAL_SOURCE_DBFS + trimDb);
   let meterDb = $derived(Math.min(0, Math.max(MIN_DB, rawLevelDb)));
   let meterPercent = $derived(Math.round(((meterDb - MIN_DB) / (0 - MIN_DB)) * 100));
@@ -54,15 +55,24 @@
   );
   let zoneStyle = $derived(ZONE_STYLES[zone]);
 
-  function handleTrimInput(event: Event): void {
-    const input = event.currentTarget as HTMLInputElement;
-    const nextTrim = Number(input.value);
+  function setTrimDb(nextTrim: number): void {
     trimDb = nextTrim;
     controller.setAmplitude(dbToLinear(NOMINAL_SOURCE_DBFS + nextTrim));
   }
+
+  function handleTrimInput(event: Event): void {
+    const input = event.currentTarget as HTMLInputElement;
+    setTrimDb(Number(input.value));
+  }
 </script>
 
-<AudioWidgetShell {title} {description} {controller}>
+<AudioWidgetShell
+  {title}
+  {description}
+  {controller}
+  {isDirty}
+  onReset={() => setTrimDb(INITIAL_TRIM_DB)}
+>
   <div class="space-y-4">
     <div class="space-y-2">
       <div class="flex items-center justify-between gap-2 text-xs">
@@ -94,7 +104,12 @@
 
     <div class="space-y-2">
       <div class="flex items-center justify-between text-xs">
-        <label for={trimInputId} class="font-medium text-zinc-300">Gain Trim</label>
+        <label for={trimInputId} class="inline-flex items-center gap-1.5 font-medium text-zinc-300">
+          <span>Gain Trim</span>
+          {#if isDirty}
+            <span data-modified="true" class="h-1.5 w-1.5 rounded-full bg-amber-400" aria-hidden="true"></span>
+          {/if}
+        </label>
         <output for={trimInputId} class="font-mono text-sm font-semibold text-amber-400">
           {formatDb(trimDb)}
         </output>
@@ -106,7 +121,9 @@
         max={MAX_TRIM_DB}
         step="1"
         value={trimDb}
+        title="Double-click to reset to default"
         oninput={handleTrimInput}
+        ondblclick={() => setTrimDb(INITIAL_TRIM_DB)}
         class="w-full cursor-pointer accent-amber-400"
       />
       <div class="flex justify-between font-mono text-[11px] text-zinc-500">

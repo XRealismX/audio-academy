@@ -11,6 +11,8 @@
     readonly prompt: string;
     readonly feedback: string;
     readonly feedbackStatus: FeedbackStatus;
+    readonly isDirty?: boolean;
+    readonly onReset?: () => void;
     readonly visual?: Snippet;
     readonly children?: Snippet;
     readonly onFrame?: (dtMs: number) => void;
@@ -38,6 +40,8 @@
     prompt,
     feedback,
     feedbackStatus,
+    isDirty = false,
+    onReset,
     visual,
     children,
     onFrame,
@@ -125,6 +129,17 @@
     </div>
 
     <div class="flex shrink-0 items-center gap-2">
+      {#if onReset}
+        <button
+          type="button"
+          onclick={onReset}
+          disabled={!isDirty}
+          class="inline-flex items-center rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-2 text-xs font-medium text-zinc-200 transition-colors hover:border-zinc-500 hover:text-zinc-100 disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-400"
+        >
+          Reset
+        </button>
+      {/if}
+
       <button
         type="button"
         onclick={toggleBypass}
