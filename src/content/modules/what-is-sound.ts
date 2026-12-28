@@ -179,8 +179,13 @@ export const waveformsAndTimbreLesson: Lesson = {
     'Hear and see why a sine, triangle, square, and sawtooth wave at the exact same pitch still have distinct tonal characters.',
   explainer: [
     {
+      kind: 'callout',
+      title: 'Think first: same note, different sound',
+      text: 'Before reading the terms below, imagine a piano and a guitar playing the exact same 220 Hz note at the same loudness. Predict why your ears can still tell them apart in an instant.',
+    },
+    {
       kind: 'paragraph',
-      text: 'Two instruments playing the exact same 220 Hz note share the same pitch, yet you can instantly tell them apart. That tonal color is called timbre, and it comes from the shape of the repeating waveform — specifically, which overtones (harmonics) sit above the fundamental frequency.',
+      text: 'Two instruments playing the exact same 220 Hz note share the same fundamental pitch, yet you can instantly tell them apart because of waveform shape. That tonal color is called timbre. Whenever listeners or mix engineers compare sounds at identical pitch — whether acoustic instruments, voices, or synthesizers — timbre comes from which extra overtones (harmonics) ride above the fundamental frequency.',
     },
     {
       kind: 'diagram',
@@ -192,7 +197,12 @@ export const waveformsAndTimbreLesson: Lesson = {
     {
       kind: 'callout',
       title: 'Harmonics shape brightness',
-      text: 'A sine wave contains only the fundamental frequency. Triangle waves add gentle odd harmonics, square waves carry strong odd harmonics for a hollow bite, and sawtooth waves include both even and odd harmonics for a bright, buzzy tone.',
+      text: 'A sine wave contains only the fundamental frequency. Triangle waves add gentle odd harmonics, square waves carry strong odd harmonics for a hollow bite, and sawtooth waves include both even and odd harmonics for a bright, buzzy tone. What if you stack several bright, harmonic-rich sounds at the same time? Their upper harmonics pile up and compete for attention, masking clarity. In practice, pairing darker waveforms (sine or triangle) with brighter ones (square or sawtooth) gives a mix natural contrast and separation.',
+    },
+    {
+      kind: 'callout',
+      title: 'Pause & reflect',
+      text: 'While toggling the Waveform Switcher below, notice which visual shape or harmonic clue told each waveform apart while the 220 Hz pitch stayed locked. Next time you hear an unfamiliar synth or instrument playing a higher or lower note, try deciding whether it leans closer to pure (sine-like), hollow (square-like), or bright and buzzy (sawtooth-like).',
     },
   ],
   widgets: [

@@ -3,6 +3,7 @@ import { MODULES, PATHS } from '../../content';
 import { gainAndDecibelsModule } from '../../content/modules/gain-and-decibels';
 import {
   frequencyAndPitchLesson,
+  waveformsAndTimbreLesson,
   whatIsSoundModule,
 } from '../../content/modules/what-is-sound';
 import { FIRST_STEPS_BADGE_ID } from '../progress/engine';
@@ -269,7 +270,7 @@ function expectLessonAlignedWithFramework(lesson: Lesson): void {
 
 describe('Learning Design Framework alignment', () => {
   it('aligns completed Lessons with framework blocks and feedback standards', () => {
-    const alignedLessons = [frequencyAndPitchLesson];
+    const alignedLessons = [frequencyAndPitchLesson, waveformsAndTimbreLesson];
     for (const lesson of alignedLessons) {
       expectLessonAlignedWithFramework(lesson);
     }
