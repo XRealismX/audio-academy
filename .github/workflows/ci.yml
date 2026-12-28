@@ -37,17 +37,28 @@ jobs:
         run: |
           set -euo pipefail
 
-          FRONTEND_REGEX='^(src/|index\.html$|package\.json$|package-lock\.json$|vite(st)?\.config\.|svelte\.config\.|tsconfig.*\.json$|\.github/workflows/ci\.yml$)'
-          RUST_REGEX='^(src-tauri/|rust-toolchain\.toml$|\.github/workflows/ci\.yml$)'
-          INSTALLER_REGEX='^(src-tauri/|rust-toolchain\.toml$|package\.json$|package-lock\.json$|vite\.config\.|index\.html$|\.github/workflows/ci\.yml$)'
+          WORKFLOW_PAT='\.github/workflows/ci\.yml$'
+          RUST_CORE_PAT='src-tauri/|rust-toolchain\.toml$'
+          BUILD_CONFIG_PAT='index\.html$|package\.json$|package-lock\.json$|vite\.config\.|svelte\.config\.|tsconfig(\.app)?\.json$'
+
+          FRONTEND_REGEX="^(src/|${BUILD_CONFIG_PAT}|vitest\.config\.|tsconfig\.node\.json$|${WORKFLOW_PAT})"
+          RUST_REGEX="^(${RUST_CORE_PAT}|${WORKFLOW_PAT})"
+          # App code under src/ is already built by the frontend job; rebuild the Windows
+          # installer when native code, build configs, or dependencies change.
+          INSTALLER_REGEX="^(${RUST_CORE_PAT}|${BUILD_CONFIG_PAT}|${WORKFLOW_PAT})"
+
+          write_outputs() {
+            echo "Detected: frontend=$1 rust=$2 installer=$3"
+            {
+              echo "frontend=$1"
+              echo "rust=$2"
+              echo "installer=$3"
+            } >> "$GITHUB_OUTPUT"
+          }
 
           run_all() {
             echo "Running all jobs ($1)"
-            {
-              echo "frontend=true"
-              echo "rust=true"
-              echo "installer=true"
-            } >> "$GITHUB_OUTPUT"
+            write_outputs true true true
             exit 0
           }
 
@@ -57,17 +68,17 @@ jobs:
             if [[ -z "$PR_BASE_SHA" ]] || ! git cat-file -e "${PR_BASE_SHA}^{commit}" 2>/dev/null; then
               run_all "missing PR base commit"
             fi
-            CHANGED="$(git diff --name-only "$PR_BASE_SHA...HEAD")"
+            CHANGED="$(git -c core.quotepath=false diff --no-renames --name-only "$PR_BASE_SHA...HEAD")"
           else
             if [[ -z "$PUSH_BEFORE_SHA" || "$PUSH_BEFORE_SHA" == "0000000000000000000000000000000000000000" ]] || ! git cat-file -e "${PUSH_BEFORE_SHA}^{commit}" 2>/dev/null; then
               run_all "initial or unavailable push base commit"
             fi
-            CHANGED="$(git diff --name-only "$PUSH_BEFORE_SHA..HEAD")"
+            CHANGED="$(git -c core.quotepath=false diff --no-renames --name-only "$PUSH_BEFORE_SHA..HEAD")"
           fi
 
           echo "Changed files:"
           if [[ -n "$CHANGED" ]]; then
-            echo "$CHANGED"
+            printf '%s\n' "$CHANGED"
           else
             echo "(none)"
           fi
@@ -76,22 +87,19 @@ jobs:
           rust=false
           installer=false
 
-          if printf '%s\n' "$CHANGED" | grep -Eq "$FRONTEND_REGEX"; then
-            frontend=true
-          fi
-          if printf '%s\n' "$CHANGED" | grep -Eq "$RUST_REGEX"; then
-            rust=true
-          fi
-          if printf '%s\n' "$CHANGED" | grep -Eq "$INSTALLER_REGEX"; then
-            installer=true
+          if [[ -n "$CHANGED" ]]; then
+            if grep -Eq "$FRONTEND_REGEX" <<< "$CHANGED"; then
+              frontend=true
+            fi
+            if grep -Eq "$RUST_REGEX" <<< "$CHANGED"; then
+              rust=true
+            fi
+            if grep -Eq "$INSTALLER_REGEX" <<< "$CHANGED"; then
+              installer=true
+            fi
           fi
 
-          echo "Detected: frontend=$frontend rust=$rust installer=$installer"
-          {
-            echo "frontend=$frontend"
-            echo "rust=$rust"
-            echo "installer=$installer"
-          } >> "$GITHUB_OUTPUT"
+          write_outputs "$frontend" "$rust" "$installer"
 
   frontend:
     name: Frontend checks
@@ -148,10 +156,11 @@ jobs:
     needs: [changes, frontend, rust]
     if: >-
       always() &&
+      !cancelled() &&
       needs.changes.result == 'success' &&
       needs.changes.outputs.installer == 'true' &&
-      !contains(fromJSON('["failure", "cancelled"]'), needs.frontend.result) &&
-      !contains(fromJSON('["failure", "cancelled"]'), needs.rust.result)
+      (needs.frontend.result == 'success' || needs.frontend.result == 'skipped') &&
+      (needs.rust.result == 'success' || needs.rust.result == 'skipped')
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
