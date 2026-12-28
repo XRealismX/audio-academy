@@ -1,0 +1,137 @@
+import type { AudioService } from '../audioContext';
+import { createEffectController, type EffectController } from '../effectRunner';
+import { dbToLinear } from '../levels';
+import { createLoopingProceduralSource } from '../proceduralSources';
+import type { GoalEvaluation } from './eq';
+
+export type SaturationMode = 'tape' | 'tube' | 'transistor';
+
+export interface SaturationParams {
+  readonly mode: SaturationMode;
+  readonly drive: number;
+  readonly makeupGainDb: number;
+  readonly wetMix: number;
+}
+
+export const SATURATION_MODES: readonly { readonly id: SaturationMode; readonly label: string }[] = [
+  { id: 'tape', label: 'Tape' },
+  { id: 'tube', label: 'Tube' },
+  { id: 'transistor', label: 'Transistor' },
+];
+
+export const DEFAULT_SATURATION_PARAMS: SaturationParams = {
+  mode: 'tape',
+  drive: 1.0,
+  makeupGainDb: 0,
+  wetMix: 0.35,
+};
+
+export function createSaturationCurve(
+  mode: SaturationMode,
+  drive: number,
+  samples = 1025,
+): Float32Array<ArrayBuffer> {
+  const safeDrive = Math.max(1, Math.min(10, drive));
+  const curve = new Float32Array(new ArrayBuffer(samples * Float32Array.BYTES_PER_ELEMENT));
+
+  for (let i = 0; i < samples; i++) {
+    const x = (i * 2) / (samples - 1) - 1;
+    let y = 0;
+    if (mode === 'tape') {
+      y = Math.tanh(x * safeDrive) / Math.tanh(safeDrive);
+    } else if (mode === 'tube') {
+      const biased = x + 0.16 * x * x;
+      y = Math.tanh(biased * safeDrive * 0.9) / Math.tanh(1.16 * safeDrive * 0.9);
+    } else {
+      const scaled = x * safeDrive * 1.45;
+      y = scaled / (1 + Math.abs(scaled));
+      y = Math.tanh(y * 1.8) / Math.tanh(1.8);
+    }
+    curve[i] = Math.max(-1, Math.min(1, y));
+  }
+
+  return curve;
+}
+
+export function evaluateSaturationGoal(params: SaturationParams): GoalEvaluation {
+  if (params.drive >= 7.5 && params.wetMix >= 0.6) {
+    return {
+      status: 'warning',
+      message:
+        'Heavy drive crosses from warm saturation into audible fuzz and harshness. Pull drive down to keep low-end definition intact.',
+    };
+  }
+
+  const warmDrive = params.drive >= 2.2 && params.drive <= 6.0;
+  const balancedMix = params.wetMix >= 0.25 && params.wetMix <= 0.75;
+
+  if (warmDrive && balancedMix) {
+    return {
+      status: 'achieved',
+      message:
+        'Warm harmonic body — the synth bass gains presence and thickness while staying smooth and musical.',
+    };
+  }
+
+  return {
+    status: 'adjust',
+    message:
+      'Raise drive into 2.2–6.0× and keep wet/dry mix between 25% and 75% to hear subtle harmonic warmth without harsh fuzz.',
+  };
+}
+
+export function createSaturationController(
+  audioService: AudioService,
+): EffectController<SaturationParams> {
+  return createEffectController(audioService, {
+    initialParams: DEFAULT_SATURATION_PARAMS,
+    buildGraph(ctx, initialParams) {
+      const source = createLoopingProceduralSource(ctx, 'thin-synth-bass');
+      const shaper = ctx.createWaveShaper();
+      const makeupGain = ctx.createGain();
+      const dryBlend = ctx.createGain();
+      const wetBlend = ctx.createGain();
+      const mixOut = ctx.createGain();
+
+      let lastKey = '';
+      const applyParams = (p: SaturationParams) => {
+        const now = ctx.currentTime;
+        const key = `${p.mode}:${p.drive.toFixed(1)}`;
+        if (key !== lastKey) {
+          lastKey = key;
+          shaper.curve = createSaturationCurve(p.mode, p.drive);
+        }
+        makeupGain.gain.setValueAtTime(dbToLinear(p.makeupGainDb), now);
+        const wet = Math.max(0, Math.min(1, p.wetMix));
+        wetBlend.gain.setValueAtTime(wet, now);
+        dryBlend.gain.setValueAtTime(1 - wet * 0.5, now);
+      };
+
+      applyParams(initialParams);
+
+      source.sourceNode.connect(dryBlend);
+      dryBlend.connect(mixOut);
+      source.sourceNode.connect(shaper);
+      shaper.connect(makeupGain);
+      makeupGain.connect(wetBlend);
+      wetBlend.connect(mixOut);
+      source.start();
+
+      return {
+        dryOutput: source.sourceNode,
+        wetOutput: mixOut,
+        updateParams(next) {
+          applyParams(next);
+        },
+        stop() {
+          source.stop();
+          shaper.disconnect();
+          makeupGain.disconnect();
+          dryBlend.disconnect();
+          wetBlend.disconnect();
+          mixOut.disconnect();
+        },
+      };
+    },
+  });
+}
