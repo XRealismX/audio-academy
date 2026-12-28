@@ -41,9 +41,13 @@ npm run build   # Vite production bundle -> dist/
 If you change anything under `src-tauri/`, also verify the Rust crate and desktop shell:
 
 ```sh
-cargo check --manifest-path src-tauri/Cargo.toml
+cargo fmt --manifest-path src-tauri/Cargo.toml -- --check
+cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets -- -D warnings
+cargo test --manifest-path src-tauri/Cargo.toml
 npx tauri dev
 ```
+
+GitHub Actions automatically runs the frontend checks, Rust checks, and Windows NSIS installer build on every pull request and push to `main`.
 
 ## Project Conventions & Architecture
 

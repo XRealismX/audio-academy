@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { MODULES } from '../../content';
+import { MODULES, PATHS } from '../../content';
 import { gainAndDecibelsModule } from '../../content/modules/gain-and-decibels';
 import { whatIsSoundModule } from '../../content/modules/what-is-sound';
 import { FIRST_STEPS_BADGE_ID } from '../progress/engine';
+import { isPathFullyResolved } from './path';
 import { validateModule } from './validation';
 import type { Module } from './schema';
 
@@ -207,5 +208,44 @@ describe('validateModule', () => {
 
     const errors = validateModule(broken);
     expect(errors.some((error) => error.toLowerCase().includes('svg'))).toBe(true);
+  });
+});
+
+describe('registered content integrity', () => {
+  it('keeps all registered Modules, Lessons, Paths, and Badges valid and uniquely identified', () => {
+    expect(MODULES.length).toBeGreaterThan(0);
+    expect(PATHS.length).toBeGreaterThan(0);
+
+    for (const module of MODULES) {
+      expect(validateModule(module)).toEqual([]);
+    }
+
+    const moduleIds = MODULES.map((module) => module.id);
+    expect(new Set(moduleIds).size).toBe(moduleIds.length);
+
+    const lessonIds = MODULES.flatMap((module) => module.lessons.map((lesson) => lesson.id));
+    expect(new Set(lessonIds).size).toBe(lessonIds.length);
+
+    const pathIds = PATHS.map((path) => path.id);
+    expect(new Set(pathIds).size).toBe(pathIds.length);
+
+    for (const path of PATHS) {
+      expect(path.id.trim().length).toBeGreaterThan(0);
+      expect(path.title.trim().length).toBeGreaterThan(0);
+      expect(path.description.trim().length).toBeGreaterThan(0);
+      expect(path.completionBadge.id.trim().length).toBeGreaterThan(0);
+      expect(path.completionBadge.name.trim().length).toBeGreaterThan(0);
+      expect(path.completionBadge.description.trim().length).toBeGreaterThan(0);
+      expect(path.moduleIds.length).toBeGreaterThan(0);
+      expect(new Set(path.moduleIds).size).toBe(path.moduleIds.length);
+      expect(isPathFullyResolved(path, MODULES)).toBe(true);
+    }
+
+    const badgeIds = [
+      FIRST_STEPS_BADGE_ID,
+      ...MODULES.map((module) => module.completionAward.badge.id),
+      ...PATHS.map((path) => path.completionBadge.id),
+    ];
+    expect(new Set(badgeIds).size).toBe(badgeIds.length);
   });
 });
