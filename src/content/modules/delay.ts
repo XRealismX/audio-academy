@@ -30,7 +30,7 @@ export const delayLesson: Lesson = {
     },
     {
       kind: 'paragraph',
-      text: 'Delay plays back one or more delayed copies of a signal at set intervals. Mix engineers place delay on sends or inserts in any DAW to create rhythmic call-and-response patterns, stereo ping-pong movement, or clean depth without washing out a dry vocal.',
+      text: 'Delay plays back one or more delayed copies of a signal at set intervals. Mix engineers place delay on sends or inserts — typically after EQ and dynamics — in any DAW to create rhythmic call-and-response patterns, stereo ping-pong movement, or clean depth without washing out a dry vocal.',
     },
     {
       kind: 'paragraph',

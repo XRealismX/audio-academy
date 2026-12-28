@@ -1,7 +1,6 @@
 import type { AudioService } from '../audioContext';
-import { createEffectController, type EffectController } from '../effectRunner';
+import { createEffectController, type EffectController, type GoalEvaluation } from '../effectRunner';
 import { createLoopingProceduralSource } from '../proceduralSources';
-import type { GoalEvaluation } from './eq';
 
 export interface FlangerParams {
   readonly rateHz: number;
@@ -89,7 +88,7 @@ export function createFlangerController(
         depthGain.gain.setValueAtTime(p.depthMs / 1000, now);
         feedbackGain.gain.setValueAtTime(p.feedback, now);
         wetBlend.gain.setValueAtTime(p.wetMix, now);
-        dryBlend.gain.setValueAtTime(1 - p.wetMix * 0.3, now);
+        dryBlend.gain.setValueAtTime(1 - p.wetMix, now);
       };
 
       applyParams(initialParams);

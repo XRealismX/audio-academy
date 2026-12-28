@@ -1,11 +1,10 @@
 import type { AudioService } from '../audioContext';
-import { createEffectController, type EffectController } from '../effectRunner';
+import { createEffectController, type EffectController, type GoalEvaluation } from '../effectRunner';
 import {
   createLoopingProceduralSource,
   createProceduralImpulseResponse,
   type ReverbPreset,
 } from '../proceduralSources';
-import type { GoalEvaluation } from './eq';
 
 export interface ReverbParams {
   readonly preset: ReverbPreset;
@@ -78,7 +77,7 @@ export function createReverbController(audioService: AudioService): EffectContro
         predelay.delayTime.setValueAtTime(Math.max(0, Math.min(0.2, p.predelayMs / 1000)), now);
         const wet = Math.max(0, Math.min(1, p.wetMix));
         wetBlend.gain.setValueAtTime(wet, now);
-        dryBlend.gain.setValueAtTime(1 - wet * 0.5, now);
+        dryBlend.gain.setValueAtTime(1 - wet, now);
 
         const irKey = `${p.preset}:${p.decaySeconds.toFixed(1)}:${p.roomSize.toFixed(2)}`;
         if (irKey !== lastIrKey) {

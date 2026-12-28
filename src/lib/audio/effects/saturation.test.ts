@@ -32,8 +32,10 @@ describe('Saturation transfer curves and controller', () => {
     await controller.start();
     expect(rig.waveShapers).toHaveLength(1);
     expect(rig.waveShapers[0].curve).not.toBeNull();
+    expect(rig.gains[0].connections).toContain(rig.waveShapers[0]);
 
     controller.setParams({ ...DEFAULT_SATURATION_PARAMS, drive: 3, mode: 'tube', wetMix: 0.45 });
+    expect(rig.gains[0].gain.value).toBe(3);
     controller.dispose();
     expect(rig.waveShapers[0].disconnect).toHaveBeenCalledTimes(1);
   });

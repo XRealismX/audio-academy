@@ -1,11 +1,10 @@
 import type { AudioService } from '../audioContext';
-import { createEffectController, type EffectController } from '../effectRunner';
+import { createEffectController, type EffectController, type GoalEvaluation } from '../effectRunner';
 import {
   DETUNED_MELODY_BPM,
   createDetunedVoiceSource,
   type DetunedVoiceSource,
 } from '../proceduralSources';
-import type { GoalEvaluation } from './eq';
 
 export type MusicalKey = 'C' | 'D' | 'G' | 'A';
 export type ScaleType = 'major' | 'minor';
@@ -126,8 +125,9 @@ export function evaluatePitchCorrectionGoal(params: PitchCorrectionParams): Goal
   };
 }
 
-// Slightly flat C Major melody (Hz) used to demonstrate scale snapping clearly
-const DETUNED_PHRASE_HZ = [254, 286, 321, 381, 340, 321] as const;
+// Slightly flat C Major melody (Hz: C4, D4, E4, B4, A4, G4 — each ~35-42c flat)
+// B4 (483 Hz) differentiates C Major (snaps to B4 = 493.88 Hz) from D Minor (snaps to Bb4 = 466.16 Hz)
+export const DETUNED_PHRASE_HZ = [256, 287, 322, 483, 430, 384] as const;
 const STEP_DURATION_MS = (60000 / DETUNED_MELODY_BPM) * 0.85;
 
 export interface PitchCorrectionController
@@ -144,7 +144,11 @@ export function createPitchCorrectionController(
   let currentOutputHz: number = DETUNED_PHRASE_HZ[0];
   let metrics: PitchCorrectionMetrics = {
     inputHz: DETUNED_PHRASE_HZ[0],
-    targetHz: 261.63,
+    targetHz: snapFrequencyToScale(
+      DETUNED_PHRASE_HZ[0],
+      DEFAULT_PITCH_CORRECTION_PARAMS.key,
+      DEFAULT_PITCH_CORRECTION_PARAMS.scale,
+    ),
     outputHz: DETUNED_PHRASE_HZ[0],
   };
 
@@ -196,7 +200,8 @@ export function createPitchCorrectionController(
       metrics = { inputHz, targetHz, outputHz: nextHz };
 
       if (activeVoice && activeCtx) {
-        activeVoice.setTargetPitchHz(nextHz, effectiveSpeed / 1000, activeCtx.currentTime);
+        // Apply immediate setValueAtTime because computeRetunedFrequency already performs the slew
+        activeVoice.setTargetPitchHz(nextHz, 0, activeCtx.currentTime);
       }
       return metrics;
     },

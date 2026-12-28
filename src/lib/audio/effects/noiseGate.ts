@@ -1,8 +1,7 @@
 import type { AnalyserNodeLike, AudioContextLike, AudioService, GainNodeLike } from '../audioContext';
-import { createEffectController, type EffectController } from '../effectRunner';
+import { createEffectController, type EffectController, type GoalEvaluation } from '../effectRunner';
 import { dbToLinear, linearToDb, MIN_DB } from '../levels';
 import { createLoopingProceduralSource } from '../proceduralSources';
-import type { GoalEvaluation } from './eq';
 
 export type GatePhase = 'closed' | 'open' | 'hold' | 'release';
 
@@ -38,6 +37,22 @@ export function createInitialGateState(rangeDb = -40): NoiseGateState {
   };
 }
 
+const FULL_RANGE_DB = Math.abs(MIN_DB);
+
+function stepRelease(
+  currentGainDb: number,
+  floorDb: number,
+  releaseMs: number,
+  dtMs: number,
+): { readonly phase: GatePhase; readonly gainDb: number } {
+  const step = releaseMs <= 0 ? FULL_RANGE_DB : (Math.abs(floorDb) * dtMs) / releaseMs;
+  const nextGain = Math.max(floorDb, currentGainDb - step);
+  if (nextGain <= floorDb + 0.01) {
+    return { phase: 'closed', gainDb: floorDb };
+  }
+  return { phase: 'release', gainDb: nextGain };
+}
+
 export function stepNoiseGateState(
   prev: NoiseGateState,
   inputDb: number,
@@ -45,7 +60,7 @@ export function stepNoiseGateState(
   dtMs: number,
 ): NoiseGateState {
   const safeDt = Math.max(0, dtMs);
-  const floorDb = Math.min(0, Math.max(-60, params.rangeDb));
+  const floorDb = Math.min(0, Math.max(MIN_DB, params.rangeDb));
   const above = inputDb >= params.thresholdDb;
 
   let phase: GatePhase = prev.phase;
@@ -55,7 +70,7 @@ export function stepNoiseGateState(
   if (above) {
     phase = 'open';
     holdElapsedMs = 0;
-    const attackStep = params.attackMs <= 0 ? 60 : (Math.abs(floorDb) * safeDt) / params.attackMs;
+    const attackStep = params.attackMs <= 0 ? FULL_RANGE_DB : (Math.abs(floorDb) * safeDt) / params.attackMs;
     gainDb = Math.min(0, gainDb + Math.max(attackStep, 0.5));
   } else if (prev.phase === 'open' || prev.phase === 'hold') {
     holdElapsedMs += safeDt;
@@ -63,23 +78,14 @@ export function stepNoiseGateState(
       phase = 'hold';
       gainDb = 0;
     } else {
-      phase = 'release';
-      const releaseStep =
-        params.releaseMs <= 0 ? 60 : (Math.abs(floorDb) * safeDt) / params.releaseMs;
-      gainDb = Math.max(floorDb, gainDb - releaseStep);
-      if (gainDb <= floorDb + 0.01) {
-        phase = 'closed';
-        gainDb = floorDb;
-      }
+      const released = stepRelease(gainDb, floorDb, params.releaseMs, safeDt);
+      phase = released.phase;
+      gainDb = released.gainDb;
     }
   } else if (prev.phase === 'release') {
-    const releaseStep =
-      params.releaseMs <= 0 ? 60 : (Math.abs(floorDb) * safeDt) / params.releaseMs;
-    gainDb = Math.max(floorDb, gainDb - releaseStep);
-    if (gainDb <= floorDb + 0.01) {
-      phase = 'closed';
-      gainDb = floorDb;
-    }
+    const released = stepRelease(gainDb, floorDb, params.releaseMs, safeDt);
+    phase = released.phase;
+    gainDb = released.gainDb;
   } else {
     phase = 'closed';
     gainDb = floorDb;

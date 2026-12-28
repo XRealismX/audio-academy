@@ -26,7 +26,7 @@ export const chorusLesson: Lesson = {
     },
     {
       kind: 'paragraph',
-      text: 'Chorus duplicates a signal, delays the copies by roughly 15–35 ms, gently modulates their timing (creating subtle pitch shifts), and mixes them back across the stereo field. Mix engineers use chorus on guitars, keys, synths, and backing vocals in any DAW to create lush width, thickness, and shimmer.',
+      text: 'Chorus duplicates a signal, delays the copies by roughly 15–35 ms, gently modulates their timing (creating subtle pitch shifts), and mixes them back across the stereo field. Mix engineers use chorus on guitars, keys, synths, and backing vocals — typically after EQ and compression — in any DAW to create lush width, thickness, and shimmer.',
     },
     {
       kind: 'paragraph',

@@ -1,10 +1,8 @@
 <script lang="ts">
   import { onDestroy, onMount, type Snippet } from 'svelte';
-  import type { EffectTransportController } from '../../lib/audio/effectRunner';
+  import type { EffectTransportController, FeedbackStatus } from '../../lib/audio/effectRunner';
   import { drawWaveformCanvas } from '../../lib/audio/waveform';
   import AnnotatedText from '../AnnotatedText.svelte';
-
-  export type FeedbackStatus = 'achieved' | 'adjust' | 'warning';
 
   interface Props {
     readonly title: string;
@@ -15,7 +13,7 @@
     readonly feedbackStatus: FeedbackStatus;
     readonly visual?: Snippet;
     readonly children?: Snippet;
-    readonly onFrame?: () => void;
+    readonly onFrame?: (dtMs: number) => void;
   }
 
   const FEEDBACK_STYLES: Record<FeedbackStatus, { label: string; className: string }> = {
@@ -50,16 +48,20 @@
   let audioError = $state<string | null>(null);
   let canvasEl = $state<HTMLCanvasElement | null>(null);
   let rafId: number | null = null;
+  let lastFrameTime = 0;
 
   let feedbackStyle = $derived(FEEDBACK_STYLES[feedbackStatus]);
 
   function startRenderLoop(): void {
     stopRenderLoop();
-    const tick = () => {
+    lastFrameTime = performance.now();
+    const tick = (now: number) => {
+      const dtMs = Math.max(0, Math.min(100, now - lastFrameTime));
+      lastFrameTime = now;
       if (canvasEl) {
         drawWaveformCanvas(canvasEl, controller.getWaveformSamples(), playing);
       }
-      onFrame?.();
+      onFrame?.(dtMs);
       if (playing) {
         rafId = requestAnimationFrame(tick);
       }
@@ -83,7 +85,6 @@
       if (canvasEl) {
         drawWaveformCanvas(canvasEl, controller.getWaveformSamples(), false);
       }
-      onFrame?.();
       return;
     }
 

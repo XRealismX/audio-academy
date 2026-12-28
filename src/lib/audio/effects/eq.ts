@@ -1,5 +1,5 @@
 import type { AudioService, BiquadFilterNodeLike } from '../audioContext';
-import { createEffectController, type EffectController } from '../effectRunner';
+import { createEffectController, type EffectController, type GoalEvaluation } from '../effectRunner';
 import { createLoopingProceduralSource } from '../proceduralSources';
 
 export interface EqParams {
@@ -82,11 +82,6 @@ export function previewEqCurveDb(
     out.push(Math.max(-18, Math.min(18, db)));
   }
   return out;
-}
-
-export interface GoalEvaluation {
-  readonly status: 'achieved' | 'adjust' | 'warning';
-  readonly message: string;
 }
 
 export function evaluateEqGoal(params: EqParams): GoalEvaluation {

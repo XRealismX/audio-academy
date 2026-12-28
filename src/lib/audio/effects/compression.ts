@@ -1,8 +1,7 @@
 import type { AudioService } from '../audioContext';
-import { createEffectController, type EffectController } from '../effectRunner';
+import { createEffectController, type EffectController, type GoalEvaluation } from '../effectRunner';
 import { dbToLinear } from '../levels';
 import { createLoopingProceduralSource } from '../proceduralSources';
-import type { GoalEvaluation } from './eq';
 
 export interface CompressionParams {
   readonly thresholdDb: number;

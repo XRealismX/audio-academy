@@ -1,7 +1,6 @@
 import type { AudioService } from '../audioContext';
-import { createEffectController, type EffectController } from '../effectRunner';
+import { createEffectController, type EffectController, type GoalEvaluation } from '../effectRunner';
 import { RHYTHMIC_GROOVE_BPM, createLoopingProceduralSource } from '../proceduralSources';
-import type { GoalEvaluation } from './eq';
 
 export type DelayDivision = 'slapback' | 'quarter' | 'eighth' | 'dotted-eighth';
 
@@ -138,7 +137,7 @@ export function createDelayController(audioService: AudioService): EffectControl
         fbL.gain.setValueAtTime(p.feedback, now);
         fbR.gain.setValueAtTime(p.pingPong ? p.feedback : 0, now);
         wetBlend.gain.setValueAtTime(p.wetMix, now);
-        dryBlend.gain.setValueAtTime(1 - p.wetMix * 0.35, now);
+        dryBlend.gain.setValueAtTime(1 - p.wetMix, now);
 
         if (p.pingPong !== currentPingPong) {
           currentPingPong = p.pingPong;

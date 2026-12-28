@@ -21,26 +21,19 @@
 
   let params = $state<ChorusParams>({ ...DEFAULT_CHORUS_PARAMS });
   let goal = $derived(evaluateChorusGoal(params));
-  let lfoPathL = $derived.by(() => {
+  function buildLfoPath(rateHz: number, depthMs: number, phaseOffset: number): string {
     const pts: string[] = [];
     for (let i = 0; i <= 48; i++) {
       const t = i / 48;
       const x = 30 + t * 540;
-      const y = 66 - Math.sin(t * Math.PI * 2 * Math.max(0.5, params.rateHz)) * (params.depthMs * 4.5);
+      const y = 66 - Math.sin(t * Math.PI * 2 * Math.max(0.5, rateHz) + phaseOffset) * (depthMs * 4.5);
       pts.push(`${i === 0 ? 'M' : 'L'}${x.toFixed(1)} ${y.toFixed(1)}`);
     }
     return pts.join(' ');
-  });
-  let lfoPathR = $derived.by(() => {
-    const pts: string[] = [];
-    for (let i = 0; i <= 48; i++) {
-      const t = i / 48;
-      const x = 30 + t * 540;
-      const y = 66 - Math.sin(t * Math.PI * 2 * Math.max(0.5, params.rateHz) + 1.4) * (params.depthMs * 4.5);
-      pts.push(`${i === 0 ? 'M' : 'L'}${x.toFixed(1)} ${y.toFixed(1)}`);
-    }
-    return pts.join(' ');
-  });
+  }
+
+  let lfoPathL = $derived(buildLfoPath(params.rateHz, params.depthMs, 0));
+  let lfoPathR = $derived(buildLfoPath(params.rateHz, params.depthMs, 1.4));
 
   function update<K extends keyof ChorusParams>(key: K, value: ChorusParams[K]): void {
     params = { ...params, [key]: value };

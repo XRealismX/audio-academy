@@ -25,16 +25,16 @@
   let params = $state<NoiseGateParams>({ ...DEFAULT_NOISE_GATE_PARAMS });
   let gateState = $state<NoiseGateState>(createInitialGateState(DEFAULT_NOISE_GATE_PARAMS.rangeDb));
   let goal = $derived(evaluateNoiseGateGoal(params));
-  let thresholdY = $derived(110 - ((params.thresholdDb - MIN_DB) / 60) * 90);
-  let levelY = $derived(110 - ((gateState.levelDb - MIN_DB) / 60) * 90);
+  let thresholdY = $derived(110 - ((params.thresholdDb - MIN_DB) / (0 - MIN_DB)) * 90);
+  let levelY = $derived(110 - ((gateState.levelDb - MIN_DB) / (0 - MIN_DB)) * 90);
 
   function update<K extends keyof NoiseGateParams>(key: K, value: NoiseGateParams[K]): void {
     params = { ...params, [key]: value };
     controller.setParams(params);
   }
 
-  function stepFrame(): void {
-    gateState = controller.stepEnvelope(16);
+  function stepFrame(dtMs: number): void {
+    gateState = controller.stepEnvelope(dtMs);
   }
 </script>
 

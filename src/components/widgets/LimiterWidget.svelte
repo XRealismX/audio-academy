@@ -24,7 +24,9 @@
   let reductionDb = $state(0);
   let peakDbfs = $state(MIN_DB);
   let goal = $derived(evaluateLimiterGoal(params));
-  let peakPercent = $derived(Math.min(100, Math.max(0, Math.round(((peakDbfs - MIN_DB) / 60) * 100))));
+  let peakPercent = $derived(
+    Math.min(100, Math.max(0, Math.round(((peakDbfs - MIN_DB) / (0 - MIN_DB)) * 100))),
+  );
   let reductionPercent = $derived(Math.min(100, Math.round((Math.abs(reductionDb) / 18) * 100)));
 
   function update<K extends keyof LimiterParams>(key: K, value: LimiterParams[K]): void {

@@ -162,11 +162,11 @@ export function createProceduralBuffer(
         break;
       }
       case 'noisy-guitar': {
-        // Two electric guitar chords separated by audible 60/120 Hz hum + hiss
+        // Two electric guitar chords separated by audible 60/120 Hz hum + hiss (~-33 dBFS RMS)
         const hum =
-          0.085 * Math.sin(2 * Math.PI * 60 * t) +
-          0.045 * Math.sin(2 * Math.PI * 120 * t) +
-          0.03 * noise;
+          0.028 * Math.sin(2 * Math.PI * 60 * t) +
+          0.015 * Math.sin(2 * Math.PI * 120 * t) +
+          0.01 * noise;
         let chord = 0;
         if (t >= 0.1 && t < 0.95) {
           const lt = t - 0.1;

@@ -2,10 +2,12 @@
   import { sharedAudioService, type AudioService } from '../../lib/audio/audioContext';
   import {
     DEFAULT_PITCH_CORRECTION_PARAMS,
+    DETUNED_PHRASE_HZ,
     MUSICAL_KEYS,
     SCALE_TYPES,
     createPitchCorrectionController,
     evaluatePitchCorrectionGoal,
+    snapFrequencyToScale,
     type MusicalKey,
     type PitchCorrectionMetrics,
     type PitchCorrectionParams,
@@ -28,14 +30,26 @@
   const controller = createPitchCorrectionController(audioService ?? sharedAudioService);
 
   let params = $state<PitchCorrectionParams>({ ...DEFAULT_PITCH_CORRECTION_PARAMS });
-  let metrics = $state<PitchCorrectionMetrics>({ inputHz: 254, targetHz: 261.63, outputHz: 254 });
+  let metrics = $state<PitchCorrectionMetrics>({
+    inputHz: DETUNED_PHRASE_HZ[0],
+    targetHz: snapFrequencyToScale(
+      DETUNED_PHRASE_HZ[0],
+      DEFAULT_PITCH_CORRECTION_PARAMS.key,
+      DEFAULT_PITCH_CORRECTION_PARAMS.scale,
+    ),
+    outputHz: DETUNED_PHRASE_HZ[0],
+  });
   let goal = $derived(evaluatePitchCorrectionGoal(params));
 
   let correctedPath = $derived.by(() => {
     const snap = params.mode === 'hard' || params.retuneSpeedMs <= 8;
-    return snap
-      ? 'M36 96 L150 96 L150 76 L290 76 L290 52 L430 52 L430 76 L564 76'
-      : 'M36 96 Q110 92, 150 82 Q210 74, 290 58 Q360 54, 430 72 Q500 76, 564 76';
+    if (snap) {
+      return 'M36 96 L150 96 L150 76 L290 76 L290 52 L430 52 L430 76 L564 76';
+    }
+    const softness = Math.min(1, params.retuneSpeedMs / 250);
+    const midLift = Math.round(76 + softness * 14);
+    const peakLift = Math.round(52 + softness * 14);
+    return `M36 96 Q110 ${midLift + 12}, 150 ${midLift} Q210 ${midLift - 6}, 290 ${peakLift} Q360 ${peakLift - 2}, 430 ${midLift - 4} Q500 ${midLift}, 564 76`;
   });
 
   function apply(next: PitchCorrectionParams): void {
@@ -43,8 +57,8 @@
     controller.setParams(params);
   }
 
-  function stepFrame(): void {
-    metrics = controller.stepPhrase(16);
+  function stepFrame(dtMs: number): void {
+    metrics = controller.stepPhrase(dtMs);
   }
 </script>
 
@@ -71,7 +85,7 @@
       <path d="M36 102 Q110 98, 150 84 Q210 80, 290 62 Q360 60, 430 82 Q500 84, 564 80" fill="none" stroke="#52525b" stroke-width="2" />
       <path d={correctedPath} fill="none" stroke="#fbbf24" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" />
       <text x="16" y="18" fill="#a1a1aa" font-size="10" font-family="ui-monospace, monospace">
-        {params.key} {params.scale} · Input {metrics.inputHz.toFixed(0)} Hz → Target {metrics.targetHz.toFixed(0)} Hz
+        {params.key} {params.scale} · In {metrics.inputHz.toFixed(0)} Hz → Out {metrics.outputHz.toFixed(0)} Hz (Target {metrics.targetHz.toFixed(0)} Hz)
       </text>
     </svg>
   {/snippet}
@@ -84,7 +98,7 @@
           id={keySelectId}
           value={params.key}
           onchange={(e) => apply({ ...params, key: (e.currentTarget as HTMLSelectElement).value as MusicalKey })}
-          class="rounded-md border border-zinc-700 bg-zinc-900 px-2.5 py-1.5 text-xs text-zinc-100"
+          class="rounded-md border border-zinc-700 bg-zinc-900 px-2.5 py-1.5 text-xs text-zinc-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-400"
         >
           {#each MUSICAL_KEYS as key (key)}
             <option value={key}>{key}</option>
@@ -98,7 +112,7 @@
           id={scaleSelectId}
           value={params.scale}
           onchange={(e) => apply({ ...params, scale: (e.currentTarget as HTMLSelectElement).value as ScaleType })}
-          class="rounded-md border border-zinc-700 bg-zinc-900 px-2.5 py-1.5 text-xs text-zinc-100"
+          class="rounded-md border border-zinc-700 bg-zinc-900 px-2.5 py-1.5 text-xs text-zinc-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-400"
         >
           {#each SCALE_TYPES as scale (scale)}
             <option value={scale}>{scale[0].toUpperCase() + scale.slice(1)}</option>
@@ -112,7 +126,7 @@
         type="button"
         onclick={() => apply({ ...params, mode: 'natural', retuneSpeedMs: Math.max(40, params.retuneSpeedMs) })}
         aria-pressed={params.mode === 'natural'}
-        class="rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors {params.mode === 'natural'
+        class="rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-400 {params.mode === 'natural'
           ? 'border-amber-400/70 bg-amber-400/15 text-amber-200'
           : 'border-zinc-700 bg-zinc-900 text-zinc-300 hover:border-zinc-500'}"
       >
@@ -122,7 +136,7 @@
         type="button"
         onclick={() => apply({ ...params, mode: 'hard', retuneSpeedMs: 0 })}
         aria-pressed={params.mode === 'hard'}
-        class="rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors {params.mode === 'hard'
+        class="rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-400 {params.mode === 'hard'
           ? 'border-amber-400/70 bg-amber-400/15 text-amber-200'
           : 'border-zinc-700 bg-zinc-900 text-zinc-300 hover:border-zinc-500'}"
       >

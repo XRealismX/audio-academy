@@ -53,6 +53,14 @@
   };
 
   let orderedModules = $derived(resolvePathModules(activePath, modules));
+  let unlockedByModuleId = $derived(
+    new Map<string, boolean>(
+      orderedModules.map((module) => [
+        module.id,
+        isModuleUnlockedInPath(activePath, modules, module.id, progress.completedLessonIds),
+      ]),
+    ),
+  );
   let orderedLessons = $derived(getOrderedPathLessons(activePath, modules));
   let lessonStates = $derived(
     new Map<string, LessonPathState>(
@@ -151,12 +159,7 @@
       {#each orderedModules as module, moduleIndex (module.id)}
         <section
           aria-labelledby="path-module-{module.id}"
-          class="space-y-3 rounded-xl border p-5 {isModuleUnlockedInPath(
-            activePath,
-            modules,
-            module.id,
-            progress.completedLessonIds,
-          )
+          class="space-y-3 rounded-xl border p-5 {unlockedByModuleId.get(module.id)
             ? 'border-zinc-800 bg-zinc-900/50'
             : 'border-zinc-800/70 bg-zinc-950/50 opacity-75'}"
         >
@@ -166,7 +169,7 @@
                 <p class="text-[11px] font-medium uppercase tracking-wider text-zinc-500">
                   Module {moduleIndex + 1}
                 </p>
-                {#if !isModuleUnlockedInPath(activePath, modules, module.id, progress.completedLessonIds)}
+                {#if !unlockedByModuleId.get(module.id)}
                   <span
                     class="rounded-full border border-zinc-700 bg-zinc-800/80 px-2 py-0.5 text-[10px] font-medium text-zinc-400"
                   >

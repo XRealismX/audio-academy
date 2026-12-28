@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { createFakeAudioRig } from '../testAudioFake';
 import {
   DEFAULT_PITCH_CORRECTION_PARAMS,
+  DETUNED_PHRASE_HZ,
   computeRetunedFrequency,
   createPitchCorrectionController,
   evaluatePitchCorrectionGoal,
@@ -9,11 +10,11 @@ import {
 } from './pitchCorrection';
 
 describe('Pitch Correction scale quantization and controller', () => {
-  it('snaps slightly flat notes to the nearest note in C Major and applies retune speed slew', () => {
-    // Slightly flat A4 (428 Hz) -> A4 (440 Hz) in C Major
-    expect(snapFrequencyToScale(428, 'C', 'major')).toBeCloseTo(440, 0.5);
-    // Slightly flat C4 (255 Hz) -> C4 (261.63 Hz) in C Major
-    expect(snapFrequencyToScale(255, 'C', 'major')).toBeCloseTo(261.63, 0.5);
+  it('snaps the detuned phrase accurately to C Major and distinguishes D Minor on B4 vs Bb4', () => {
+    const cMajor = DETUNED_PHRASE_HZ.map((hz) => Math.round(snapFrequencyToScale(hz, 'C', 'major')));
+    const dMinor = DETUNED_PHRASE_HZ.map((hz) => Math.round(snapFrequencyToScale(hz, 'D', 'minor')));
+    expect(cMajor).toEqual([262, 294, 330, 494, 440, 392]);
+    expect(dMinor).toEqual([262, 294, 330, 466, 440, 392]);
 
     // Instant retune snaps all the way immediately
     expect(computeRetunedFrequency(428, 440, 0, 16)).toBeCloseTo(440, 2);

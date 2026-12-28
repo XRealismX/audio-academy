@@ -11,6 +11,13 @@ import { audioSettingsStore, type MasterGainSource } from './settings.svelte';
 const SAFE_OUTPUT_GAIN = 0.25;
 const ANALYSER_FFT_SIZE = 2048;
 
+export type FeedbackStatus = 'achieved' | 'adjust' | 'warning';
+
+export interface GoalEvaluation {
+  readonly status: FeedbackStatus;
+  readonly message: string;
+}
+
 export interface EffectGraphHandle<TParams, TMetrics = Record<string, never>> {
   readonly dryOutput: AudioNodeLike;
   readonly wetOutput: AudioNodeLike;

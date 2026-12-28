@@ -28,7 +28,8 @@
 
   let decayPath = $derived.by(() => {
     const startX = 30 + (params.predelayMs / 100) * 90;
-    const tailLen = Math.min(440, 80 + params.decaySeconds * 90);
+    const roomScale = 0.6 + params.roomSize * 0.6;
+    const tailLen = Math.min(440, 70 + params.decaySeconds * roomScale * 85);
     const height = Math.max(18, params.wetMix * 84);
     const endX = startX + tailLen;
     const midX = startX + tailLen * 0.45;

@@ -1,7 +1,6 @@
 import type { AudioService } from '../audioContext';
-import { createEffectController, type EffectController } from '../effectRunner';
+import { createEffectController, type EffectController, type GoalEvaluation } from '../effectRunner';
 import { createLoopingProceduralSource } from '../proceduralSources';
-import type { GoalEvaluation } from './eq';
 
 export interface ChorusParams {
   readonly rateHz: number;
@@ -79,7 +78,7 @@ export function createChorusController(audioService: AudioService): EffectContro
         depthR.gain.setValueAtTime(depthSec, now);
         const wet = Math.max(0, Math.min(1, p.wetMix));
         wetBlend.gain.setValueAtTime(wet, now);
-        dryBlend.gain.setValueAtTime(1 - wet * 0.3, now);
+        dryBlend.gain.setValueAtTime(1 - wet, now);
       };
 
       applyParams(initialParams);

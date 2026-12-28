@@ -1,8 +1,7 @@
 import type { AudioService } from '../audioContext';
-import { createEffectController, type EffectController } from '../effectRunner';
+import { createEffectController, type EffectController, type GoalEvaluation } from '../effectRunner';
 import { dbToLinear } from '../levels';
 import { createLoopingProceduralSource } from '../proceduralSources';
-import type { GoalEvaluation } from './eq';
 
 export type SaturationMode = 'tape' | 'tube' | 'transistor';
 
@@ -87,31 +86,34 @@ export function createSaturationController(
     initialParams: DEFAULT_SATURATION_PARAMS,
     buildGraph(ctx, initialParams) {
       const source = createLoopingProceduralSource(ctx, 'thin-synth-bass');
+      const driveGain = ctx.createGain();
       const shaper = ctx.createWaveShaper();
       const makeupGain = ctx.createGain();
       const dryBlend = ctx.createGain();
       const wetBlend = ctx.createGain();
       const mixOut = ctx.createGain();
 
-      let lastKey = '';
+      let lastMode: SaturationMode | null = null;
       const applyParams = (p: SaturationParams) => {
         const now = ctx.currentTime;
-        const key = `${p.mode}:${p.drive.toFixed(1)}`;
-        if (key !== lastKey) {
-          lastKey = key;
-          shaper.curve = createSaturationCurve(p.mode, p.drive);
+        const safeDrive = Math.max(1, Math.min(10, p.drive));
+        driveGain.gain.setValueAtTime(safeDrive, now);
+        if (p.mode !== lastMode) {
+          lastMode = p.mode;
+          shaper.curve = createSaturationCurve(p.mode, 1.8);
         }
         makeupGain.gain.setValueAtTime(dbToLinear(p.makeupGainDb), now);
         const wet = Math.max(0, Math.min(1, p.wetMix));
         wetBlend.gain.setValueAtTime(wet, now);
-        dryBlend.gain.setValueAtTime(1 - wet * 0.5, now);
+        dryBlend.gain.setValueAtTime(1 - wet, now);
       };
 
       applyParams(initialParams);
 
       source.sourceNode.connect(dryBlend);
       dryBlend.connect(mixOut);
-      source.sourceNode.connect(shaper);
+      source.sourceNode.connect(driveGain);
+      driveGain.connect(shaper);
       shaper.connect(makeupGain);
       makeupGain.connect(wetBlend);
       wetBlend.connect(mixOut);
@@ -125,6 +127,7 @@ export function createSaturationController(
         },
         stop() {
           source.stop();
+          driveGain.disconnect();
           shaper.disconnect();
           makeupGain.disconnect();
           dryBlend.disconnect();

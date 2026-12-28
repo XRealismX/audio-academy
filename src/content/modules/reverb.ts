@@ -31,7 +31,7 @@ export const reverbLesson: Lesson = {
     },
     {
       kind: 'paragraph',
-      text: 'Predelay creates a short silent gap before reflections begin so the dry vocal hits first and stays intelligible. Decay time controls how long the tail rings out, room size adjusts perceived dimensions, diffusion controls reflection density, and wet/dry mix balances the direct sound against the room.',
+      text: 'Predelay creates a short silent gap before reflections begin so the dry vocal hits first and stays intelligible. Decay time controls how long the tail rings out, room size adjusts perceived dimensions, diffusion controls reflection density (shaped automatically by each room preset below), and wet/dry mix balances the direct sound against the room.',
     },
     {
       kind: 'diagram',

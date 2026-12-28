@@ -20,7 +20,9 @@ describe('Limiter DSP controller', () => {
     expect(controller.getMetrics()?.reductionDb).toBeCloseTo(-3.2, 1);
 
     controller.setParams({ driveDb: 4, ceilingDb: -1.0, releaseMs: 120 });
-    expect(rig.compressors[0].threshold.value).toBeCloseTo(-1.0, 2);
+    expect(rig.compressors[0].threshold.value).toBe(0);
+    // Drive gain (idx 0) and ceiling gain (idx 1) scale independently without double attenuation
+    expect(rig.gains[1].gain.value).toBeCloseTo(Math.pow(10, -1.0 / 20), 3);
 
     controller.dispose();
     expect(rig.compressors[0].disconnect).toHaveBeenCalledTimes(1);

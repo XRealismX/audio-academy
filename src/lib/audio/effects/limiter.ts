@@ -1,8 +1,7 @@
 import type { AudioService } from '../audioContext';
-import { createEffectController, type EffectController } from '../effectRunner';
-import { createHardClipCurve, dbToLinear } from '../levels';
+import { createEffectController, type EffectController, type GoalEvaluation } from '../effectRunner';
+import { createHardClipCurve, dbToLinear, MIN_DB } from '../levels';
 import { createLoopingProceduralSource } from '../proceduralSources';
-import type { GoalEvaluation } from './eq';
 
 export interface LimiterParams {
   readonly driveDb: number;
@@ -71,7 +70,8 @@ export function createLimiterController(
         const now = ctx.currentTime;
         const safeCeiling = Math.max(-12, Math.min(0, p.ceilingDb));
         driveGain.gain.setValueAtTime(dbToLinear(p.driveDb), now);
-        compressor.threshold.setValueAtTime(safeCeiling, now);
+        // Limit at 0 dBFS, then scale cleanly by ceilingDb once (avoiding double attenuation).
+        compressor.threshold.setValueAtTime(0, now);
         compressor.release.setValueAtTime(Math.max(0.02, p.releaseMs / 1000), now);
         ceilingGain.gain.setValueAtTime(dbToLinear(safeCeiling), now);
       };
@@ -93,7 +93,7 @@ export function createLimiterController(
         getMetrics() {
           return {
             reductionDb: Math.min(0, compressor.reduction),
-            peakDbfs: controllerRef?.getPeakDbfs() ?? -60,
+            peakDbfs: controllerRef?.getPeakDbfs() ?? MIN_DB,
           };
         },
         stop() {

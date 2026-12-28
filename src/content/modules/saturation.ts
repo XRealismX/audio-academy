@@ -26,7 +26,7 @@ export const saturationLesson: Lesson = {
     },
     {
       kind: 'paragraph',
-      text: 'Saturation adds gentle harmonic distortion and soft peak rounding reminiscent of analog tape, vacuum tubes, or transistor circuits. Mix engineers insert saturation on thin basses, vocals, buses, or the master in any DAW to add warmth, density, glue, and perceived loudness without heavy compression.',
+      text: 'Saturation adds gentle harmonic distortion and soft peak rounding reminiscent of analog tape, vacuum tubes, or transistor circuits. Mix engineers insert saturation on thin basses, vocals, buses, or the master — typically after gain staging and before heavy limiting — in any DAW to add warmth, density, glue, and perceived loudness without heavy compression.',
     },
     {
       kind: 'paragraph',
