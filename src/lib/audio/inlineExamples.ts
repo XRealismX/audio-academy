@@ -329,19 +329,31 @@ export function createInlineExampleController(
         }
         case 'noise-gate-hum': {
           const source = createLoopingProceduralSource(ctx, 'noisy-guitar');
-          const filter = ctx.createBiquadFilter();
-          filter.type = 'highpass';
-          const apply = (after: boolean) => filter.frequency.setValueAtTime(after ? 140 : 20, now());
+          const gate = ctx.createGain();
+          const lfo = ctx.createOscillator();
+          lfo.type = 'square';
+          lfo.frequency.setValueAtTime(0.5, now());
+          const lfoDepth = ctx.createGain();
+          const apply = (after: boolean) => {
+            gate.gain.setValueAtTime(after ? 0.52 : 1, now());
+            lfoDepth.gain.setValueAtTime(after ? 0.48 : 0, now());
+          };
           apply(initial.after);
-          source.sourceNode.connect(filter);
+          lfo.connect(lfoDepth);
+          lfoDepth.connect(gate.gain);
+          source.sourceNode.connect(gate);
+          lfo.start();
           source.start();
           return {
             dryOutput: source.sourceNode,
-            wetOutput: filter,
+            wetOutput: gate,
             updateParams: (next) => apply(next.after),
             stop() {
               source.stop();
-              filter.disconnect();
+              lfo.stop();
+              lfo.disconnect();
+              lfoDepth.disconnect();
+              gate.disconnect();
             },
           };
         }

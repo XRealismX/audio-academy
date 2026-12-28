@@ -38,7 +38,7 @@ export const flangerLesson: Lesson = {
     {
       kind: 'callout',
       title: 'Where it can go wrong',
-      text: 'When feedback is cranked too high? Comb peaks ring like harsh metallic sirens that fatigue the ear. In practice, flanger is a bold creative effect, not an everyday utility, reserve it for moments that deserve attention.',
+      text: 'When feedback is cranked too high, comb peaks ring like harsh metallic sirens that fatigue the ear. In practice, flanger is a bold creative effect rather than an everyday utility, so reserve it for moments that deserve attention.',
     },
     {
       kind: 'callout',

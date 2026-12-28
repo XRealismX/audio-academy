@@ -43,7 +43,7 @@ export const reverbLesson: Lesson = {
     {
       kind: 'callout',
       title: 'Where it can go wrong',
-      text: 'If you put a very long decay at high wet mix on a fast, wordy vocal? Syllables smear into one another and lose intelligibility. In practice, reverb tells the listener where the performance is happening, intimate small room up close versus a distant hall or church.',
+      text: 'If you put a very long decay at high wet mix on a fast, wordy vocal, syllables smear into one another and lose intelligibility. In practice, reverb tells the listener where the performance is happening: an intimate small room up close versus a distant hall or church.',
     },
     {
       kind: 'callout',

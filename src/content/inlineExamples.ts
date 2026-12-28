@@ -136,6 +136,9 @@ export const INLINE_EXAMPLE_BY_LESSON_ID: Readonly<
 export function attachLessonInlineExample(lesson: Lesson): Lesson {
   const example = INLINE_EXAMPLE_BY_LESSON_ID[lesson.id];
   if (!example) return lesson;
+  if (lesson.blocks && lesson.blocks.length > 0) {
+    return lesson;
+  }
   const idx = Math.min(2, lesson.explainer.length);
   return {
     ...lesson,

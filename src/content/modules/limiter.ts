@@ -41,7 +41,7 @@ export const limiterLesson: Lesson = {
     {
       kind: 'callout',
       title: 'Where it can go wrong',
-      text: 'If you push a limiter too hard on a dynamic mix? Pumping, flattened dynamics, and crunchy distortion take over quickly. In practice, a limiter protects against clipping and raises loudness only up to a point before it damages the music.',
+      text: 'If you push a limiter too hard on a dynamic mix, pumping, flattened dynamics, and crunchy distortion take over quickly. In practice, a limiter protects against clipping and raises loudness only up to a point before it damages the music.',
     },
     {
       kind: 'callout',

@@ -275,6 +275,42 @@ describe('validateModule', () => {
     expect(errors.some((e) => e.includes('tf-bad') && e.includes('missing'))).toBe(true);
     expect(errors.some((e) => e.includes('fib-bad') && e.includes('acceptedAnswers'))).toBe(true);
     expect(errors.some((e) => e.includes('chal-bad') && e.includes('feedback'))).toBe(true);
+    expect(errors.some((e) => e.includes('chal-bad') && e.includes('w-1'))).toBe(true);
+
+    const mismatchedOrderAndPartialTf: Module = {
+      ...validBaseModule,
+      lessons: [
+        {
+          ...validBaseModule.lessons[0],
+          knowledgeChecks: [
+            {
+              kind: 'ordering',
+              id: 'ord-mismatch',
+              prompt: 'Order items',
+              items: [
+                { id: 'a', label: 'A' },
+                { id: 'b', label: 'B' },
+              ],
+              correctOrder: ['a', 'c'],
+              correctFeedback: 'Good ordering across both items.',
+              incorrectFeedback: 'Try ordering both items carefully.',
+            },
+            {
+              kind: 'true-false',
+              id: 'tf-partial',
+              prompt: 'Is this true?',
+              isTrue: false,
+              correctionOptions: [{ id: 'c1', label: 'Fix 1', feedback: 'Helpful correction explanation.' }],
+              correctFeedback: 'Good catch on the false claim.',
+              incorrectFeedback: 'Think about why this statement is false.',
+            },
+          ],
+        },
+      ],
+    };
+    const extraErrors = validateModule(mismatchedOrderAndPartialTf);
+    expect(extraErrors.some((e) => e.includes('ord-mismatch'))).toBe(true);
+    expect(extraErrors.some((e) => e.includes('tf-partial'))).toBe(true);
 
     const badScenarioChallenge: Module = {
       ...validBaseModule,

@@ -14,6 +14,9 @@
   let { award, badgeDefinitions, onDismiss, autoDismissMs = 6000 }: Props = $props();
 
   let badgeById = $derived(new Map(badgeDefinitions.map((badge) => [badge.id, badge])));
+  let headingLabel = $derived(
+    award.newlyUnlockedBadges.length > 0 ? 'Milestone Unlocked' : 'Lesson Complete',
+  );
   let timerId: ReturnType<typeof setTimeout> | null = null;
 
   $effect(() => {
@@ -39,12 +42,12 @@
 <div
   role="status"
   aria-live="polite"
-  class="fixed bottom-6 right-6 z-50 w-full max-w-sm rounded-xl border border-amber-400/60 bg-zinc-900/95 p-4 shadow-2xl backdrop-blur transition-all motion-reduce:animate-none motion-reduce:transition-none"
+  class="toast-enter fixed bottom-6 right-6 z-50 w-full max-w-sm rounded-xl border border-amber-400/60 bg-zinc-900/95 p-4 shadow-2xl backdrop-blur transition-all motion-reduce:animate-none motion-reduce:transition-none"
 >
   <div class="flex items-start justify-between gap-3">
     <div class="space-y-1">
       <p class="text-[11px] font-semibold uppercase tracking-widest text-amber-400">
-        Lesson Complete
+        {headingLabel}
       </p>
       <p class="text-base font-semibold text-zinc-100">+{award.xpAwarded} XP earned</p>
     </div>
@@ -68,7 +71,7 @@
               Unlocked Badge: {badgeById.get(record.badgeId)?.name ?? record.badgeId}
             </p>
             {#if badgeById.get(record.badgeId)?.description}
-              <p class="truncate text-[11px] text-zinc-400">
+              <p class="text-[11px] leading-4 text-zinc-400">
                 {badgeById.get(record.badgeId)?.description}
               </p>
             {/if}
@@ -78,3 +81,20 @@
     </div>
   {/if}
 </div>
+
+<style>
+  @keyframes toast-pop {
+    from {
+      opacity: 0;
+      transform: translateY(8px) scale(0.98);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  .toast-enter {
+    animation: toast-pop 200ms ease-out;
+  }
+</style>

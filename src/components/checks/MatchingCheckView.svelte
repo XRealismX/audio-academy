@@ -11,7 +11,12 @@
   let { check, attempt, onSubmit }: Props = $props();
   const uid = $props.id();
   let selections = $state<Record<string, string>>({});
-  let answerOptions = $derived(check.pairs.map((p) => p.answer));
+  let answerOptions = $derived.by(() => {
+    const answers = check.pairs.map((p) => p.answer);
+    if (answers.length <= 1) return answers;
+    // Rotate deterministically so row i does not align 1:1 with option i
+    return [...answers.slice(1), answers[0]];
+  });
 
   $effect(() => {
     void check.id;

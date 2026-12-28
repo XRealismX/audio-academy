@@ -42,7 +42,7 @@ export const saturationLesson: Lesson = {
     {
       kind: 'callout',
       title: 'Where it can go wrong',
-      text: 'If you push drive too hard on a clean acoustic guitar? Warmth turns into fuzzy, harsh distortion that masks string clarity. In practice, subtle saturation helps thin instruments cut through dense mixes musically, often on small speakers too.',
+      text: 'If you push drive too hard on a clean acoustic guitar, warmth turns into fuzzy, harsh distortion that masks string clarity. In practice, subtle saturation helps thin instruments cut through dense mixes musically, often on small speakers too.',
     },
     {
       kind: 'callout',

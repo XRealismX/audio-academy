@@ -90,7 +90,7 @@ export const frequencyAndPitchLesson: Lesson = {
     {
       kind: 'callout',
       title: 'Pitch is logarithmic, not linear',
-      text: 'Human pitch perception scales by ratio, so moving up one octave always doubles the frequency. If you add +110 Hz to two different notes? Adding +110 Hz to 110 Hz doubles it to 220 Hz (a full octave jump), while adding +110 Hz to 880 Hz yields 990 Hz (just over two semitones). Because of this, EQ bands and musical pitch scales space frequencies logarithmically (by equal ratios or fractions of an octave), so sweeping a knob an equal distance across the scale sounds like a balanced shift in both low and high registers.',
+      text: 'Human pitch perception scales by ratio, so moving up one octave always doubles the frequency. Adding +110 Hz to 110 Hz doubles it to 220 Hz (a full octave jump), while adding +110 Hz to 880 Hz yields 990 Hz (just over two semitones). Because of this, EQ bands and musical pitch scales space frequencies logarithmically (by equal ratios or fractions of an octave), so sweeping a knob an equal distance across the scale sounds like a balanced shift in both low and high registers.',
     },
     {
       kind: 'diagram',

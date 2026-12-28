@@ -38,4 +38,17 @@ describe('createInlineExampleController', () => {
       expect(controller.isPlaying(), preset).toBe(false);
     }
   });
+
+  it('uses an LFO-modulated gain gate rather than a highpass filter for noise-gate-hum', async () => {
+    const rig = createFakeAudioRig();
+    const controller = createInlineExampleController(rig.audioService, 'noise-gate-hum');
+    await controller.start();
+
+    expect(rig.oscillators.length).toBeGreaterThanOrEqual(1);
+    expect(rig.oscillators[0].type).toBe('square');
+    controller.setParams({ after: true });
+    expect(rig.gains.some((g) => g.paramConnections.length > 0)).toBe(true);
+
+    controller.dispose();
+  });
 });

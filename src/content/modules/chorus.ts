@@ -42,7 +42,7 @@ export const chorusLesson: Lesson = {
     {
       kind: 'callout',
       title: 'Where it can go wrong',
-      text: 'When chorus depth is pushed too high on a lead vocal? Pitch swings wildly and sounds out of tune and seasick. In practice, chorus shines when making one voice feel like a group, keep it subtle on leads so focus stays locked on the melody.',
+      text: 'When chorus depth is pushed too high on a lead vocal, pitch swings wildly and sounds out of tune and seasick. In practice, chorus shines when making one voice feel like a group; keep it subtle on leads so focus stays locked on the melody.',
     },
     {
       kind: 'callout',

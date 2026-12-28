@@ -303,6 +303,22 @@ describe('extended Knowledge Check evaluators', () => {
     expect(evaluateFillInBlankCheck(fibNumeric, '-0.85').isCorrect).toBe(true);
     expect(evaluateFillInBlankCheck(fibNumeric, '-2.5').isCorrect).toBe(false);
     expect(evaluateFillInBlankCheck(fibNumeric, 'abc').isCorrect).toBe(false);
+
+    const fibZero: FillInBlankCheck = {
+      kind: 'fill-in-blank',
+      id: 'fib-zero',
+      prompt: 'Retune speed in ms?',
+      numericAnswer: { target: 0, tolerance: 2 },
+      unit: 'ms',
+      correctFeedback: 'Correct — 0 ms snaps instantly.',
+      incorrectFeedback: 'Enter a number near 0 ms.',
+    };
+    expect(evaluateFillInBlankCheck(fibZero, '0').isCorrect).toBe(true);
+    expect(evaluateFillInBlankCheck(fibZero, '0 ms').isCorrect).toBe(true);
+    expect(evaluateFillInBlankCheck(fibZero, 'abc').isCorrect).toBe(false);
+    expect(evaluateFillInBlankCheck(fibZero, 'ms').isCorrect).toBe(false);
+    expect(evaluateFillInBlankCheck(fibZero, '').isCorrect).toBe(false);
+    expect(evaluateFillInBlankCheck(fibZero, '10abc').isCorrect).toBe(false);
   });
 
   it('evaluates scenario and widget Applied Challenges and gates isLessonComplete', () => {

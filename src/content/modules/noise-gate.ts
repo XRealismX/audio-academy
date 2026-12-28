@@ -43,7 +43,7 @@ export const noiseGateLesson: Lesson = {
     {
       kind: 'callout',
       title: 'Where it can go wrong',
-      text: 'When release is set too fast on a gated vocal? The ends of words and breaths clip off abruptly, making the performance sound choppy and robotic. In practice, a well-tuned gate cleans up the silence between sounds so your whole mix feels tighter and quieter.',
+      text: 'When release is set too fast on a gated vocal, the ends of words and breaths clip off abruptly, making the performance sound choppy and robotic. In practice, a well-tuned gate cleans up the silence between sounds so your whole mix feels tighter and quieter.',
     },
     {
       kind: 'callout',

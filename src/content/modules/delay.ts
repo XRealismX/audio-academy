@@ -46,7 +46,7 @@ export const delayLesson: Lesson = {
     {
       kind: 'callout',
       title: 'Where it can go wrong',
-      text: 'When feedback creeps toward 100%? Echoes stop decaying and build into runaway, ever-louder chaos. In practice, delay serves two distinct musical roles, rhythmic energy locked tightly to tempo, or subtle spatial thickness via slapback.',
+      text: 'When feedback creeps toward 100%, echoes stop decaying and build into runaway, ever-louder chaos. In practice, delay serves two distinct musical roles: rhythmic energy locked tightly to tempo, or subtle spatial thickness via slapback.',
     },
     {
       kind: 'callout',

@@ -102,7 +102,12 @@
 
     <div class="space-y-2">
       <div class="flex items-center justify-between text-xs">
-        <label for={linearInputId} class="font-medium text-zinc-300">Linear Amplitude</label>
+        <label for={linearInputId} class="inline-flex items-center gap-1.5 font-medium text-zinc-300">
+          <span>Linear Amplitude</span>
+          {#if isDirty}
+            <span data-modified="true" class="h-1.5 w-1.5 rounded-full bg-amber-400" aria-hidden="true"></span>
+          {/if}
+        </label>
         <output for={linearInputId} class="font-mono text-sm font-semibold text-blue-400">
           {linearPercent}%
         </output>

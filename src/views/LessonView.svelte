@@ -23,6 +23,7 @@
   let lastAward = $state<LessonCompletionAward | null>(null);
   let menuOpen = $state(false);
   let menuContainerEl: HTMLElement | null = null;
+  let menuTriggerEl: HTMLButtonElement | null = null;
 
   let selectedLessonId = $derived(lessonId ?? internalLessonId);
   let activeLessonIndex = $derived(
@@ -97,10 +98,36 @@
     }
   }
 
+  function getMenuItems(): HTMLButtonElement[] {
+    if (!menuContainerEl) return [];
+    return [...menuContainerEl.querySelectorAll<HTMLButtonElement>('[role="menuitem"]')];
+  }
+
   function handleMenuKeydown(event: KeyboardEvent): void {
-    if (event.key === 'Escape' && menuOpen) {
+    if (!menuOpen) return;
+    if (event.key === 'Escape') {
       event.preventDefault();
       menuOpen = false;
+      menuTriggerEl?.focus();
+      return;
+    }
+    const items = getMenuItems();
+    if (items.length === 0) return;
+    const activeIndex = items.indexOf(document.activeElement as HTMLButtonElement);
+    if (event.key === 'ArrowDown') {
+      event.preventDefault();
+      const next = activeIndex < 0 ? 0 : (activeIndex + 1) % items.length;
+      items[next]?.focus();
+    } else if (event.key === 'ArrowUp') {
+      event.preventDefault();
+      const prev = activeIndex <= 0 ? items.length - 1 : activeIndex - 1;
+      items[prev]?.focus();
+    } else if (event.key === 'Home') {
+      event.preventDefault();
+      items[0]?.focus();
+    } else if (event.key === 'End') {
+      event.preventDefault();
+      items[items.length - 1]?.focus();
     }
   }
 
@@ -132,6 +159,7 @@
   >
     <div bind:this={menuContainerEl} class="relative shrink-0">
       <button
+        bind:this={menuTriggerEl}
         type="button"
         aria-haspopup="menu"
         aria-expanded={menuOpen}

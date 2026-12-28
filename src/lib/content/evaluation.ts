@@ -121,9 +121,15 @@ export function evaluateFillInBlankCheck(
 
   let isCorrect = false;
   if (check.numericAnswer) {
-    const numeric = Number(trimmed.replace(/[^\d.+-]/g, ''));
-    if (Number.isFinite(numeric)) {
-      isCorrect = Math.abs(numeric - check.numericAnswer.target) <= check.numericAnswer.tolerance;
+    const unitStripped = check.unit
+      ? trimmed.replace(new RegExp(`\\s*${check.unit.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i'), '').trim()
+      : trimmed;
+    const numericToken = unitStripped.match(/^[+-]?(?:\d+(?:\.\d+)?|\.\d+)$/);
+    if (numericToken) {
+      const numeric = Number(numericToken[0]);
+      if (Number.isFinite(numeric)) {
+        isCorrect = Math.abs(numeric - check.numericAnswer.target) <= check.numericAnswer.tolerance;
+      }
     }
   } else if (check.acceptedAnswers && check.acceptedAnswers.length > 0) {
     const normalized = trimmed.toLowerCase();

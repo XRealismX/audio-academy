@@ -71,7 +71,13 @@ export function validateModule(module: Module): readonly string[] {
         validateOptions(label, check.options, check.correctOptionId, errors);
       } else if (check.kind === 'ordering') {
         const ids = new Set(check.items.map((item) => item.id));
-        if (ids.size !== check.items.length || check.correctOrder.length !== check.items.length) {
+        const orderIds = new Set(check.correctOrder);
+        const orderMatchesItems =
+          ids.size === check.items.length &&
+          check.correctOrder.length === check.items.length &&
+          orderIds.size === check.correctOrder.length &&
+          check.correctOrder.every((id) => ids.has(id));
+        if (!orderMatchesItems) {
           errors.push(`${label} ordering items and correctOrder must match uniquely.`);
         }
         if (
@@ -98,7 +104,13 @@ export function validateModule(module: Module): readonly string[] {
         ) {
           errors.push(`${label} must include non-empty feedback.`);
         }
-        if (!check.isTrue && check.correctionOptions && check.correctCorrectionId) {
+        const hasOptions = check.correctionOptions !== undefined;
+        const hasCorrectId = check.correctCorrectionId !== undefined;
+        if (!check.isTrue && hasOptions !== hasCorrectId) {
+          errors.push(
+            `${label} correction must provide both correctionOptions and correctCorrectionId.`,
+          );
+        } else if (!check.isTrue && check.correctionOptions && check.correctCorrectionId) {
           validateOptions(
             `${label} correction`,
             check.correctionOptions,
@@ -126,6 +138,17 @@ export function validateModule(module: Module): readonly string[] {
       if (ch.kind === 'scenario') {
         validateOptions(`Applied Challenge "${ch.id}"`, ch.options, ch.correctOptionId, errors);
       } else {
+        const widgetIds = new Set(lesson.widgets.map((w) => w.id));
+        for (const block of getLessonBlocks(lesson)) {
+          if (block.kind === 'widget') {
+            widgetIds.add(block.widget.id);
+          }
+        }
+        if (!widgetIds.has(ch.widgetId)) {
+          errors.push(
+            `Applied Challenge "${ch.id}" widgetId "${ch.widgetId}" does not match any Widget in Lesson "${lesson.id}".`,
+          );
+        }
         if (ch.passFeedback.trim().length === 0 || ch.failFeedback.trim().length === 0) {
           errors.push(`Applied Challenge "${ch.id}" must include non-empty feedback.`);
         }

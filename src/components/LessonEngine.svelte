@@ -63,7 +63,13 @@
     challenge: AppliedChallengeAttempt | null;
   }>({ lessonId: '', entries: {}, challenge: null });
 
-  let widgetGoals = $state<Record<string, GoalEvaluation>>({});
+  let widgetGoalState = $state<{
+    lessonId: string;
+    goals: Record<string, GoalEvaluation>;
+  }>({ lessonId: '', goals: {} });
+  let widgetGoals = $derived(
+    widgetGoalState.lessonId === lesson.id ? widgetGoalState.goals : {},
+  );
 
   let displayedOptionsByCheckId = $derived.by(() => {
     const activeLessonId = lesson.id;
@@ -137,11 +143,15 @@
   }
 
   function handleWidgetGoal(widgetId: string, goal: GoalEvaluation): void {
-    const prev = widgetGoals[widgetId];
+    const currentGoals = widgetGoalState.lessonId === lesson.id ? widgetGoalState.goals : {};
+    const prev = currentGoals[widgetId];
     if (prev && prev.status === goal.status && prev.message === goal.message) {
       return;
     }
-    widgetGoals = { ...widgetGoals, [widgetId]: goal };
+    widgetGoalState = {
+      lessonId: lesson.id,
+      goals: { ...currentGoals, [widgetId]: goal },
+    };
   }
 
   function optionClasses(attempt: CheckAttemptResult | undefined, optionId: string): string {
@@ -321,81 +331,81 @@
           {/if}
         </fieldset>
       {/each}
+    </section>
+  {/if}
 
-      {#if lesson.appliedChallenge}
-        <section
-          aria-labelledby="applied-challenge-heading"
-          class="space-y-3 rounded-xl border border-amber-400/40 bg-amber-400/5 p-5"
-        >
-          <div class="space-y-1">
-            <p class="text-[11px] font-semibold uppercase tracking-widest text-amber-400">
-              Applied Challenge
-            </p>
-            <h3 id="applied-challenge-heading" class="text-base font-semibold text-zinc-100">
-              {lesson.appliedChallenge.title}
-            </h3>
-            <p class="text-sm text-zinc-300">{lesson.appliedChallenge.prompt}</p>
-          </div>
+  {#if lesson.appliedChallenge}
+    <section
+      aria-labelledby="applied-challenge-heading"
+      class="space-y-3 rounded-xl border border-amber-400/40 bg-amber-400/5 p-5"
+    >
+      <div class="space-y-1">
+        <p class="text-[11px] font-semibold uppercase tracking-widest text-amber-400">
+          Applied Challenge
+        </p>
+        <h3 id="applied-challenge-heading" class="text-base font-semibold text-zinc-100">
+          {lesson.appliedChallenge.title}
+        </h3>
+        <p class="text-sm text-zinc-300">{lesson.appliedChallenge.prompt}</p>
+      </div>
 
-          {#if lesson.appliedChallenge.kind === 'scenario'}
-            <p class="rounded-lg border border-zinc-800 bg-zinc-950/60 px-3.5 py-2.5 text-xs leading-5 text-zinc-300">
-              {lesson.appliedChallenge.scenario}
-            </p>
-            <div class="grid gap-2">
-              {#each lesson.appliedChallenge.options as option (option.id)}
-                <button
-                  type="button"
-                  onclick={() => recordAppliedChallenge(option.id)}
-                  aria-pressed={challengeAttempt?.selectedOptionId === option.id}
-                  class="rounded-lg border px-4 py-2.5 text-left text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-400 {challengeAttempt?.selectedOptionId ===
-                  option.id
-                    ? challengeAttempt.isCorrect
-                      ? 'border-emerald-500/70 bg-emerald-500/15 text-emerald-100'
-                      : 'border-red-500/70 bg-red-500/15 text-red-100'
-                    : 'border-zinc-700 bg-zinc-950/60 text-zinc-200 hover:border-zinc-500'}"
-                >
-                  {option.label}
-                </button>
-              {/each}
-            </div>
-          {:else}
-            <div class="flex flex-wrap items-center gap-3">
-              <button
-                type="button"
-                onclick={() => recordAppliedChallenge()}
-                class="rounded-lg border border-amber-400/60 bg-amber-400/15 px-4 py-2 text-xs font-semibold text-amber-200 transition-colors hover:bg-amber-400/25 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-400"
-              >
-                Verify settings
-              </button>
-              <span class="text-xs text-zinc-400">
-                Dial the Widget above to meet the goal, then click Verify settings.
-              </span>
-            </div>
-          {/if}
-
-          {#if challengeAttempt}
-            <p
-              role="status"
-              class="rounded-lg border px-3.5 py-2.5 text-sm {challengeAttempt.isCorrect
-                ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-200'
-                : 'border-red-500/40 bg-red-500/10 text-red-200'}"
+      {#if lesson.appliedChallenge.kind === 'scenario'}
+        <p class="rounded-lg border border-zinc-800 bg-zinc-950/60 px-3.5 py-2.5 text-xs leading-5 text-zinc-300">
+          {lesson.appliedChallenge.scenario}
+        </p>
+        <div class="grid gap-2">
+          {#each lesson.appliedChallenge.options as option (option.id)}
+            <button
+              type="button"
+              onclick={() => recordAppliedChallenge(option.id)}
+              aria-pressed={challengeAttempt?.selectedOptionId === option.id}
+              class="rounded-lg border px-4 py-2.5 text-left text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-400 {challengeAttempt?.selectedOptionId ===
+              option.id
+                ? challengeAttempt.isCorrect
+                  ? 'border-emerald-500/70 bg-emerald-500/15 text-emerald-100'
+                  : 'border-red-500/70 bg-red-500/15 text-red-100'
+                : 'border-zinc-700 bg-zinc-950/60 text-zinc-200 hover:border-zinc-500'}"
             >
-              {challengeAttempt.feedback}
-            </p>
-          {/if}
-        </section>
-      {/if}
-
-      {#if complete}
-        <div
-          role="status"
-          class="rounded-xl border border-emerald-500/50 bg-emerald-500/10 px-5 py-4 text-sm font-medium text-emerald-200"
-        >
-          Lesson complete — you passed every Knowledge Check{lesson.appliedChallenge
-            ? ' and the Applied Challenge'
-            : ''}.
+              {option.label}
+            </button>
+          {/each}
+        </div>
+      {:else}
+        <div class="flex flex-wrap items-center gap-3">
+          <button
+            type="button"
+            onclick={() => recordAppliedChallenge()}
+            class="rounded-lg border border-amber-400/60 bg-amber-400/15 px-4 py-2 text-xs font-semibold text-amber-200 transition-colors hover:bg-amber-400/25 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-400"
+          >
+            Verify settings
+          </button>
+          <span class="text-xs text-zinc-400">
+            Dial the Widget above to meet the goal, then click Verify settings.
+          </span>
         </div>
       {/if}
+
+      {#if challengeAttempt}
+        <p
+          role="status"
+          class="rounded-lg border px-3.5 py-2.5 text-sm {challengeAttempt.isCorrect
+            ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-200'
+            : 'border-red-500/40 bg-red-500/10 text-red-200'}"
+        >
+          {challengeAttempt.feedback}
+        </p>
+      {/if}
     </section>
+  {/if}
+
+  {#if complete}
+    <div
+      role="status"
+      class="rounded-xl border border-emerald-500/50 bg-emerald-500/10 px-5 py-4 text-sm font-medium text-emerald-200"
+    >
+      Lesson complete — you passed every Knowledge Check{lesson.appliedChallenge
+        ? ' and the Applied Challenge'
+        : ''}.
+    </div>
   {/if}
 </article>

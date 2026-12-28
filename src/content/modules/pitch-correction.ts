@@ -43,7 +43,7 @@ export const pitchCorrectionLesson: Lesson = {
     {
       kind: 'callout',
       title: 'Where it can go wrong',
-      text: 'When retune speed is set to instant/zero milliseconds? Even tiny natural vibrato disappears into robotic, stair-stepped pitch-snapping. In practice, pitch correction should support a performance, not erase human expression.',
+      text: 'When retune speed is set to instant/zero milliseconds, even tiny natural vibrato disappears into robotic, stair-stepped pitch-snapping. In practice, pitch correction should support a performance, not erase human expression.',
     },
     {
       kind: 'callout',

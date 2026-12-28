@@ -82,7 +82,7 @@ export const decibelsLesson: Lesson = {
     {
       kind: 'callout',
       title: 'What dBFS means',
-      text: 'In digital audio, dBFS stands for "decibels relative to digital full scale." The absolute ceiling is 0 dBFS, anything quieter is written as a negative number such as -24 dBFS or -6 dBFS. If you treat dB as a linear percentage and assume -6 dB removes only 6% of the signal? You actually cut linear amplitude roughly in half (about 50%), which throws off level matching and mix balance fast. Because negative dBFS readings follow the exact same ratios everywhere, you can compare levels consistently across any digital meter.',
+      text: 'In digital audio, dBFS stands for "decibels relative to digital full scale." The absolute ceiling is 0 dBFS, and anything quieter is written as a negative number such as -24 dBFS or -6 dBFS. If you treat dB as a linear percentage and assume -6 dB removes only 6% of the signal, you actually cut linear amplitude roughly in half (about 50%), which throws off level matching and mix balance fast. Because negative dBFS readings follow the exact same ratios everywhere, you can compare levels consistently across any digital meter.',
     },
     {
       kind: 'callout',

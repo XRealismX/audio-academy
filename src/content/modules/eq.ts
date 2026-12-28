@@ -44,7 +44,7 @@ export const eqLesson: Lesson = {
     {
       kind: 'callout',
       title: 'Where it can go wrong',
-      text: 'If you boost a narrow band by +12 dB on a harsh vocal? You create a piercing, fatiguing resonance that fights every other element. In practice, treat EQ as your primary tool for separation in a mix, favor cutting competing buildup before reaching for aggressive boosts.',
+      text: 'If you boost a narrow band by +12 dB on a harsh vocal, you create a piercing, fatiguing resonance that fights every other element. In practice, treat EQ as your primary tool for separation in a mix, and favor cutting competing buildup before reaching for aggressive boosts.',
     },
     {
       kind: 'callout',

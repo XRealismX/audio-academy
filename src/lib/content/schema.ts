@@ -169,21 +169,6 @@ export function isMultipleChoiceCheck(check: KnowledgeCheck): check is MultipleC
   return check.kind === undefined || check.kind === 'multiple-choice';
 }
 
-export function withInlineExample(
-  explainer: readonly ExplainerBlock[],
-  example: Omit<AudioExampleBlock, 'kind'>,
-  widgets: readonly WidgetSlot[],
-  insertAt = 2,
-): readonly LessonBlock[] {
-  const idx = Math.max(0, Math.min(explainer.length, insertAt));
-  return [
-    ...explainer.slice(0, idx),
-    { kind: 'audio-example', ...example },
-    ...explainer.slice(idx),
-    ...widgets.map((widget) => ({ kind: 'widget' as const, widget })),
-  ];
-}
-
 export interface BadgeDefinition {
   readonly id: string;
   readonly name: string;

@@ -43,7 +43,7 @@ export const compressionLesson: Lesson = {
     {
       kind: 'callout',
       title: 'Where it can go wrong',
-      text: 'When attack is set too fast on a drum bus? The compressor clamps the very start of every hit, dulling the punch and flattening transients. In practice, compression shapes the feel, energy, and groove of a track, not just its volume meter.',
+      text: 'When attack is set too fast on a drum bus, the compressor clamps the very start of every hit, dulling the punch and flattening transients. In practice, compression shapes the feel, energy, and groove of a track, not just its volume meter.',
     },
     {
       kind: 'callout',
