@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { MODULES, PATHS } from '../../content';
 import { gainAndDecibelsModule } from '../../content/modules/gain-and-decibels';
 import {
+  amplitudeAndLoudnessLesson,
   frequencyAndPitchLesson,
   waveformsAndTimbreLesson,
   whatIsSoundModule,
@@ -248,7 +249,7 @@ describe('registered content integrity', () => {
 });
 
 function expectLessonAlignedWithFramework(lesson: Lesson): void {
-  expect(lesson.explainer.length, `${lesson.id}: explainer empty`).toBeGreaterThanOrEqual(4);
+  expect(lesson.explainer.length, `${lesson.id}: explainer too short`).toBeGreaterThanOrEqual(4);
   expect(lesson.explainer[0].kind, `${lesson.id}: must open with prior-knowledge callout`).toBe(
     'callout',
   );
@@ -270,7 +271,11 @@ function expectLessonAlignedWithFramework(lesson: Lesson): void {
 
 describe('Learning Design Framework alignment', () => {
   it('aligns completed Lessons with framework blocks and feedback standards', () => {
-    const alignedLessons = [frequencyAndPitchLesson, waveformsAndTimbreLesson];
+    const alignedLessons = [
+      frequencyAndPitchLesson,
+      waveformsAndTimbreLesson,
+      amplitudeAndLoudnessLesson,
+    ];
     for (const lesson of alignedLessons) {
       expectLessonAlignedWithFramework(lesson);
     }

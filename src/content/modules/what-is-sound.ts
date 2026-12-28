@@ -274,8 +274,13 @@ export const amplitudeAndLoudnessLesson: Lesson = {
     'Connect wave height (amplitude) to perceived loudness while keeping frequency and pitch unchanged.',
   explainer: [
     {
+      kind: 'callout',
+      title: 'Think first: taller waves at the same pitch',
+      text: 'Before reading the terms below, picture a sine wave growing twice as tall while its left-to-right cycle count stays completely fixed. Predict what changes in the sound: does it get higher in pitch, louder, or buzzier?',
+    },
+    {
       kind: 'paragraph',
-      text: 'While frequency counts how fast a wave repeats left-to-right, amplitude measures how far the wave rises above and drops below its resting centerline. Greater peak displacement moves more air pressure and generally sounds louder to our ears.',
+      text: 'While frequency counts how fast a wave repeats left-to-right, amplitude measures how far the wave rises above and drops below its resting centerline. Listeners and mix engineers work with amplitude on any waveform at any frequency whenever adjusting volume without changing tuning or tone: greater peak displacement moves more air pressure and generally sounds louder — not higher or buzzier.',
     },
     {
       kind: 'diagram',
@@ -287,7 +292,12 @@ export const amplitudeAndLoudnessLesson: Lesson = {
     {
       kind: 'callout',
       title: 'Amplitude vs. perceived loudness',
-      text: 'Our ears do not perceive amplitude linearly — small changes at quiet levels can feel dramatic, and large changes near high levels feel smaller. Decibels (dB) measure level changes in a way that matches human hearing.',
+      text: 'Our ears do not perceive amplitude linearly — small changes at quiet levels can feel dramatic, and large changes near high levels feel smaller, which is why decibels (dB) are used to match human hearing. What if you double wave height instead of doubling frequency? Doubling height increases loudness at the exact same pitch, whereas doubling frequency raises pitch by one octave without making the wave taller. Controlling amplitude per source lets you balance a mix cleanly without shifting tuning or waveform timbre.',
+    },
+    {
+      kind: 'callout',
+      title: 'Pause & reflect',
+      text: 'As you slide the Amplitude & Loudness Control below from quiet to loud, notice how the wave grows taller while the spacing between cycles stays locked. Next time you hear a bright sawtooth or deep bass line get quieter, ask yourself whether its peak height shrank or its cycle rate slowed down.',
     },
   ],
   widgets: [
