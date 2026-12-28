@@ -1,17 +1,36 @@
 <script lang="ts">
   import { untrack } from 'svelte';
+  import type { GoalEvaluation } from '../lib/audio/effectRunner';
   import {
     countPassedChecks,
+    createPassedAppliedChallengeAttempt,
     createPassedAttempts,
-    evaluateKnowledgeCheck,
+    evaluateAppliedChallenge,
+    evaluateFillInBlankCheck,
+    evaluateMatchingCheck,
+    evaluateMultipleChoice,
+    evaluateOrderingCheck,
+    evaluateTrueFalseCheck,
     isLessonComplete,
     shuffleKnowledgeCheckOptions,
+    type AppliedChallengeAttempt,
     type CheckAttemptResult,
   } from '../lib/content/evaluation';
   import { setLessonAnnotationContext } from '../lib/content/lessonContext';
-  import type { KnowledgeCheck, KnowledgeCheckOption, Lesson } from '../lib/content/schema';
+  import {
+    isMultipleChoiceCheck,
+    type KnowledgeCheckOption,
+    type Lesson,
+    type MultipleChoiceCheck,
+    type ScenarioCheck,
+  } from '../lib/content/schema';
   import AnnotatedText from './AnnotatedText.svelte';
+  import FillInBlankCheckView from './checks/FillInBlankCheckView.svelte';
+  import MatchingCheckView from './checks/MatchingCheckView.svelte';
+  import OrderingCheckView from './checks/OrderingCheckView.svelte';
+  import TrueFalseCheckView from './checks/TrueFalseCheckView.svelte';
   import StubWidget from './StubWidget.svelte';
+  import InlineAudioExample from './widgets/InlineAudioExample.svelte';
 
   interface Props {
     readonly lesson: Lesson;
@@ -37,10 +56,20 @@
       activeTooltipState = tooltip ? { lessonId: lesson.id, tooltip } : null;
     },
   });
+
   let attemptState = $state<{
     lessonId: string;
     entries: Record<string, CheckAttemptResult>;
-  }>({ lessonId: '', entries: {} });
+    challenge: AppliedChallengeAttempt | null;
+  }>({ lessonId: '', entries: {}, challenge: null });
+
+  let widgetGoalState = $state<{
+    lessonId: string;
+    goals: Record<string, GoalEvaluation>;
+  }>({ lessonId: '', goals: {} });
+  let widgetGoals = $derived(
+    widgetGoalState.lessonId === lesson.id ? widgetGoalState.goals : {},
+  );
 
   let displayedOptionsByCheckId = $derived.by(() => {
     const activeLessonId = lesson.id;
@@ -51,13 +80,17 @@
       }
       const byCheckId: Record<string, readonly KnowledgeCheckOption[]> = {};
       for (const check of lesson.knowledgeChecks) {
-        byCheckId[check.id] = shuffleKnowledgeCheckOptions(check.options, rng);
+        if (isMultipleChoiceCheck(check) || check.kind === 'scenario') {
+          byCheckId[check.id] = shuffleKnowledgeCheckOptions(check.options, rng);
+        }
       }
       return byCheckId;
     });
   });
 
-  function getDisplayedOptions(check: KnowledgeCheck): readonly KnowledgeCheckOption[] {
+  function getDisplayedOptions(
+    check: MultipleChoiceCheck | ScenarioCheck,
+  ): readonly KnowledgeCheckOption[] {
     return displayedOptionsByCheckId[check.id] ?? check.options;
   }
 
@@ -68,19 +101,57 @@
         ? createPassedAttempts(lesson)
         : {},
   );
+  let challengeAttempt = $derived(
+    attemptState.lessonId === lesson.id
+      ? attemptState.challenge
+      : completed && lesson.appliedChallenge
+        ? createPassedAppliedChallengeAttempt(lesson.appliedChallenge)
+        : null,
+  );
   let passedCount = $derived(countPassedChecks(lesson, attempts));
-  let complete = $derived(isLessonComplete(lesson, attempts));
+  let complete = $derived(isLessonComplete(lesson, attempts, challengeAttempt));
 
-  function handleSelectOption(check: KnowledgeCheck, optionId: string) {
-    const currentAttempts = attempts;
-    const wasComplete = isLessonComplete(lesson, currentAttempts);
-    const result = evaluateKnowledgeCheck(check, optionId);
-    const nextEntries = { ...currentAttempts, [check.id]: result };
-    attemptState = { lessonId: lesson.id, entries: nextEntries };
+  function recordCheckAttempt(result: CheckAttemptResult): void {
+    const currentEntries = attempts;
+    const currentChallenge = challengeAttempt;
+    const wasComplete = isLessonComplete(lesson, currentEntries, currentChallenge);
+    const nextEntries = { ...currentEntries, [result.checkId]: result };
+    attemptState = { lessonId: lesson.id, entries: nextEntries, challenge: currentChallenge };
 
-    if (!wasComplete && isLessonComplete(lesson, nextEntries)) {
+    if (!wasComplete && isLessonComplete(lesson, nextEntries, currentChallenge)) {
       onComplete?.(lesson);
     }
+  }
+
+  function recordAppliedChallenge(selectedOptionId?: string): void {
+    if (!lesson.appliedChallenge) return;
+    const currentEntries = attempts;
+    const currentChallenge = challengeAttempt;
+    const wasComplete = isLessonComplete(lesson, currentEntries, currentChallenge);
+    const result = evaluateAppliedChallenge(lesson.appliedChallenge, {
+      selectedOptionId,
+      widgetGoal:
+        lesson.appliedChallenge.kind === 'widget'
+          ? widgetGoals[lesson.appliedChallenge.widgetId]
+          : undefined,
+    });
+    attemptState = { lessonId: lesson.id, entries: currentEntries, challenge: result };
+
+    if (!wasComplete && isLessonComplete(lesson, currentEntries, result)) {
+      onComplete?.(lesson);
+    }
+  }
+
+  function handleWidgetGoal(widgetId: string, goal: GoalEvaluation): void {
+    const currentGoals = widgetGoalState.lessonId === lesson.id ? widgetGoalState.goals : {};
+    const prev = currentGoals[widgetId];
+    if (prev && prev.status === goal.status && prev.message === goal.message) {
+      return;
+    }
+    widgetGoalState = {
+      lessonId: lesson.id,
+      goals: { ...currentGoals, [widgetId]: goal },
+    };
   }
 
   function optionClasses(attempt: CheckAttemptResult | undefined, optionId: string): string {
@@ -100,10 +171,9 @@
     <p class="text-sm leading-relaxed text-zinc-400">{lesson.summary}</p>
   </header>
 
-  {#if lesson.explainer.length > 0}
-    <section aria-labelledby="explainer-heading" class="space-y-5">
-      <h2 id="explainer-heading" class="text-lg font-semibold text-zinc-100">Explainer</h2>
-      {#each lesson.explainer as block, index (index)}
+  {#if lesson.blocks && lesson.blocks.length > 0}
+    <section aria-label="Lesson content" class="space-y-6">
+      {#each lesson.blocks as block, index (index)}
         {#if block.kind === 'paragraph'}
           <p class="text-sm leading-7 text-zinc-300"><AnnotatedText text={block.text} /></p>
         {:else if block.kind === 'callout'}
@@ -122,22 +192,71 @@
             </div>
             <figcaption class="text-xs leading-5 text-zinc-400">{block.caption}</figcaption>
           </figure>
+        {:else if block.kind === 'audio-example'}
+          <InlineAudioExample
+            title={block.title}
+            caption={block.caption}
+            preset={block.preset}
+            beforeLabel={block.beforeLabel}
+            afterLabel={block.afterLabel}
+          />
+        {:else if block.kind === 'widget'}
+          {#if block.widget.component}
+            <block.widget.component
+              title={block.widget.title}
+              description={block.widget.description}
+              onGoalChange={(goal) => handleWidgetGoal(block.widget.id, goal)}
+            />
+          {:else}
+            <StubWidget title={block.widget.title} description={block.widget.description} />
+          {/if}
         {/if}
       {/each}
     </section>
-  {/if}
+  {:else}
+    {#if lesson.explainer.length > 0}
+      <section aria-labelledby="explainer-heading" class="space-y-5">
+        <h2 id="explainer-heading" class="text-lg font-semibold text-zinc-100">Explainer</h2>
+        {#each lesson.explainer as block, index (index)}
+          {#if block.kind === 'paragraph'}
+            <p class="text-sm leading-7 text-zinc-300"><AnnotatedText text={block.text} /></p>
+          {:else if block.kind === 'callout'}
+            <div class="rounded-xl border border-amber-500/30 bg-amber-500/5 p-5">
+              <h3 class="text-sm font-semibold text-amber-300">{block.title}</h3>
+              <p class="mt-1.5 text-sm leading-6 text-zinc-300">
+                <AnnotatedText text={block.text} />
+              </p>
+            </div>
+          {:else if block.kind === 'diagram'}
+            <figure class="space-y-2.5 rounded-xl border border-zinc-800 bg-zinc-900/60 p-4">
+              <div class="text-xs font-medium uppercase tracking-wide text-zinc-400">{block.title}</div>
+              <div class="overflow-hidden rounded-lg">
+                <!-- Inline SVG authored in typed TS content modules (ADR 0003) -->
+                {@html block.svg}
+              </div>
+              <figcaption class="text-xs leading-5 text-zinc-400">{block.caption}</figcaption>
+            </figure>
+          {/if}
+        {/each}
+      </section>
+    {/if}
 
-  {#if lesson.widgets.length > 0}
-    <section aria-labelledby="widgets-heading" class="space-y-4">
-      <h2 id="widgets-heading" class="text-lg font-semibold text-zinc-100">Interactive Widgets</h2>
-      {#each lesson.widgets as slot (slot.id)}
-        {#if slot.component}
-          <slot.component title={slot.title} description={slot.description} />
-        {:else}
-          <StubWidget title={slot.title} description={slot.description} />
-        {/if}
-      {/each}
-    </section>
+    {#if lesson.widgets.length > 0}
+      <section aria-labelledby="widgets-heading" class="space-y-4">
+        <h2 id="widgets-heading" class="text-lg font-semibold text-zinc-100">Interactive Widgets</h2>
+        {#each lesson.widgets as slot (slot.id)}
+          {#if slot.component}
+            <slot.component
+              title={slot.title}
+              description={slot.description}
+              onGoalChange={(goal) => handleWidgetGoal(slot.id, goal)}
+            />
+          {:else}
+            <StubWidget title={slot.title} description={slot.description} />
+          {/if}
+        {/each}
+      </section>
+    {/if}
   {/if}
 
   {#if lesson.knowledgeChecks.length > 0}
@@ -152,42 +271,141 @@
       {#each lesson.knowledgeChecks as check (check.id)}
         <fieldset class="space-y-3 rounded-xl border border-zinc-800 bg-zinc-900/60 p-5">
           <legend class="px-1 text-sm font-medium text-zinc-100">{check.prompt}</legend>
-          <div class="grid gap-2">
-            {#each getDisplayedOptions(check) as option (option.id)}
-              <button
-                type="button"
-                onclick={() => handleSelectOption(check, option.id)}
-                aria-pressed={attempts[check.id]?.selectedOptionId === option.id}
-                class="rounded-lg border px-4 py-2.5 text-left text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-400 {optionClasses(
-                  attempts[check.id],
-                  option.id,
-                )}"
+
+          {#if isMultipleChoiceCheck(check) || check.kind === 'scenario'}
+            {#if check.kind === 'scenario'}
+              <p class="rounded-lg border border-zinc-800 bg-zinc-950/60 px-3.5 py-2.5 text-xs leading-5 text-zinc-300">
+                {check.scenario}
+              </p>
+            {/if}
+            <div class="grid gap-2">
+              {#each getDisplayedOptions(check) as option (option.id)}
+                <button
+                  type="button"
+                  onclick={() => recordCheckAttempt(evaluateMultipleChoice(check, option.id))}
+                  aria-pressed={attempts[check.id]?.selectedOptionId === option.id}
+                  class="rounded-lg border px-4 py-2.5 text-left text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-400 {optionClasses(
+                    attempts[check.id],
+                    option.id,
+                  )}"
+                >
+                  {option.label}
+                </button>
+              {/each}
+            </div>
+            {#if attempts[check.id]}
+              <p
+                role="status"
+                class="rounded-lg border px-3.5 py-2.5 text-sm {attempts[check.id].isCorrect
+                  ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-200'
+                  : 'border-red-500/40 bg-red-500/10 text-red-200'}"
               >
-                {option.label}
-              </button>
-            {/each}
-          </div>
-          {#if attempts[check.id]}
-            <p
-              role="status"
-              class="rounded-lg border px-3.5 py-2.5 text-sm {attempts[check.id].isCorrect
-                ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-200'
-                : 'border-red-500/40 bg-red-500/10 text-red-200'}"
-            >
-              {attempts[check.id].feedback}
-            </p>
+                {attempts[check.id].feedback}
+              </p>
+            {/if}
+          {:else if check.kind === 'ordering'}
+            <OrderingCheckView
+              {check}
+              attempt={attempts[check.id]}
+              onSubmit={(order) => recordCheckAttempt(evaluateOrderingCheck(check, order))}
+            />
+          {:else if check.kind === 'matching'}
+            <MatchingCheckView
+              {check}
+              attempt={attempts[check.id]}
+              onSubmit={(pairs) => recordCheckAttempt(evaluateMatchingCheck(check, pairs))}
+            />
+          {:else if check.kind === 'true-false'}
+            <TrueFalseCheckView
+              {check}
+              attempt={attempts[check.id]}
+              onSubmit={(value, correctionId) =>
+                recordCheckAttempt(evaluateTrueFalseCheck(check, value, correctionId))}
+            />
+          {:else if check.kind === 'fill-in-blank'}
+            <FillInBlankCheckView
+              {check}
+              attempt={attempts[check.id]}
+              onSubmit={(raw) => recordCheckAttempt(evaluateFillInBlankCheck(check, raw))}
+            />
           {/if}
         </fieldset>
       {/each}
+    </section>
+  {/if}
 
-      {#if complete}
-        <div
-          role="status"
-          class="rounded-xl border border-emerald-500/50 bg-emerald-500/10 px-5 py-4 text-sm font-medium text-emerald-200"
-        >
-          Lesson complete — you passed every Knowledge Check.
+  {#if lesson.appliedChallenge}
+    <section
+      aria-labelledby="applied-challenge-heading"
+      class="space-y-3 rounded-xl border border-amber-400/40 bg-amber-400/5 p-5"
+    >
+      <div class="space-y-1">
+        <p class="text-[11px] font-semibold uppercase tracking-widest text-amber-400">
+          Applied Challenge
+        </p>
+        <h3 id="applied-challenge-heading" class="text-base font-semibold text-zinc-100">
+          {lesson.appliedChallenge.title}
+        </h3>
+        <p class="text-sm text-zinc-300">{lesson.appliedChallenge.prompt}</p>
+      </div>
+
+      {#if lesson.appliedChallenge.kind === 'scenario'}
+        <p class="rounded-lg border border-zinc-800 bg-zinc-950/60 px-3.5 py-2.5 text-xs leading-5 text-zinc-300">
+          {lesson.appliedChallenge.scenario}
+        </p>
+        <div class="grid gap-2">
+          {#each lesson.appliedChallenge.options as option (option.id)}
+            <button
+              type="button"
+              onclick={() => recordAppliedChallenge(option.id)}
+              aria-pressed={challengeAttempt?.selectedOptionId === option.id}
+              class="rounded-lg border px-4 py-2.5 text-left text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-400 {challengeAttempt?.selectedOptionId ===
+              option.id
+                ? challengeAttempt.isCorrect
+                  ? 'border-emerald-500/70 bg-emerald-500/15 text-emerald-100'
+                  : 'border-red-500/70 bg-red-500/15 text-red-100'
+                : 'border-zinc-700 bg-zinc-950/60 text-zinc-200 hover:border-zinc-500'}"
+            >
+              {option.label}
+            </button>
+          {/each}
+        </div>
+      {:else}
+        <div class="flex flex-wrap items-center gap-3">
+          <button
+            type="button"
+            onclick={() => recordAppliedChallenge()}
+            class="rounded-lg border border-amber-400/60 bg-amber-400/15 px-4 py-2 text-xs font-semibold text-amber-200 transition-colors hover:bg-amber-400/25 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-400"
+          >
+            Verify settings
+          </button>
+          <span class="text-xs text-zinc-400">
+            Dial the Widget above to meet the goal, then click Verify settings.
+          </span>
         </div>
       {/if}
+
+      {#if challengeAttempt}
+        <p
+          role="status"
+          class="rounded-lg border px-3.5 py-2.5 text-sm {challengeAttempt.isCorrect
+            ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-200'
+            : 'border-red-500/40 bg-red-500/10 text-red-200'}"
+        >
+          {challengeAttempt.feedback}
+        </p>
+      {/if}
     </section>
+  {/if}
+
+  {#if complete}
+    <div
+      role="status"
+      class="rounded-xl border border-emerald-500/50 bg-emerald-500/10 px-5 py-4 text-sm font-medium text-emerald-200"
+    >
+      Lesson complete — you passed every Knowledge Check{lesson.appliedChallenge
+        ? ' and the Applied Challenge'
+        : ''}.
+    </div>
   {/if}
 </article>

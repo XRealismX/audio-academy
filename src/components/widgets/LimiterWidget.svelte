@@ -15,12 +15,13 @@
     readonly audioService?: AudioService;
   }
 
-  let { title, description, audioService }: Props = $props();
+  let { title, description, audioService, onGoalChange }: Props = $props();
 
   // svelte-ignore state_referenced_locally
   const controller = createLimiterController(audioService ?? sharedAudioService);
 
   let params = $state<LimiterParams>({ ...DEFAULT_LIMITER_PARAMS });
+  let isDirty = $derived(JSON.stringify(params) !== JSON.stringify(DEFAULT_LIMITER_PARAMS));
   let reductionDb = $state(0);
   let peakDbfs = $state(MIN_DB);
   let goal = $derived(evaluateLimiterGoal(params));
@@ -31,6 +32,11 @@
 
   function update<K extends keyof LimiterParams>(key: K, value: LimiterParams[K]): void {
     params = { ...params, [key]: value };
+    controller.setParams(params);
+  }
+
+  function resetAll(): void {
+    params = { ...DEFAULT_LIMITER_PARAMS };
     controller.setParams(params);
   }
 
@@ -45,6 +51,9 @@
   {title}
   {description}
   {controller}
+  {isDirty}
+  onReset={resetAll}
+  {onGoalChange}
   prompt="Limit the master mini-mix to -1.0 dBFS and add gentle input drive so overall loudness rises without pumping or distortion."
   feedback={goal.message}
   feedbackStatus={goal.status}
@@ -96,6 +105,7 @@
     <DawKnobSlider
       label="Input Drive"
       value={params.driveDb}
+      defaultValue={DEFAULT_LIMITER_PARAMS.driveDb}
       min={0}
       max={12}
       step={0.5}
@@ -105,6 +115,7 @@
     <DawKnobSlider
       label="Ceiling"
       value={params.ceilingDb}
+      defaultValue={DEFAULT_LIMITER_PARAMS.ceilingDb}
       min={-6}
       max={0}
       step={0.2}
@@ -114,6 +125,7 @@
     <DawKnobSlider
       label="Release"
       value={params.releaseMs}
+      defaultValue={DEFAULT_LIMITER_PARAMS.releaseMs}
       min={20}
       max={300}
       step={10}

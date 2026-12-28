@@ -20,7 +20,7 @@ export const limiterLesson: Lesson = {
   explainer: [
     {
       kind: 'callout',
-      title: 'Think first: sudden loud crash cymbal',
+      title: 'Picture this: Sudden loud crash cymbal',
       text: 'A drummer hits an unexpected, very loud crash on a master bus approaching 0 dBFS. Predict what a limiter does to that single sharp peak.',
     },
     {
@@ -40,12 +40,12 @@ export const limiterLesson: Lesson = {
     },
     {
       kind: 'callout',
-      title: 'What-if & why it matters',
-      text: 'What if you push a limiter too hard on a dynamic mix? Pumping, flattened dynamics, and crunchy distortion take over quickly. So what / now what: a limiter protects against clipping and raises loudness only up to a point before it damages the music.',
+      title: 'Where it can go wrong',
+      text: 'If you push a limiter too hard on a dynamic mix, pumping, flattened dynamics, and crunchy distortion take over quickly. In practice, a limiter protects against clipping and raises loudness only up to a point before it damages the music.',
     },
     {
       kind: 'callout',
-      title: 'Pause & reflect',
+      title: 'Listening note',
       text: 'Toggle Bypass (Dry/Wet) to compare the unlimited and limited master mini-mix below. Which sounds louder, and what punch or breathing space did you give up to get that loudness?',
     },
   ],
@@ -110,25 +110,27 @@ export const limiterLesson: Lesson = {
       correctOptionId: 'pumping-distortion',
     },
     {
+      kind: 'scenario',
       id: 'limiter-transfer-vs-compressor',
-      prompt:
-        'How does a master-bus limiter differ in typical role from gentle 3:1 channel compression?',
+      prompt: 'How should you split responsibilities between channel compression and a master limiter?',
+      scenario:
+        'A dynamic indie mix has a bouncy drum bus and a vocal with uneven phrases, plus one loud crash cymbal spike approaching 0 dBFS on the master bus.',
       options: [
         {
           id: 'ceiling-guard-vs-shaping',
-          label: 'Gentle compression shapes groove and tone on a track; a limiter acts as a strict final peak safety net on the bus',
+          label: 'Use gentle compression on tracks for groove and place a brick-wall limiter last to catch the master peak',
           feedback:
             'Correct — channel compressors sculpt feel earlier in the chain, while limiters protect the ceiling last.',
         },
         {
           id: 'limiter-before-eq',
-          label: 'A limiter should always be placed first before gain staging and EQ',
+          label: 'Place the limiter first before gain staging and EQ on every channel',
           feedback:
             'Not quite — limiters belong at the end of the chain after balance, EQ, and dynamics are already sorted.',
         },
         {
           id: 'identical-ratios',
-          label: 'Limiters always use lower ratios than gentle channel compressors',
+          label: 'Use a gentle 1.5:1 ratio on the limiter so peaks still cross 0 dBFS freely',
           feedback:
             'Not quite — limiters use very high ratios (often 10:1 to brick-wall) specifically to catch stray peaks firmly.',
         },
@@ -136,6 +138,17 @@ export const limiterLesson: Lesson = {
       correctOptionId: 'ceiling-guard-vs-shaping',
     },
   ],
+  appliedChallenge: {
+    kind: 'widget',
+    id: 'limiter-widget-challenge',
+    title: 'Protect the master ceiling live',
+    prompt:
+      'Set Ceiling between -0.8 and -2.5 dBFS and raise Input Drive gently (+2 to +6.5 dB) in the Master Brick-Wall Limiter above without over-limiting, then verify.',
+    widgetId: 'limiter-master-rack',
+    passFeedback:
+      'Verified — loud crash peaks stay safely below the ceiling while dynamics stay punchy.',
+    failFeedback: 'Adjust ceiling or ease input drive so peaks stay controlled without pumping.',
+  },
 };
 
 export const limiterModule: Module = {

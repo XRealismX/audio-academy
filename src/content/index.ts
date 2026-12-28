@@ -1,4 +1,5 @@
 import type { Lesson, Module, Path } from '../lib/content/schema';
+import { attachLessonInlineExample } from './inlineExamples';
 import { chorusModule } from './modules/chorus';
 import { compressionModule } from './modules/compression';
 import { delayModule } from './modules/delay';
@@ -14,7 +15,7 @@ import { whatIsSoundModule } from './modules/what-is-sound';
 import { audioEffectsPath } from './paths/audio-effects';
 import { foundationsPath } from './paths/foundations';
 
-export const MODULES: readonly Module[] = [
+const RAW_MODULES: readonly Module[] = [
   whatIsSoundModule,
   gainAndDecibelsModule,
   eqModule,
@@ -28,6 +29,11 @@ export const MODULES: readonly Module[] = [
   limiterModule,
   pitchCorrectionModule,
 ];
+
+export const MODULES: readonly Module[] = RAW_MODULES.map((module) => ({
+  ...module,
+  lessons: module.lessons.map(attachLessonInlineExample),
+}));
 
 export const ALL_LESSONS: readonly Lesson[] = MODULES.flatMap((module) => module.lessons);
 

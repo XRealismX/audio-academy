@@ -52,6 +52,7 @@ describe('ProfileView and Lesson completion integration', () => {
     // Lesson 1: Frequency & Pitch -> +60 XP + First Steps
     await fireEvent.click(screen.getByRole('button', { name: /how many full vibration cycles/i }));
     await fireEvent.click(screen.getByRole('button', { name: /it rises by one octave/i }));
+    await fireEvent.click(screen.getByRole('button', { name: /^660 Hz$/i }));
     await waitFor(() => {
       expect(screen.getByText(/\+60 XP/i)).toBeInTheDocument();
       expect(screen.getByText(/First Steps/i)).toBeInTheDocument();
@@ -63,6 +64,7 @@ describe('ProfileView and Lesson completion integration', () => {
     await fireEvent.click(within(topNav).getByRole('button', { name: /Waveforms & Timbre/i }));
     await fireEvent.click(screen.getByRole('button', { name: /fundamental with no added overtones/i }));
     await fireEvent.click(screen.getByRole('button', { name: /strong harmonic overtones/i }));
+    await fireEvent.click(screen.getByRole('button', { name: /pure sine wave at 110 Hz/i }));
     await waitFor(() => {
       expect(progress.xp).toBe(120);
     });
@@ -72,6 +74,7 @@ describe('ProfileView and Lesson completion integration', () => {
     await fireEvent.click(within(topNav).getByRole('button', { name: /Amplitude & Loudness/i }));
     await fireEvent.click(screen.getByRole('button', { name: /peak displacement from the centerline/i }));
     await fireEvent.click(screen.getByRole('button', { name: /higher amplitude and louder playback/i }));
+    await fireEvent.click(screen.getByRole('button', { name: /noticeably louder while pitch and sawtooth timbre stay unchanged/i }));
     await waitFor(() => {
       expect(screen.getByText(/\+160 XP/i)).toBeInTheDocument();
       expect(screen.getByText(/Sound Foundations/i)).toBeInTheDocument();
@@ -101,9 +104,11 @@ describe('ProfileView and Lesson completion integration', () => {
     const lessonRender = render(LessonView, { props: { progress } });
 
     const topNav = screen.getByRole('navigation', { name: /module lessons/i });
-    await fireEvent.click(within(topNav).getByRole('button', { name: /Decibels/i }));
+    await fireEvent.click(within(topNav).getByRole('button', { name: /What is Sound\?/i }));
+    await fireEvent.click(screen.getByRole('menuitem', { name: /Gain & Decibels/i }));
     await fireEvent.click(screen.getByRole('button', { name: /roughly doubles or halves linear amplitude/i }));
     await fireEvent.click(screen.getByRole('button', { name: /decibels relative to digital full scale/i }));
+    await fireEvent.click(screen.getByRole('button', { name: /About 0\.25/i }));
     await waitFor(() => {
       expect(progress.xp).toBe(60);
     });
@@ -112,6 +117,7 @@ describe('ProfileView and Lesson completion integration', () => {
     await fireEvent.click(within(topNav).getByRole('button', { name: /Gain Staging/i }));
     await fireEvent.click(screen.getByRole('button', { name: /noise floor and digital clipping/i }));
     await fireEvent.click(screen.getByRole('button', { name: /headroom for processing and sudden transient peaks/i }));
+    await fireEvent.click(screen.getByRole('button', { name: /Apply \+12 dB to \+18 dB of input trim/i }));
     await waitFor(() => {
       expect(progress.xp).toBe(120);
     });
@@ -119,6 +125,7 @@ describe('ProfileView and Lesson completion integration', () => {
     await fireEvent.click(within(topNav).getByRole('button', { name: /Clipping & Headroom/i }));
     await fireEvent.click(screen.getByRole('button', { name: /peaks are flattened at 0 dBFS/i }));
     await fireEvent.click(screen.getByRole('button', { name: /distance between the highest peak and 0 dBFS/i }));
+    await fireEvent.click(screen.getByRole('button', { name: /Takes A \(9 dB headroom\) and B \(3 dB headroom\) are clean/i }));
     await waitFor(() => {
       expect(screen.getByText(/\+160 XP/i)).toBeInTheDocument();
       expect(screen.getByText(/Level Headed/i)).toBeInTheDocument();
@@ -152,6 +159,7 @@ describe('ProfileView and Lesson completion integration', () => {
     const firstRender = render(LessonView, { props: { progress: initialProgress } });
     await fireEvent.click(screen.getByRole('button', { name: /how many full vibration cycles/i }));
     await fireEvent.click(screen.getByRole('button', { name: /it rises by one octave/i }));
+    await fireEvent.click(screen.getByRole('button', { name: /^660 Hz$/i }));
     await waitFor(() => {
       expect(initialProgress.xp).toBe(60);
     });

@@ -65,7 +65,7 @@ export const decibelsLesson: Lesson = {
   explainer: [
     {
       kind: 'callout',
-      title: 'Think first: halving a linear amplitude slider',
+      title: 'Picture this: Halving a linear amplitude slider',
       text: 'Before reading the scale below, picture pulling a linear amplitude slider from 1.00 down to 0.50. Predict what that move should read on a decibel meter.',
     },
     {
@@ -82,12 +82,12 @@ export const decibelsLesson: Lesson = {
     {
       kind: 'callout',
       title: 'What dBFS means',
-      text: 'In digital audio, dBFS stands for "decibels relative to digital full scale." The absolute ceiling is 0 dBFS — anything quieter is written as a negative number such as -24 dBFS or -6 dBFS. What if you treat dB as a linear percentage and assume -6 dB removes only 6% of the signal? You actually cut linear amplitude roughly in half (about 50%), which throws off level matching and mix balance fast. Because negative dBFS readings follow the exact same ratios everywhere, you can compare levels consistently across any digital meter.',
+      text: 'In digital audio, dBFS stands for "decibels relative to digital full scale." The absolute ceiling is 0 dBFS, and anything quieter is written as a negative number such as -24 dBFS or -6 dBFS. If you treat dB as a linear percentage and assume -6 dB removes only 6% of the signal, you actually cut linear amplitude roughly in half (about 50%), which throws off level matching and mix balance fast. Because negative dBFS readings follow the exact same ratios everywhere, you can compare levels consistently across any digital meter.',
     },
     {
       kind: 'callout',
-      title: 'Pause & reflect',
-      text: 'In the Decibel Scale Explorer below, slide Linear Amplitude from its starting 50% up to 100% and back down to 25% while watching the decibel readout: what surprised you most about how differently the two scales moved? For a fresh check on a value not shown above, estimate what fraction of linear amplitude -18 dBFS represents and how many dB remain below 0 dBFS — then dial the Decibels (dBFS) slider to -18.0 dB to verify your intuition.',
+      title: 'Listening note',
+      text: 'In the Decibel Scale Explorer below, slide Linear Amplitude from its starting 50% up to 100% and back down to 25% while watching the decibel readout: what surprised you most about how differently the two scales moved? For a fresh check on a value not shown above, estimate what fraction of linear amplitude -18 dBFS represents and how many dB remain below 0 dBFS, then dial the Decibels (dBFS) slider to -18.0 dB to verify your intuition.',
     },
   ],
   widgets: [
@@ -107,17 +107,17 @@ export const decibelsLesson: Lesson = {
         {
           id: 'double-or-halve',
           label: 'It roughly doubles or halves linear amplitude',
-          feedback: 'Correct — +6 dB roughly doubles amplitude (×2) and -6 dB roughly halves it (×0.5).',
+          feedback: 'Correct: +6 dB roughly doubles amplitude (×2) and -6 dB roughly halves it (×0.5).',
         },
         {
           id: 'one-octave',
           label: 'It shifts pitch by one octave',
-          feedback: 'Not quite — octaves come from doubling frequency (Hz), not changing dB level.',
+          feedback: 'Not quite: octaves come from doubling frequency (Hz), not changing dB level.',
         },
         {
           id: 'ten-percent',
           label: 'It changes amplitude by exactly 6%',
-          feedback: 'Not quite — dB is logarithmic, so -6 dB cuts amplitude to about 50%, not 94%.',
+          feedback: 'Not quite: dB is logarithmic, so -6 dB cuts amplitude to about 50%, not 94%.',
         },
       ],
       correctOptionId: 'double-or-halve',
@@ -129,7 +129,7 @@ export const decibelsLesson: Lesson = {
         {
           id: 'full-scale',
           label: 'Decibels relative to digital full scale (0 dBFS ceiling)',
-          feedback: 'Correct — 0 dBFS is the highest clean sample value a digital system can represent.',
+          feedback: 'Correct: 0 dBFS is the highest clean sample value a digital system can represent.',
         },
         {
           id: 'frequency-shift',
@@ -147,6 +147,35 @@ export const decibelsLesson: Lesson = {
       correctOptionId: 'full-scale',
     },
   ],
+  appliedChallenge: {
+    kind: 'scenario',
+    id: 'db-ratio-estimate-challenge',
+    title: 'Estimate a -12 dB drop',
+    prompt: 'Choose the linear amplitude remaining after cutting a 1.00 signal by -12 dB.',
+    scenario:
+      'You are level-matching a backing track down by -12 dB relative to a full-scale 1.00 test tone to sit comfortably behind a lead vocal.',
+    options: [
+      {
+        id: 'quarter-amp',
+        label: 'About 0.25 (one quarter of the original linear amplitude)',
+        feedback:
+          'Exactly right — two -6 dB halvings equal -12 dB, reducing amplitude to 0.5 × 0.5 = 0.25.',
+      },
+      {
+        id: 'eighty-eight',
+        label: 'About 0.88 (only 12% lower than full scale)',
+        feedback:
+          'Not quite — decibels are logarithmic ratios, not percentages; -12 dB cuts far more than 12%.',
+      },
+      {
+        id: 'silent-zero',
+        label: '0.00 (completely muted)',
+        feedback:
+          'Not quite — 0.00 corresponds to -∞ dBFS; -12 dB is still clearly audible at roughly 25% amplitude.',
+      },
+    ],
+    correctOptionId: 'quarter-amp',
+  },
 };
 
 export const gainStagingLesson: Lesson = {
@@ -157,12 +186,12 @@ export const gainStagingLesson: Lesson = {
   explainer: [
     {
       kind: 'callout',
-      title: 'Think first: too quiet versus too loud',
+      title: 'Picture this: Too quiet versus too loud',
       text: 'Before reading the meter guide below, imagine sending a vocal recording into a chain of audio processors. Predict what goes wrong when that input signal enters far too quietly compared with when it enters far too loud.',
     },
     {
       kind: 'paragraph',
-      text: 'Gain staging is how mix engineers keep signal levels healthy at every input and output across any DAW, mixer, plugin chain, or hardware path. Before adding EQ, volume-leveling compression, or harmonic saturation — and between each stage afterward — engineers adjust input and output trim so average levels sit around -18 dBFS to -12 dBFS. Send a signal too quietly and background noise rises relative to the audio; send it too loud and sudden brief spikes (transient peaks) crash into the 0 dBFS ceiling.',
+      text: 'Gain staging is how mix engineers keep signal levels healthy at every input and output across any DAW, mixer, plugin chain, or hardware path. Before adding EQ, volume-leveling compression, or harmonic saturation, and between each stage afterward, engineers adjust input and output trim so average levels sit around -18 dBFS to -12 dBFS. Send a signal too quietly and background noise rises relative to the audio; send it too loud and sudden brief spikes (transient peaks) crash into the 0 dBFS ceiling.',
     },
     {
       kind: 'diagram',
@@ -178,8 +207,8 @@ export const gainStagingLesson: Lesson = {
     },
     {
       kind: 'callout',
-      title: 'Pause & reflect',
-      text: 'As you sweep Gain Trim in the Gain Staging Meter below from its starting +6.0 dB (-12.0 dBFS) up to +12.0 dB and +18.0 dB, compare the too-loud side of your opening prediction with the Healthy, Hot, and Clipping zones (this meter focuses on upper headroom and clipping rather than simulating a noise floor): which meter clue told you headroom was intact before clipping began? For a fresh check outside the diagram, suppose a bass recording enters a two-stage chain at -30 dBFS before an EQ and a compressor — roughly how much trim brings it into the -18 to -12 dBFS target, and what should you check leaving the EQ before it feeds the compressor?',
+      title: 'Listening note',
+      text: 'As you sweep Gain Trim in the Gain Staging Meter below from its starting +6.0 dB (-12.0 dBFS) up to +12.0 dB and +18.0 dB, compare the too-loud side of your opening prediction with the Healthy, Hot, and Clipping zones (this meter focuses on upper headroom and clipping rather than simulating a noise floor): which meter clue told you headroom was intact before clipping began? For a fresh check outside the diagram, suppose a bass recording enters a two-stage chain at -30 dBFS before an EQ and a compressor, roughly how much trim brings it into the -18 to -12 dBFS target, and what should you check leaving the EQ before it feeds the compressor?',
     },
   ],
   widgets: [
@@ -199,7 +228,7 @@ export const gainStagingLesson: Lesson = {
         {
           id: 'floor-and-ceiling',
           label: 'The noise floor and digital clipping at 0 dBFS',
-          feedback: 'Correct — healthy levels stay cleanly above noise while leaving room below the ceiling.',
+          feedback: 'Correct: healthy levels stay cleanly above noise while leaving room below the ceiling.',
         },
         {
           id: 'bass-and-treble',
@@ -223,7 +252,7 @@ export const gainStagingLesson: Lesson = {
         {
           id: 'headroom-room',
           label: 'It preserves headroom for processing and sudden transient peaks',
-          feedback: 'Correct — leaving headroom prevents accidental clipping when peaks or effects add level.',
+          feedback: 'Correct: leaving headroom prevents accidental clipping when peaks or effects add level.',
         },
         {
           id: 'raises-pitch',
@@ -241,6 +270,35 @@ export const gainStagingLesson: Lesson = {
       correctOptionId: 'headroom-room',
     },
   ],
+  appliedChallenge: {
+    kind: 'scenario',
+    id: 'gain-staging-trim-challenge',
+    title: 'Trim a quiet bass into the nominal zone',
+    prompt: 'Select the input trim adjustment that lands the bass cleanly in the -18 to -12 dBFS window.',
+    scenario:
+      'A recorded bass guitar enters your channel strip averaging around -30 dBFS before heading into an EQ and compressor.',
+    options: [
+      {
+        id: 'trim-plus-12-18',
+        label: 'Apply +12 dB to +18 dB of input trim so it averages -18 to -12 dBFS',
+        feedback:
+          'Spot on — bringing the source up into the healthy nominal range gives both the EQ and compressor consistent headroom.',
+      },
+      {
+        id: 'trim-plus-30',
+        label: 'Boost +30 dB so the average rides right at 0 dBFS',
+        feedback:
+          'Not quite — averaging at 0 dBFS leaves zero headroom for transient peaks or processing boosts.',
+      },
+      {
+        id: 'trim-minus-12',
+        label: 'Cut another -12 dB down to -42 dBFS before processing',
+        feedback:
+          'Not quite — dropping further toward the noise floor reduces signal clarity and forces excessive makeup gain later.',
+      },
+    ],
+    correctOptionId: 'trim-plus-12-18',
+  },
 };
 
 export const clippingAndHeadroomLesson: Lesson = {
@@ -251,12 +309,12 @@ export const clippingAndHeadroomLesson: Lesson = {
   explainer: [
     {
       kind: 'callout',
-      title: 'Think first: smooth peaks hitting a hard ceiling',
+      title: 'Picture this: Smooth peaks hitting a hard ceiling',
       text: 'Before reading the terms below, picture a smooth sine wave growing taller until its rounded peaks hit a strict digital ceiling that refuses to let them pass. Predict what happens to the shape and sound of that wave.',
     },
     {
       kind: 'paragraph',
-      text: 'Engineers and producers watch the 0 dBFS ceiling in any digital audio system, DAW, mixer, or converter because digital numbers cannot store peaks above full scale. Whenever a signal tries to rise beyond 0 dBFS, the system chops the top and bottom flat — a distortion called hard clipping. Those flat edges create sharp corners packed with extra harmonics, adding harsh grit. Headroom is the clean margin in dB left between your highest peak and 0 dBFS to prevent unintended distortion.',
+      text: 'Engineers and producers watch the 0 dBFS ceiling in any digital audio system, DAW, mixer, or converter because digital numbers cannot store peaks above full scale. Whenever a signal tries to rise beyond 0 dBFS, the system chops the top and bottom flat, a distortion called hard clipping. Those flat edges create sharp corners packed with extra harmonics, adding harsh grit. Headroom is the clean margin in dB left between your highest peak and 0 dBFS to prevent unintended distortion.',
     },
     {
       kind: 'diagram',
@@ -268,12 +326,12 @@ export const clippingAndHeadroomLesson: Lesson = {
     {
       kind: 'callout',
       title: 'Headroom is your safety margin',
-      text: 'What if short, fast transients — like a drum hit or plucked string — spike above 0 dBFS even while an average meter looks completely safe? Those brief peaks still clip at the ceiling and roughen the sound. Keeping clean peak headroom preserves tone through downstream processing and mix summing: leave room below 0 dBFS on every signal, and pull back drive right away whenever peaks start to flatten.',
+      text: 'What if short, fast transients, like a drum hit or plucked string, spike above 0 dBFS even while an average meter looks completely safe? Those brief peaks still clip at the ceiling and roughen the sound. Keeping clean peak headroom preserves tone through downstream processing and mix summing: leave room below 0 dBFS on every signal, and pull back drive right away whenever peaks start to flatten.',
     },
     {
       kind: 'callout',
-      title: 'Pause & reflect',
-      text: 'In the Clean vs. Clipped Signal below (220 Hz), compare the starting Clean (-6.0 dB) state with Clipped (+9.0 dB), then sweep Input Drive from -12.0 dB to +12.0 dB across the 0.0 dB ceiling: which visual clue on the waveform revealed clipping before you focused on the harsh overtones? For a fresh check, picture three unfamiliar signals: one with rounded peaks at -9 dBFS, another with rounded peaks at -3 dBFS, and a third with flat tops at 0 dBFS — which ones are clean, how many dB of headroom remain on each clean signal, and what separates the clipped wave from a loud clean wave?',
+      title: 'Listening note',
+      text: 'In the Clean vs. Clipped Signal below (220 Hz), compare the starting Clean (-6.0 dB) state with Clipped (+9.0 dB), then sweep Input Drive from -12.0 dB to +12.0 dB across the 0.0 dB ceiling: which visual clue on the waveform revealed clipping before you focused on the harsh overtones? For a fresh check, picture three unfamiliar signals: one with rounded peaks at -9 dBFS, another with rounded peaks at -3 dBFS, and a third with flat tops at 0 dBFS, which ones are clean, how many dB of headroom remain on each clean signal, and what separates the clipped wave from a loud clean wave?',
     },
   ],
   widgets: [
@@ -293,7 +351,7 @@ export const clippingAndHeadroomLesson: Lesson = {
         {
           id: 'peaks-flattened',
           label: 'Its peaks are flattened at 0 dBFS, adding harsh harmonic distortion',
-          feedback: 'Correct — flattened peaks create sharp corners packed with extra harmonics.',
+          feedback: 'Correct: flattened peaks create sharp corners packed with extra harmonics.',
         },
         {
           id: 'drops-silent',
@@ -317,7 +375,7 @@ export const clippingAndHeadroomLesson: Lesson = {
         {
           id: 'distance-to-ceiling',
           label: 'The distance between the highest peak and 0 dBFS before clipping starts',
-          feedback: 'Correct — headroom tells you how many dB of clean margin remain below the ceiling.',
+          feedback: 'Correct: headroom tells you how many dB of clean margin remain below the ceiling.',
         },
         {
           id: 'lowest-audible-hz',
@@ -335,6 +393,35 @@ export const clippingAndHeadroomLesson: Lesson = {
       correctOptionId: 'distance-to-ceiling',
     },
   ],
+  appliedChallenge: {
+    kind: 'scenario',
+    id: 'clipping-meter-diagnosis-challenge',
+    title: 'Identify clean headroom vs. hard clipping',
+    prompt: 'Pick the diagnosis that correctly describes all three recorded waveforms.',
+    scenario:
+      'Take A has rounded peaks reaching -9 dBFS. Take B has rounded peaks reaching -3 dBFS. Take C has visibly flattened tops hitting 0 dBFS.',
+    options: [
+      {
+        id: 'a-b-clean-c-clipped',
+        label: 'Takes A (9 dB headroom) and B (3 dB headroom) are clean; Take C is hard-clipped',
+        feedback:
+          'Correct — rounded peaks below 0 dBFS retain clean headroom, while flattened tops at 0 dBFS indicate hard clipping.',
+      },
+      {
+        id: 'only-a-clean',
+        label: 'Only Take A is clean because anything above -6 dBFS clips automatically',
+        feedback:
+          'Not quite — digital clipping starts at 0 dBFS, so Take B at -3 dBFS still has 3 dB of clean headroom.',
+      },
+      {
+        id: 'all-three-clean',
+        label: 'All three are clean because flattened tops only mean a louder sine wave',
+        feedback:
+          'Not quite — flat tops at 0 dBFS add sharp corners and harsh unwanted harmonics from clipping.',
+      },
+    ],
+    correctOptionId: 'a-b-clean-c-clipped',
+  },
 };
 
 export const gainAndDecibelsModule: Module = {

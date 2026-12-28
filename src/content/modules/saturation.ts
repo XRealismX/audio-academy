@@ -21,12 +21,12 @@ export const saturationLesson: Lesson = {
   explainer: [
     {
       kind: 'callout',
-      title: 'Think first: a clean sine wave into tape',
+      title: 'Picture this: A clean sine wave into tape',
       text: 'A pure sine wave has only one frequency (its fundamental). Predict what changes in its tone when you gently push it into an analog tape-style saturator.',
     },
     {
       kind: 'paragraph',
-      text: 'Saturation adds gentle harmonic distortion and soft peak rounding reminiscent of analog tape, vacuum tubes, or transistor circuits. Mix engineers insert saturation on thin basses, vocals, buses, or the master — typically after gain staging and before heavy limiting — in any DAW to add warmth, density, glue, and perceived loudness without heavy compression.',
+      text: 'Saturation adds gentle harmonic distortion and soft peak rounding reminiscent of analog tape, vacuum tubes, or transistor circuits. Mix engineers insert saturation on thin basses, vocals, buses, or the master, typically after gain staging and before heavy limiting, in any DAW to add warmth, density, glue, and perceived loudness without heavy compression.',
     },
     {
       kind: 'paragraph',
@@ -41,12 +41,12 @@ export const saturationLesson: Lesson = {
     },
     {
       kind: 'callout',
-      title: 'What-if & why it matters',
-      text: 'What if you push drive too hard on a clean acoustic guitar? Warmth turns into fuzzy, harsh distortion that masks string clarity. So what / now what: subtle saturation helps thin instruments cut through dense mixes musically — often on small speakers too.',
+      title: 'Where it can go wrong',
+      text: 'If you push drive too hard on a clean acoustic guitar, warmth turns into fuzzy, harsh distortion that masks string clarity. In practice, subtle saturation helps thin instruments cut through dense mixes musically, often on small speakers too.',
     },
     {
       kind: 'callout',
-      title: 'Pause & reflect',
+      title: 'Listening note',
       text: 'Toggle Bypass (Dry/Wet) on the synth bass below once you dial in gentle drive. What harmonics did saturation add, and where in the frequency range do you hear the extra body?',
     },
   ],
@@ -136,7 +136,43 @@ export const saturationLesson: Lesson = {
       ],
       correctOptionId: 'soft-clip-low-drive',
     },
+    {
+      kind: 'true-false',
+      id: 'saturation-soft-vs-hard-tf',
+      prompt: 'Soft clipping saturation chops peaks flat with the exact same jagged corners as digital hard clipping.',
+      isTrue: false,
+      correctionOptions: [
+        {
+          id: 'rounds-peaks',
+          label: 'Soft clipping rounds peaks gradually to add smoother harmonic overtones.',
+          feedback:
+            'Right — gradual rounding adds warm musical harmonics instead of abrupt flat-top clipping.',
+        },
+        {
+          id: 'mutes-peaks',
+          label: 'Soft clipping drops peaks straight to silence whenever they cross 0 dBFS.',
+          feedback:
+            'Not quite — soft clipping reshapes peaks smoothly rather than muting them to silence.',
+        },
+      ],
+      correctCorrectionId: 'rounds-peaks',
+      correctFeedback:
+        'Good catch — soft clipping bends peaks smoothly rather than slicing them flat.',
+      incorrectFeedback:
+        'That statement is false — digital hard clipping slices peaks flat, while saturation rounds them gradually.',
+    },
   ],
+  appliedChallenge: {
+    kind: 'widget',
+    id: 'saturation-widget-challenge',
+    title: 'Add warm harmonic body live',
+    prompt:
+      'Raise Drive into 2.2–6.0× and blend Wet/Dry Mix between 25% and 75% in the Tape, Tube & Transistor Saturator above without crossing into harsh fuzz, then verify.',
+    widgetId: 'saturation-analog-rack',
+    passFeedback:
+      'Verified — the synth bass gains smooth harmonic thickness without losing definition to fuzz.',
+    failFeedback: 'The saturator still needs balanced drive and wet/dry mix for musical warmth.',
+  },
 };
 
 export const saturationModule: Module = {

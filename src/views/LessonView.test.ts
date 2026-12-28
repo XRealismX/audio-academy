@@ -1,5 +1,7 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/svelte';
 import { describe, expect, it, vi } from 'vitest';
+import * as chime from '../lib/audio/chime';
+import { audioSettingsStore } from '../lib/audio/settings.svelte';
 import { ALL_LESSONS, MODULES } from '../content';
 import type { ProgressProfile } from '../lib/progress/engine';
 import type { ProgressStorage } from '../lib/progress/persistence';
@@ -67,6 +69,7 @@ describe('LessonView bottom progression navigation', () => {
 
     await fireEvent.click(screen.getByRole('button', { name: /peak displacement from the centerline/i }));
     await fireEvent.click(screen.getByRole('button', { name: /higher amplitude and louder playback/i }));
+    await fireEvent.click(screen.getByRole('button', { name: /noticeably louder while pitch and sawtooth timbre stay unchanged/i }));
     await waitFor(() => {
       expect(screen.getByText(/\+60 XP earned/i)).toBeInTheDocument();
     });
@@ -137,8 +140,8 @@ describe('LessonView bottom progression navigation', () => {
       },
     });
 
-    const explainerSection = screen.getByRole('region', { name: /explainer/i });
-    const termButton = within(explainerSection).getAllByRole('button', {
+    const contentSection = screen.getByRole('region', { name: /lesson content/i });
+    const termButton = within(contentSection).getAllByRole('button', {
       name: /^decibels$/i,
     })[0];
     await fireEvent.click(termButton);
@@ -146,5 +149,107 @@ describe('LessonView bottom progression navigation', () => {
 
     expect(onSelectLesson).toHaveBeenCalledWith('decibels');
     expect(onScrollTop).toHaveBeenCalledOnce();
+  });
+
+  it('keeps top navigation compact with active-Module pills and a Path-grouped Module switcher', async () => {
+    const onSelectLesson = vi.fn();
+    const onScrollTop = vi.fn();
+    const progress = createProgressStore(createMemoryStorage(), { modules: MODULES, paths: [] });
+
+    render(LessonView, {
+      props: {
+        progress,
+        lessonId: 'frequency-and-pitch',
+        onSelectLesson,
+        onScrollTop,
+      },
+    });
+
+    const topNav = screen.getByRole('navigation', { name: /module lessons/i });
+    expect(within(topNav).getByRole('button', { name: /Waveforms & Timbre/i })).toBeInTheDocument();
+    expect(within(topNav).queryByRole('button', { name: /Compression/i })).not.toBeInTheDocument();
+
+    const trigger = within(topNav).getByRole('button', { name: /Foundations.*What is Sound\?/i });
+    expect(trigger).toHaveAttribute('aria-expanded', 'false');
+    await fireEvent.click(trigger);
+    expect(trigger).toHaveAttribute('aria-expanded', 'true');
+
+    const menu = screen.getByRole('menu', { name: /modules/i });
+    expect(within(menu).getByRole('group', { name: 'Foundations' })).toBeInTheDocument();
+    expect(within(menu).getByRole('group', { name: 'Audio Effects' })).toBeInTheDocument();
+    expect(
+      within(menu).getByRole('menuitem', { name: /What is Sound\?/i }),
+    ).toHaveAttribute('aria-current', 'true');
+    expect(within(menu).getByRole('menuitem', { name: /What is Sound\?.*0\/3/i })).toBeInTheDocument();
+
+    // Arrow key roving focus + Escape returns focus to trigger
+    await fireEvent.keyDown(window, { key: 'ArrowDown' });
+    expect(document.activeElement).toBe(
+      within(menu).getByRole('menuitem', { name: /What is Sound\?/i }),
+    );
+    await fireEvent.keyDown(window, { key: 'ArrowDown' });
+    expect(document.activeElement).toBe(
+      within(menu).getByRole('menuitem', { name: /Gain & Decibels/i }),
+    );
+    await fireEvent.keyDown(window, { key: 'Escape' });
+    expect(screen.queryByRole('menu', { name: /modules/i })).not.toBeInTheDocument();
+    expect(document.activeElement).toBe(trigger);
+
+    // Outside click dismisses dropdown
+    await fireEvent.click(trigger);
+    expect(screen.getByRole('menu', { name: /modules/i })).toBeInTheDocument();
+    await fireEvent.click(document.body);
+    expect(screen.queryByRole('menu', { name: /modules/i })).not.toBeInTheDocument();
+
+    await fireEvent.click(trigger);
+    await fireEvent.click(screen.getByRole('menuitem', { name: /EQ \(Equalization\)/i }));
+    expect(onSelectLesson).toHaveBeenCalledWith('eq-equalization');
+    expect(onScrollTop).toHaveBeenCalledOnce();
+    expect(screen.queryByRole('menu', { name: /modules/i })).not.toBeInTheDocument();
+  });
+
+  it('triggers completion chime only when celebrationSoundsEnabled is true', async () => {
+    const chimeSpy = vi.spyOn(chime, 'playCompletionChime').mockResolvedValue(true);
+    const prevEnabled = audioSettingsStore.celebrationSoundsEnabled;
+    try {
+      if (audioSettingsStore.celebrationSoundsEnabled) {
+        await audioSettingsStore.toggleCelebrationSounds();
+      }
+      const mutedProgress = createProgressStore(createMemoryStorage(), {
+        modules: MODULES,
+        paths: [],
+        now: () => '2026-12-28T05:00:00.000Z',
+      });
+      const first = render(LessonView, {
+        props: { progress: mutedProgress, lessonId: 'frequency-and-pitch' },
+      });
+      await fireEvent.click(screen.getByRole('button', { name: /how many full vibration cycles/i }));
+      await fireEvent.click(screen.getByRole('button', { name: /it rises by one octave/i }));
+      await fireEvent.click(screen.getByRole('button', { name: /^660 Hz$/i }));
+      await waitFor(() => expect(mutedProgress.xp).toBe(60));
+      expect(chimeSpy).not.toHaveBeenCalled();
+      first.unmount();
+
+      if (!audioSettingsStore.celebrationSoundsEnabled) {
+        await audioSettingsStore.toggleCelebrationSounds();
+      }
+      const unmutedProgress = createProgressStore(createMemoryStorage(), {
+        modules: MODULES,
+        paths: [],
+        now: () => '2026-12-28T05:01:00.000Z',
+      });
+      render(LessonView, {
+        props: { progress: unmutedProgress, lessonId: 'frequency-and-pitch' },
+      });
+      await fireEvent.click(screen.getByRole('button', { name: /how many full vibration cycles/i }));
+      await fireEvent.click(screen.getByRole('button', { name: /it rises by one octave/i }));
+      await fireEvent.click(screen.getByRole('button', { name: /^660 Hz$/i }));
+      await waitFor(() => expect(chimeSpy).toHaveBeenCalledWith('badge'));
+    } finally {
+      if (audioSettingsStore.celebrationSoundsEnabled !== prevEnabled) {
+        await audioSettingsStore.toggleCelebrationSounds();
+      }
+      chimeSpy.mockRestore();
+    }
   });
 });

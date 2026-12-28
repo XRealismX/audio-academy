@@ -22,12 +22,12 @@ export const pitchCorrectionLesson: Lesson = {
   explainer: [
     {
       kind: 'callout',
-      title: 'Think first: a slightly flat note',
-      text: 'A singer holds a melody note slightly flat below the target pitch. Predict how pitch correction adjusts that note — and how fast it should move to sound natural.',
+      title: 'Picture this: A slightly flat note',
+      text: 'A singer holds a melody note slightly flat below the target pitch. Predict how pitch correction adjusts that note, and how fast it should move to sound natural.',
     },
     {
       kind: 'paragraph',
-      text: 'Pitch correction shifts off-pitch notes toward the nearest allowed target note in a chosen musical key and scale. Producers and engineers insert pitch correction on vocal or monophonic instrument tracks — after timing edits and before heavy mixing — in any DAW either to polish minor intonation slips transparently or to craft a stylized robotic effect.',
+      text: 'Pitch correction shifts off-pitch notes toward the nearest allowed target note in a chosen musical key and scale. Producers and engineers insert pitch correction on vocal or monophonic instrument tracks, after timing edits and before heavy mixing, in any DAW either to polish minor intonation slips transparently or to craft a stylized robotic effect.',
     },
     {
       kind: 'paragraph',
@@ -42,12 +42,12 @@ export const pitchCorrectionLesson: Lesson = {
     },
     {
       kind: 'callout',
-      title: 'What-if & why it matters',
-      text: 'What if retune speed is set to instant/zero milliseconds? Even tiny natural vibrato disappears into robotic, stair-stepped pitch-snapping. So what / now what: pitch correction should support a performance, not erase human expression.',
+      title: 'Where it can go wrong',
+      text: 'When retune speed is set to instant/zero milliseconds, even tiny natural vibrato disappears into robotic, stair-stepped pitch-snapping. In practice, pitch correction should support a performance, not erase human expression.',
     },
     {
       kind: 'callout',
-      title: 'Pause & reflect',
+      title: 'Listening note',
       text: 'Toggle between Natural and Hard-Tune (and Bypass Dry/Wet) while listening to the phrase below. Which setting feels most human, and when might the robotic sound be an intentional creative choice?',
     },
   ],
@@ -137,7 +137,30 @@ export const pitchCorrectionLesson: Lesson = {
       ],
       correctOptionId: 'matching-key-moderate-speed',
     },
+    {
+      kind: 'fill-in-blank',
+      id: 'pitch-instant-retune-ms',
+      prompt: 'What retune speed in milliseconds creates an instant hard-tune pitch snap?',
+      numericAnswer: { target: 0, tolerance: 2 },
+      unit: 'ms',
+      placeholder: 'e.g. 0',
+      correctFeedback:
+        'Correct — 0 ms retune speed snaps notes instantaneously with zero natural glide.',
+      incorrectFeedback:
+        'Not quite — an instant hard-tune snap removes all glide time, setting retune speed to 0 ms.',
+    },
   ],
+  appliedChallenge: {
+    kind: 'widget',
+    id: 'pitch-correction-widget-challenge',
+    title: 'Tune the vocal phrase transparently',
+    prompt:
+      'Switch Key to C and Scale to Major with a natural Retune Speed (35–130 ms) in the Scale-Quantized Pitch Corrector above, then verify.',
+    widgetId: 'pitch-correction-rack',
+    passFeedback:
+      'Verified — drifting notes glide smoothly into C Major while preserving natural human expression.',
+    failFeedback: 'Switch to C Major and raise retune speed into the natural range (35–130 ms).',
+  },
 };
 
 export const pitchCorrectionModule: Module = {

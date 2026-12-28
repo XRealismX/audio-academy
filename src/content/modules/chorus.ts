@@ -21,12 +21,12 @@ export const chorusLesson: Lesson = {
   explainer: [
     {
       kind: 'callout',
-      title: 'Think first: two singers on the same note',
+      title: 'Picture this: Two singers on the same note',
       text: 'Two singers performing the same melody never match perfectly in timing or pitch. Predict how that tiny human mismatch changes the sound compared to one singer alone.',
     },
     {
       kind: 'paragraph',
-      text: 'Chorus duplicates a signal, delays the copies by roughly 15–35 ms, gently modulates their timing (creating subtle pitch shifts), and mixes them back across the stereo field. Mix engineers use chorus on guitars, keys, synths, and backing vocals — typically after EQ and compression — in any DAW to create lush width, thickness, and shimmer.',
+      text: 'Chorus duplicates a signal, delays the copies by roughly 15–35 ms, gently modulates their timing (creating subtle pitch shifts), and mixes them back across the stereo field. Mix engineers use chorus on guitars, keys, synths, and backing vocals, typically after EQ and compression, in any DAW to create lush width, thickness, and shimmer.',
     },
     {
       kind: 'paragraph',
@@ -41,12 +41,12 @@ export const chorusLesson: Lesson = {
     },
     {
       kind: 'callout',
-      title: 'What-if & why it matters',
-      text: 'What if chorus depth is pushed too high on a lead vocal? Pitch swings wildly and sounds out of tune and seasick. So what / now what: chorus shines when making one voice feel like a group — keep it subtle on leads so focus stays locked on the melody.',
+      title: 'Where it can go wrong',
+      text: 'When chorus depth is pushed too high on a lead vocal, pitch swings wildly and sounds out of tune and seasick. In practice, chorus shines when making one voice feel like a group; keep it subtle on leads so focus stays locked on the melody.',
     },
     {
       kind: 'callout',
-      title: 'Pause & reflect',
+      title: 'Listening note',
       text: 'Switch Bypass (Dry/Wet) while listening to the mono electric guitar below. Where does the sound appear to move across the speakers, and how wide does it feel?',
     },
   ],
@@ -136,7 +136,43 @@ export const chorusLesson: Lesson = {
       ],
       correctOptionId: 'creates-stereo-motion',
     },
+    {
+      kind: 'true-false',
+      id: 'chorus-width-vs-volume-tf',
+      prompt: 'Chorus widens a mono guitar purely by turning its center volume up louder.',
+      isTrue: false,
+      correctionOptions: [
+        {
+          id: 'offset-modulated-voices',
+          label: 'Chorus mixes stereo-panned, slightly delayed copies whose pitch and timing drift subtly.',
+          feedback:
+            'Exactly right — those modulated offset voices create natural ensemble width across the stereo field.',
+        },
+        {
+          id: 'brickwall-boost',
+          label: 'Chorus clamps the guitar at -1 dBFS using a fast limiter.',
+          feedback:
+            'Not quite — limiting controls peak ceiling without creating stereo ensemble width.',
+        },
+      ],
+      correctCorrectionId: 'offset-modulated-voices',
+      correctFeedback:
+        'Nice catch — stereo widening requires offset modulated copies, not more center gain.',
+      incorrectFeedback:
+        'That statement is false — raising mono volume keeps the guitar centered; chorus adds modulated stereo copies.',
+    },
   ],
+  appliedChallenge: {
+    kind: 'widget',
+    id: 'chorus-widget-challenge',
+    title: 'Widen the mono guitar live',
+    prompt:
+      'Set Rate around 0.4–2.2 Hz, Depth between 1.5 and 4.8 ms, and Wet/Dry Mix between 25% and 65% in the Stereo Modulation Chorus above, then verify.',
+    widgetId: 'chorus-stereo-rack',
+    passFeedback:
+      'Verified — the guitar blossoms across stereo with zero distracting pitch wobble.',
+    failFeedback: 'Adjust rate, depth, or wet/dry mix to achieve smooth widening without wobble.',
+  },
 };
 
 export const chorusModule: Module = {

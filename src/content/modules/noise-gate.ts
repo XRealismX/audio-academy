@@ -22,7 +22,7 @@ export const noiseGateLesson: Lesson = {
   explainer: [
     {
       kind: 'callout',
-      title: 'Think first: guitar stops, hum keeps going',
+      title: 'Picture this: Guitar stops, hum keeps going',
       text: 'A guitarist finishes a chord and stops playing, but the amplifier hum keeps buzzing in the silence. Predict what a noise gate should do during those quiet gaps.',
     },
     {
@@ -42,12 +42,12 @@ export const noiseGateLesson: Lesson = {
     },
     {
       kind: 'callout',
-      title: 'What-if & why it matters',
-      text: 'What if release is set too fast on a gated vocal? The ends of words and breaths clip off abruptly, making the performance sound choppy and robotic. So what / now what: a well-tuned gate cleans up the silence between sounds so your whole mix feels tighter and quieter.',
+      title: 'Where it can go wrong',
+      text: 'When release is set too fast on a gated vocal, the ends of words and breaths clip off abruptly, making the performance sound choppy and robotic. In practice, a well-tuned gate cleans up the silence between sounds so your whole mix feels tighter and quieter.',
     },
     {
       kind: 'callout',
-      title: 'Pause & reflect',
+      title: 'Listening note',
       text: 'Toggle Bypass (Dry/Wet) while listening to the guitar chords and amp hum below. What disappeared during the gaps, and did any natural chord decay get cut short?',
     },
   ],
@@ -137,7 +137,35 @@ export const noiseGateLesson: Lesson = {
       ],
       correctOptionId: 'moderate-range-and-release',
     },
+    {
+      kind: 'ordering',
+      id: 'noise-gate-envelope-order',
+      prompt: 'Order the noise gate envelope stages as a guitar chord plays and fades away.',
+      items: [
+        { id: 'release', label: 'Release (fades smoothly closed)' },
+        { id: 'open', label: 'Open (full signal passes)' },
+        { id: 'closed', label: 'Closed (hum muted below threshold)' },
+        { id: 'hold', label: 'Hold (stays open briefly after dip)' },
+        { id: 'attack', label: 'Attack (opens rapidly on pick transient)' },
+      ],
+      correctOrder: ['closed', 'attack', 'open', 'hold', 'release'],
+      correctFeedback:
+        'Spot on — closed → attack → open → hold → release preserves natural sustain while muting silence.',
+      incorrectFeedback:
+        'Trace the chord from silence: closed first, then attack opens, stays open, holds briefly, and releases closed.',
+    },
   ],
+  appliedChallenge: {
+    kind: 'widget',
+    id: 'noise-gate-widget-challenge',
+    title: 'Mute the amp hum live',
+    prompt:
+      'Set Threshold between -32 and -18 dB, Release between 80 and 300 ms, and Range at -20 dB or deeper in the Guitar Hum Noise Gate above, then verify.',
+    widgetId: 'noise-gate-rack',
+    passFeedback:
+      'Verified — amp hum disappears cleanly between chords while guitar tails decay naturally.',
+    failFeedback: 'The gate still lets hum through or chops off chord tails too abruptly.',
+  },
 };
 
 export const noiseGateModule: Module = {

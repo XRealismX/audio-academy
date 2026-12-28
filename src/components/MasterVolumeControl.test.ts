@@ -47,5 +47,11 @@ describe('MasterVolumeControl', () => {
     expect(store.muted).toBe(false);
     expect(slider).toHaveAttribute('aria-valuetext', '35%');
     expect(screen.getByText('35%')).toBeInTheDocument();
+
+    const chimeToggle = screen.getByRole('button', { name: /celebration sounds/i });
+    expect(chimeToggle).toHaveAttribute('aria-pressed', 'true');
+    await fireEvent.click(chimeToggle);
+    expect(store.celebrationSoundsEnabled).toBe(false);
+    expect(chimeToggle).toHaveAttribute('aria-pressed', 'false');
   });
 });

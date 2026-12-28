@@ -3,6 +3,7 @@ import {
   AUDIO_SETTINGS_SCHEMA_VERSION,
   clampMasterVolume,
   createAudioSettingsStore,
+  DEFAULT_CELEBRATION_SOUNDS_ENABLED,
   DEFAULT_MASTER_VOLUME,
   DEFAULT_MUTED,
   getEffectiveGainMultiplier,
@@ -37,6 +38,7 @@ describe('audio settings helpers', () => {
       schemaVersion: AUDIO_SETTINGS_SCHEMA_VERSION,
       volume: DEFAULT_MASTER_VOLUME,
       muted: DEFAULT_MUTED,
+      celebrationSoundsEnabled: DEFAULT_CELEBRATION_SOUNDS_ENABLED,
     });
     expect(
       parseAudioSettings({ schemaVersion: 99, volume: 0.3, muted: true }),
@@ -44,6 +46,7 @@ describe('audio settings helpers', () => {
       schemaVersion: AUDIO_SETTINGS_SCHEMA_VERSION,
       volume: DEFAULT_MASTER_VOLUME,
       muted: DEFAULT_MUTED,
+      celebrationSoundsEnabled: DEFAULT_CELEBRATION_SOUNDS_ENABLED,
     });
     expect(
       parseAudioSettings({ schemaVersion: 1, volume: 1.5, muted: true }),
@@ -51,6 +54,7 @@ describe('audio settings helpers', () => {
       schemaVersion: AUDIO_SETTINGS_SCHEMA_VERSION,
       volume: 1,
       muted: true,
+      celebrationSoundsEnabled: DEFAULT_CELEBRATION_SOUNDS_ENABLED,
     });
   });
 
@@ -60,6 +64,7 @@ describe('audio settings helpers', () => {
         schemaVersion: 1,
         volume: 0.6,
         muted: false,
+        celebrationSoundsEnabled: true,
       }),
     ).toBe(0.6);
     expect(
@@ -67,6 +72,7 @@ describe('audio settings helpers', () => {
         schemaVersion: 1,
         volume: 0.6,
         muted: true,
+        celebrationSoundsEnabled: true,
       }),
     ).toBe(0);
   });
@@ -102,11 +108,16 @@ describe('createAudioSettingsStore', () => {
     await store.setVolume(0.7);
     expect(listener).not.toHaveBeenCalled();
 
+    expect(store.celebrationSoundsEnabled).toBe(true);
+    await store.toggleCelebrationSounds();
+    expect(store.celebrationSoundsEnabled).toBe(false);
+
     // Fresh store hydrates persisted state independently of ProgressProfile
     const restarted = createAudioSettingsStore(storage);
     await restarted.hydrate();
     expect(restarted.volume).toBe(0.7);
     expect(restarted.muted).toBe(false);
+    expect(restarted.celebrationSoundsEnabled).toBe(false);
     expect(restarted.getMultiplier()).toBe(0.7);
   });
 

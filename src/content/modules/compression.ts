@@ -22,12 +22,12 @@ export const compressionLesson: Lesson = {
   explainer: [
     {
       kind: 'callout',
-      title: 'Think first: whisper to shout',
+      title: 'Picture this: Whisper to shout',
       text: 'A singer goes from a soft whisper to a loud shout in one phrase. Predict what a compressor should do during the quiet part versus the loud peak.',
     },
     {
       kind: 'paragraph',
-      text: 'Compression reduces dynamic range by turning down audio that rises above a set threshold. Mix engineers insert compression on individual tracks, buses, or the master — commonly after corrective EQ — in any DAW or hardware rack to even out performances, tame stray peaks, glue instruments together, or shape punch and sustain.',
+      text: 'Compression reduces dynamic range by turning down audio that rises above a set threshold. Mix engineers insert compression on individual tracks, buses, or the master, commonly after corrective EQ, in any DAW or hardware rack to even out performances, tame stray peaks, glue instruments together, or shape punch and sustain.',
     },
     {
       kind: 'paragraph',
@@ -42,12 +42,12 @@ export const compressionLesson: Lesson = {
     },
     {
       kind: 'callout',
-      title: 'What-if & why it matters',
-      text: 'What if attack is set too fast on a drum bus? The compressor clamps the very start of every hit, dulling the punch and flattening transients. So what / now what: compression shapes the feel, energy, and groove of a track — not just its volume meter.',
+      title: 'Where it can go wrong',
+      text: 'When attack is set too fast on a drum bus, the compressor clamps the very start of every hit, dulling the punch and flattening transients. In practice, compression shapes the feel, energy, and groove of a track, not just its volume meter.',
     },
     {
       kind: 'callout',
-      title: 'Pause & reflect',
+      title: 'Listening note',
       text: 'Toggle Bypass (Dry/Wet) while playing the whisper-to-shout phrase below. What stayed consistent, what changed between the quiet and loud words, and which version feels steadier?',
     },
   ],
@@ -137,7 +137,49 @@ export const compressionLesson: Lesson = {
       ],
       correctOptionId: 'catch-peaks-only',
     },
+    {
+      kind: 'matching',
+      id: 'compression-controls-match',
+      prompt: 'Match each compressor control to its primary job.',
+      pairs: [
+        {
+          id: 'threshold',
+          prompt: 'Threshold',
+          answer: 'Level where gain reduction begins',
+        },
+        {
+          id: 'ratio',
+          prompt: 'Ratio',
+          answer: 'Strength of attenuation above the threshold',
+        },
+        {
+          id: 'attack',
+          prompt: 'Attack',
+          answer: 'How fast gain reduction grabs a transient',
+        },
+        {
+          id: 'release',
+          prompt: 'Release',
+          answer: 'How quickly gain returns to normal after a peak',
+        },
+      ],
+      correctFeedback:
+        'Spot on — knowing how Threshold, Ratio, Attack, and Release interact makes every compressor predictable.',
+      incorrectFeedback:
+        'Double-check which knob sets the trigger level, which scales reduction strength, and which two control timing.',
+    },
   ],
+  appliedChallenge: {
+    kind: 'widget',
+    id: 'compression-widget-challenge',
+    title: 'Smooth the dynamic vocal live',
+    prompt:
+      'Dial Threshold (-30 to -14 dB), Ratio (3:1–5:1), Attack (≥ 8 ms), and Makeup Gain (+2 to +8 dB) in the Vocal Dynamics Compressor above, then verify.',
+    widgetId: 'compression-vocal-rack',
+    passFeedback:
+      'Verified — loud peaks are tamed smoothly while consonants stay crisp and makeup gain lifts quiet details.',
+    failFeedback: 'The compressor settings have not hit balanced vocal control yet.',
+  },
 };
 
 export const compressionModule: Module = {

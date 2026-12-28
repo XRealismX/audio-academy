@@ -26,6 +26,7 @@
   });
 
   let driveDb = $state(CLEAN_DRIVE_DB);
+  let isDirty = $derived(driveDb !== CLEAN_DRIVE_DB);
   let isClipping = $derived(driveDb >= 0);
 
   function setDrive(nextDriveDb: number): void {
@@ -39,7 +40,13 @@
   }
 </script>
 
-<AudioWidgetShell {title} {description} {controller}>
+<AudioWidgetShell
+  {title}
+  {description}
+  {controller}
+  {isDirty}
+  onReset={() => setDrive(CLEAN_DRIVE_DB)}
+>
   <div class="space-y-4">
     <div class="flex flex-wrap items-center justify-between gap-3">
       <div class="flex gap-2" role="group" aria-label="Signal state">
@@ -76,7 +83,12 @@
 
     <div class="space-y-2">
       <div class="flex items-center justify-between text-xs">
-        <label for={driveInputId} class="font-medium text-zinc-300">Input Drive</label>
+        <label for={driveInputId} class="inline-flex items-center gap-1.5 font-medium text-zinc-300">
+          <span>Input Drive</span>
+          {#if isDirty}
+            <span data-modified="true" class="h-1.5 w-1.5 rounded-full bg-amber-400" aria-hidden="true"></span>
+          {/if}
+        </label>
         <output for={driveInputId} class="font-mono text-sm font-semibold {isClipping ? 'text-red-300' : 'text-amber-400'}">
           {formatDb(driveDb)}
         </output>
@@ -88,7 +100,9 @@
         max={MAX_DRIVE_DB}
         step="1"
         value={driveDb}
+        title="Double-click to reset to default"
         oninput={handleDriveInput}
+        ondblclick={() => setDrive(CLEAN_DRIVE_DB)}
         class="w-full cursor-pointer {isClipping ? 'accent-red-500' : 'accent-amber-400'}"
       />
       <div class="flex justify-between font-mono text-[11px] text-zinc-500">

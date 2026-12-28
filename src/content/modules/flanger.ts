@@ -17,7 +17,7 @@ export const flangerLesson: Lesson = {
   explainer: [
     {
       kind: 'callout',
-      title: 'Think first: tiny shifting delay',
+      title: 'Picture this: Tiny shifting delay',
       text: 'Predict what happens when you mix a sound with a copy of itself delayed by only 1 to 10 milliseconds while that delay constantly sweeps longer and shorter.',
     },
     {
@@ -37,12 +37,12 @@ export const flangerLesson: Lesson = {
     },
     {
       kind: 'callout',
-      title: 'What-if & why it matters',
-      text: 'What if feedback is cranked too high? Comb peaks ring like harsh metallic sirens that fatigue the ear. So what / now what: flanger is a bold creative effect, not an everyday utility — reserve it for moments that deserve attention.',
+      title: 'Where it can go wrong',
+      text: 'When feedback is cranked too high, comb peaks ring like harsh metallic sirens that fatigue the ear. In practice, flanger is a bold creative effect rather than an everyday utility, so reserve it for moments that deserve attention.',
     },
     {
       kind: 'callout',
-      title: 'Pause & reflect',
+      title: 'Listening note',
       text: 'Toggle Bypass (Dry/Wet) on the drum fill below. How does the sweeping movement accentuate the fill, and does your feedback setting feel musical rather than piercing?',
     },
   ],
@@ -132,7 +132,29 @@ export const flangerLesson: Lesson = {
       ],
       correctOptionId: 'chorus-guitar-flanger-transition',
     },
+    {
+      kind: 'fill-in-blank',
+      id: 'flanger-comb-term',
+      prompt: 'What term describes the sweeping peaks and phase-cancellation notches created by a flanger?',
+      acceptedAnswers: ['comb filtering', 'comb filter', 'comb-filtering'],
+      placeholder: 'e.g. two-word phrase',
+      correctFeedback:
+        'Correct — comb filtering creates the alternating notches and resonant peaks behind the jet-plane sweep.',
+      incorrectFeedback:
+        'Hint: look at the diagram caption above — the alternating peaks and notches are called comb filtering.',
+    },
   ],
+  appliedChallenge: {
+    kind: 'widget',
+    id: 'flanger-widget-challenge',
+    title: 'Dial a musical jet sweep live',
+    prompt:
+      'Set Depth ≥ 2.0 ms, Rate 0.15–1.2 Hz, Feedback 25–65%, and Wet/Dry Mix 30–75% in the Stereo Comb Flanger above, then verify.',
+    widgetId: 'flanger-sweep-rack',
+    passFeedback:
+      'Verified — the drum fill sweeps cleanly with musical comb-filtering resonance.',
+    failFeedback: 'Adjust depth, rate, feedback, or mix to create a clean sweep without ringing.',
+  },
 };
 
 export const flangerModule: Module = {

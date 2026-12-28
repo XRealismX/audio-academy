@@ -15,18 +15,24 @@
     readonly audioService?: AudioService;
   }
 
-  let { title, description, audioService }: Props = $props();
+  let { title, description, audioService, onGoalChange }: Props = $props();
 
   // svelte-ignore state_referenced_locally
   const controller = createCompressionController(audioService ?? sharedAudioService);
 
   let params = $state<CompressionParams>({ ...DEFAULT_COMPRESSION_PARAMS });
+  let isDirty = $derived(JSON.stringify(params) !== JSON.stringify(DEFAULT_COMPRESSION_PARAMS));
   let reductionDb = $state(0);
   let goal = $derived(evaluateCompressionGoal(params));
   let reductionPercent = $derived(Math.min(100, Math.round((Math.abs(reductionDb) / 24) * 100)));
 
   function update<K extends keyof CompressionParams>(key: K, value: CompressionParams[K]): void {
     params = { ...params, [key]: value };
+    controller.setParams(params);
+  }
+
+  function resetAll(): void {
+    params = { ...DEFAULT_COMPRESSION_PARAMS };
     controller.setParams(params);
   }
 
@@ -39,6 +45,9 @@
   {title}
   {description}
   {controller}
+  {isDirty}
+  onReset={resetAll}
+  {onGoalChange}
   prompt="Even out the whisper-to-shout vocal so quiet words become audible without squashing loud peaks or crushing transients."
   feedback={goal.message}
   feedbackStatus={goal.status}
@@ -68,6 +77,7 @@
     <DawKnobSlider
       label="Threshold"
       value={params.thresholdDb}
+      defaultValue={DEFAULT_COMPRESSION_PARAMS.thresholdDb}
       min={-48}
       max={0}
       step={1}
@@ -77,6 +87,7 @@
     <DawKnobSlider
       label="Ratio"
       value={params.ratio}
+      defaultValue={DEFAULT_COMPRESSION_PARAMS.ratio}
       min={1}
       max={16}
       step={0.5}
@@ -86,6 +97,7 @@
     <DawKnobSlider
       label="Attack"
       value={params.attackMs}
+      defaultValue={DEFAULT_COMPRESSION_PARAMS.attackMs}
       min={1}
       max={100}
       step={1}
@@ -95,6 +107,7 @@
     <DawKnobSlider
       label="Release"
       value={params.releaseMs}
+      defaultValue={DEFAULT_COMPRESSION_PARAMS.releaseMs}
       min={30}
       max={500}
       step={10}
@@ -104,6 +117,7 @@
     <DawKnobSlider
       label="Makeup Gain"
       value={params.makeupGainDb}
+      defaultValue={DEFAULT_COMPRESSION_PARAMS.makeupGainDb}
       min={0}
       max={12}
       step={0.5}

@@ -69,8 +69,8 @@ export const frequencyAndPitchLesson: Lesson = {
   explainer: [
     {
       kind: 'callout',
-      title: 'Think first: faster vs. slower vibrations',
-      text: 'Before reading the terms below, picture a guitar string or speaker cone vibrating slowly versus rapidly. Predict what changes in the sound you hear when it speeds up — does it get louder, longer, or higher?',
+      title: 'Picture this: Faster vs. slower vibrations',
+      text: 'Before reading the terms below, picture a guitar string or speaker cone vibrating slowly versus rapidly. Predict what changes in the sound you hear when it speeds up, does it get louder, longer, or higher?',
     },
     {
       kind: 'paragraph',
@@ -78,7 +78,7 @@ export const frequencyAndPitchLesson: Lesson = {
     },
     {
       kind: 'paragraph',
-      text: 'Pitch is how listeners and mix engineers perceive frequency across any acoustic instrument or digital audio source (roughly 20 Hz to 20,000 Hz for most human hearing). Faster vibrations make the sound higher — not louder or longer: bass notes around 60 Hz sound low, while crisp cymbal shimmer above 6,000 Hz sounds high. Understanding Hz helps you tune sources, spot low-end rumble, and communicate exact pitch regions without guessing.',
+      text: 'Pitch is how listeners and mix engineers perceive frequency across any acoustic instrument or digital audio source (roughly 20 Hz to 20,000 Hz for most human hearing). Faster vibrations make the sound higher, not louder or longer: bass notes around 60 Hz sound low, while crisp cymbal shimmer above 6,000 Hz sounds high. Understanding Hz helps you tune sources, spot low-end rumble, and communicate exact pitch regions without guessing.',
     },
     {
       kind: 'diagram',
@@ -90,7 +90,7 @@ export const frequencyAndPitchLesson: Lesson = {
     {
       kind: 'callout',
       title: 'Pitch is logarithmic, not linear',
-      text: 'Human pitch perception scales by ratio, so moving up one octave always doubles the frequency. What if you add +110 Hz to two different notes? Adding +110 Hz to 110 Hz doubles it to 220 Hz (a full octave jump), while adding +110 Hz to 880 Hz yields 990 Hz (just over two semitones). Because of this, EQ bands and musical pitch scales space frequencies logarithmically (by equal ratios or fractions of an octave) — so sweeping a knob an equal distance across the scale sounds like a balanced shift in both low and high registers.',
+      text: 'Human pitch perception scales by ratio, so moving up one octave always doubles the frequency. Adding +110 Hz to 110 Hz doubles it to 220 Hz (a full octave jump), while adding +110 Hz to 880 Hz yields 990 Hz (just over two semitones). Because of this, EQ bands and musical pitch scales space frequencies logarithmically (by equal ratios or fractions of an octave), so sweeping a knob an equal distance across the scale sounds like a balanced shift in both low and high registers.',
     },
     {
       kind: 'diagram',
@@ -101,7 +101,7 @@ export const frequencyAndPitchLesson: Lesson = {
     },
     {
       kind: 'callout',
-      title: 'Pause & reflect',
+      title: 'Listening note',
       text: 'As you explore the Oscillator & Waveform Visualizer below, notice how you recognize a higher pitch from a lower one by ear and by cycle density. For a fresh check, start at 330 Hz and predict the exact frequency one octave higher before sweeping the slider up to confirm.',
     },
   ],
@@ -122,22 +122,22 @@ export const frequencyAndPitchLesson: Lesson = {
         {
           id: 'cycles-per-second',
           label: 'How many full vibration cycles occur per second',
-          feedback: 'Correct — 1 Hz means one full cycle per second, and higher Hz means a higher pitch.',
+          feedback: 'Correct: 1 Hz means one full cycle per second, and higher Hz means a higher pitch.',
         },
         {
           id: 'perceived-loudness',
           label: 'How loud the sound feels to the listener',
-          feedback: 'Not quite — loudness relates to amplitude (commonly expressed in decibels), not Hertz.',
+          feedback: 'Not quite: loudness relates to amplitude (commonly expressed in decibels), not Hertz.',
         },
         {
           id: 'speed-through-air',
           label: 'How fast the wave travels across a room',
-          feedback: 'Not quite — the speed of sound depends on the medium (such as air temperature), not the frequency of the source.',
+          feedback: 'Not quite: the speed of sound depends on the medium (such as air temperature), not the frequency of the source.',
         },
         {
           id: 'note-duration',
           label: 'How long a note rings out before stopping',
-          feedback: 'Not quite — duration is measured in seconds or beats; Hertz counts repeating cycles within each second.',
+          feedback: 'Not quite: duration is measured in seconds or beats; Hertz counts repeating cycles within each second.',
         },
       ],
       correctOptionId: 'cycles-per-second',
@@ -149,27 +149,55 @@ export const frequencyAndPitchLesson: Lesson = {
         {
           id: 'one-octave-up',
           label: 'It rises by one octave',
-          feedback: 'Correct — doubling frequency always moves the pitch up by one octave.',
+          feedback: 'Correct: doubling frequency always moves the pitch up by one octave.',
         },
         {
           id: 'twice-as-loud',
           label: 'It becomes twice as loud without changing pitch',
-          feedback: 'Not quite — frequency controls pitch, while amplitude controls loudness.',
+          feedback: 'Not quite: frequency controls pitch, while amplitude controls loudness.',
         },
         {
           id: 'one-octave-down',
           label: 'It drops by one octave',
-          feedback: 'Close, wrong direction — halving 440 Hz to 220 Hz drops an octave; doubling to 880 Hz raises it.',
+          feedback: 'Close, wrong direction, halving 440 Hz to 220 Hz drops an octave; doubling to 880 Hz raises it.',
         },
         {
           id: 'two-octaves-up',
           label: 'It rises by two octaves',
-          feedback: 'Not quite — two octaves requires quadrupling the frequency (440 Hz × 4 = 1,760 Hz).',
+          feedback: 'Not quite: two octaves requires quadrupling the frequency (440 Hz × 4 = 1,760 Hz).',
         },
       ],
       correctOptionId: 'one-octave-up',
     },
   ],
+  appliedChallenge: {
+    kind: 'scenario',
+    id: 'frequency-octave-studio-challenge',
+    title: 'Match the octave harmonic',
+    prompt: 'Pick the frequency that sits one octave above the fundamental guitar note.',
+    scenario:
+      'You are tuning a bright octave layer to sit cleanly one octave above a sustained 330 Hz guitar note (E4) without changing volume.',
+    options: [
+      {
+        id: '660-hz',
+        label: '660 Hz',
+        feedback: 'Spot on — doubling 330 Hz gives 660 Hz, exactly one octave higher.',
+      },
+      {
+        id: '440-hz',
+        label: '440 Hz',
+        feedback:
+          'Not quite — adding +110 Hz does not produce an octave; pitch perception doubles by ratio (330 × 2 = 660 Hz).',
+      },
+      {
+        id: '165-hz',
+        label: '165 Hz',
+        feedback:
+          'Close, opposite direction — halving 330 Hz to 165 Hz drops the layer one octave below instead of above.',
+      },
+    ],
+    correctOptionId: '660-hz',
+  },
 };
 
 export const waveformsAndTimbreLesson: Lesson = {
@@ -180,12 +208,12 @@ export const waveformsAndTimbreLesson: Lesson = {
   explainer: [
     {
       kind: 'callout',
-      title: 'Think first: same note, different sound',
+      title: 'Picture this: Same note, different sound',
       text: 'Before reading the terms below, imagine a piano and a guitar playing the exact same 220 Hz note at the same loudness. Predict why your ears can still tell them apart right away.',
     },
     {
       kind: 'paragraph',
-      text: 'Two instruments playing the exact same 220 Hz note share the same fundamental frequency, yet you can instantly tell them apart because of waveform shape. That tonal color is called timbre. Whenever listeners or mix engineers compare sounds at identical pitch — whether acoustic instruments, voices, or synthesizers — timbre comes from which extra overtones (harmonics) ride above the fundamental frequency.',
+      text: 'Two instruments playing the exact same 220 Hz note share the same fundamental frequency, yet you can instantly tell them apart because of waveform shape. That tonal color is called timbre. Whenever listeners or mix engineers compare sounds at identical pitch, whether acoustic instruments, voices, or synthesizers, timbre comes from which extra overtones (harmonics) ride above the fundamental frequency.',
     },
     {
       kind: 'diagram',
@@ -201,7 +229,7 @@ export const waveformsAndTimbreLesson: Lesson = {
     },
     {
       kind: 'callout',
-      title: 'Pause & reflect',
+      title: 'Listening note',
       text: 'While toggling the Waveform Switcher below, notice which visual shape or tonal clue told each waveform apart while the 220 Hz pitch stayed locked. Next time you hear an unfamiliar synth or instrument playing a higher or lower note, try classifying it as pure (sine-like), soft (triangle-like), hollow (square-like), or bright and buzzy (sawtooth-like).',
     },
   ],
@@ -222,17 +250,17 @@ export const waveformsAndTimbreLesson: Lesson = {
         {
           id: 'sine',
           label: 'A sine wave — fundamental with no added overtones',
-          feedback: 'Correct — a sine wave is a single frequency with zero extra harmonics.',
+          feedback: 'Correct: a sine wave is a single frequency with zero extra harmonics.',
         },
         {
           id: 'sawtooth',
           label: 'A sawtooth wave',
-          feedback: 'Not quite — sawtooth waves are rich with both even and odd harmonics.',
+          feedback: 'Not quite: sawtooth waves are rich with both even and odd harmonics.',
         },
         {
           id: 'square',
           label: 'A square wave',
-          feedback: 'Not quite — square waves carry strong odd harmonics that create a hollow tone.',
+          feedback: 'Not quite: square waves carry strong odd harmonics that create a hollow tone.',
         },
         {
           id: 'triangle',
@@ -249,22 +277,51 @@ export const waveformsAndTimbreLesson: Lesson = {
         {
           id: 'harmonic-overtones',
           label: 'Its sharp corners add strong harmonic overtones above the fundamental',
-          feedback: 'Correct — timbre comes from the extra harmonics riding above the shared fundamental pitch.',
+          feedback: 'Correct: timbre comes from the extra harmonics riding above the shared fundamental pitch.',
         },
         {
           id: 'higher-frequency',
           label: 'It vibrates at a higher fundamental frequency',
-          feedback: 'Not quite — both waves are at 220 Hz, so their fundamental pitch is identical.',
+          feedback: 'Not quite: both waves are at 220 Hz, so their fundamental pitch is identical.',
         },
         {
           id: 'longer-duration',
           label: 'Each cycle lasts longer than a sine cycle',
-          feedback: 'Not quite — if the cycle lasted longer, the pitch would be lower.',
+          feedback: 'Not quite: if the cycle lasted longer, the pitch would be lower.',
         },
       ],
       correctOptionId: 'harmonic-overtones',
     },
   ],
+  appliedChallenge: {
+    kind: 'scenario',
+    id: 'timbre-layering-challenge',
+    title: 'Pick a complementary bass layer',
+    prompt: 'Choose the waveform pairing that keeps the low end clear beneath a bright lead.',
+    scenario:
+      'A dense synth lead already uses a buzzy sawtooth wave packed with even and odd upper harmonics. You need a solid low bass layer at 110 Hz that will not clash with the lead.',
+    options: [
+      {
+        id: 'sine-sub',
+        label: 'A pure sine wave at 110 Hz for clean fundamental weight',
+        feedback:
+          'Great choice — a sine wave anchors the low end without stacking extra upper harmonics against the lead.',
+      },
+      {
+        id: 'second-saw',
+        label: 'Another bright sawtooth wave with extra upper harmonics',
+        feedback:
+          'Not quite — stacking multiple sawtooth layers crowds the same upper harmonics and reduces mix clarity.',
+      },
+      {
+        id: 'raise-pitch-only',
+        label: 'A square wave raised two octaves up into the lead range',
+        feedback:
+          'Not quite — a bright square wave in the same octave adds competing hollow overtones right over the lead.',
+      },
+    ],
+    correctOptionId: 'sine-sub',
+  },
 };
 
 export const amplitudeAndLoudnessLesson: Lesson = {
@@ -275,12 +332,12 @@ export const amplitudeAndLoudnessLesson: Lesson = {
   explainer: [
     {
       kind: 'callout',
-      title: 'Think first: taller waves at the same pitch',
+      title: 'Picture this: Taller waves at the same pitch',
       text: 'Before reading the terms below, picture a sine wave growing twice as tall while its left-to-right cycle count stays completely fixed. Predict what changes in the sound: does it get higher in pitch, louder, or buzzier?',
     },
     {
       kind: 'paragraph',
-      text: 'While frequency counts how fast a wave repeats left-to-right, amplitude measures how far the wave rises above and drops below its resting centerline. Listeners and mix engineers control amplitude across acoustic sources, digital audio channels, mix buses, and playback outputs whenever balancing level without changing tuning or tone: scaling amplitude from 0% (0.00, silent) to 100% (1.00, full output) moves more air pressure and generally sounds louder — not higher or buzzier.',
+      text: 'While frequency counts how fast a wave repeats left-to-right, amplitude measures how far the wave rises above and drops below its resting centerline. Listeners and mix engineers control amplitude across acoustic sources, digital audio channels, mix buses, and playback outputs whenever balancing level without changing tuning or tone: scaling amplitude from 0% (0.00, silent) to 100% (1.00, full output) moves more air pressure and generally sounds louder, not higher or buzzier.',
     },
     {
       kind: 'diagram',
@@ -292,12 +349,12 @@ export const amplitudeAndLoudnessLesson: Lesson = {
     {
       kind: 'callout',
       title: 'Amplitude vs. perceived loudness',
-      text: 'What if you assume adding 40% amplitude always adds the same bump in loudness, or keep pushing amplitude past a system’s ceiling? Our ears do not perceive amplitude linearly — a move from 10% to 20% feels far more dramatic than 80% to 90%, and pushing peaks above full scale eventually distorts rather than staying cleanly louder. That is why mix engineers balance amplitude per source first, leave room below the ceiling, and use decibels (dB) next to match how human hearing actually works.',
+      text: 'What if you assume adding 40% amplitude always adds the same bump in loudness, or keep pushing amplitude past a system’s ceiling? Our ears do not perceive amplitude linearly, a move from 10% to 20% feels far more dramatic than 80% to 90%, and pushing peaks above full scale eventually distorts rather than staying cleanly louder. That is why mix engineers balance amplitude per source first, leave room below the ceiling, and use decibels (dB) next to match how human hearing actually works.',
     },
     {
       kind: 'callout',
-      title: 'Pause & reflect',
-      text: 'Compare your opening prediction with what you hear as you slide the Amplitude & Loudness Control below from 20% to 80%: which visual clue on the waveform confirmed that loudness changed without shifting pitch or tone? Next, picture a bright sawtooth at 110 Hz moving from 15% to 60% amplitude with its frequency locked — predict what stays fixed, what changes, and why that +45% jump feels much larger than moving from 60% to 100%.',
+      title: 'Listening note',
+      text: 'Compare your opening prediction with what you hear as you slide the Amplitude & Loudness Control below from 20% to 80%: which visual clue on the waveform confirmed that loudness changed without shifting pitch or tone? Next, picture a bright sawtooth at 110 Hz moving from 15% to 60% amplitude with its frequency locked, predict what stays fixed, what changes, and why that +45% jump feels much larger than moving from 60% to 100%.',
     },
   ],
   widgets: [
@@ -317,17 +374,17 @@ export const amplitudeAndLoudnessLesson: Lesson = {
         {
           id: 'peak-displacement',
           label: 'Its peak displacement from the centerline',
-          feedback: 'Correct — taller peaks above and below zero represent greater amplitude.',
+          feedback: 'Correct: taller peaks above and below zero represent greater amplitude.',
         },
         {
           id: 'cycles-count',
           label: 'How many cycles finish each second',
-          feedback: 'Not quite — cycles per second is frequency (Hz), which determines pitch.',
+          feedback: 'Not quite: cycles per second is frequency (Hz), which determines pitch.',
         },
         {
           id: 'harmonic-count',
           label: 'How many overtones sit above the fundamental',
-          feedback: 'Not quite — overtone balance determines timbre rather than amplitude.',
+          feedback: 'Not quite: overtone balance determines timbre rather than amplitude.',
         },
       ],
       correctOptionId: 'peak-displacement',
@@ -339,22 +396,51 @@ export const amplitudeAndLoudnessLesson: Lesson = {
         {
           id: 'louder-same-pitch',
           label: 'Higher amplitude and louder playback at the same pitch',
-          feedback: 'Correct — changing height affects amplitude and loudness without changing frequency or pitch.',
+          feedback: 'Correct: changing height affects amplitude and loudness without changing frequency or pitch.',
         },
         {
           id: 'one-octave-higher',
           label: 'A pitch one octave higher',
-          feedback: 'Not quite — doubling frequency raises pitch by an octave; doubling height increases amplitude.',
+          feedback: 'Not quite: doubling frequency raises pitch by an octave; doubling height increases amplitude.',
         },
         {
           id: 'different-waveform',
           label: 'A switch from a sine wave to a square wave',
-          feedback: 'Not quite — scaling height uniformly leaves the wave shape and timbre intact.',
+          feedback: 'Not quite: scaling height uniformly leaves the wave shape and timbre intact.',
         },
       ],
       correctOptionId: 'louder-same-pitch',
     },
   ],
+  appliedChallenge: {
+    kind: 'scenario',
+    id: 'amplitude-headroom-challenge',
+    title: 'Predict a level change safely',
+    prompt: 'Pick the outcome that matches what happens on a fixed-pitch synth tone.',
+    scenario:
+      'A 110 Hz sawtooth wave plays at 15% amplitude with frequency and waveform locked. You raise its amplitude slider to 60% while staying below the clipping ceiling.',
+    options: [
+      {
+        id: 'louder-fixed-pitch-tone',
+        label: 'It plays noticeably louder while pitch and sawtooth timbre stay unchanged',
+        feedback:
+          'Right — raising amplitude safely increases peak height and loudness without shifting pitch or waveform shape.',
+      },
+      {
+        id: 'higher-and-brighter',
+        label: 'It jumps up in pitch and becomes a brighter waveform',
+        feedback:
+          'Not quite — amplitude changes height and loudness alone; frequency sets pitch and waveform shape sets timbre.',
+      },
+      {
+        id: 'same-as-60-to-100',
+        label: 'It sounds the exact same step size as moving from 60% to 100%',
+        feedback:
+          'Not quite — human hearing is logarithmic, so multiplying 15% to 60% (4×) feels far bigger than 60% to 100%.',
+      },
+    ],
+    correctOptionId: 'louder-fixed-pitch-tone',
+  },
 };
 
 export const whatIsSoundModule: Module = {
