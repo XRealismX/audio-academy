@@ -1,0 +1,35 @@
+name: New learning content
+description: Propose a new Module, Lesson, Widget, or Path
+labels: ["content", "needs-triage"]
+body:
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Content type
+      options:
+        - New Module
+        - New Lesson in an existing Module
+        - New Widget
+        - New Path
+    validations:
+      required: true
+
+  - type: textarea
+    id: concept
+    attributes:
+      label: Audio concept to teach
+      placeholder: What DAW-agnostic concept should Learners understand by the end?
+    validations:
+      required: true
+
+  - type: textarea
+    id: widget_idea
+    attributes:
+      label: Interactive Widget idea
+      placeholder: How could a Web Audio API Widget let Learners hear and manipulate this concept?
+
+  - type: textarea
+    id: checks
+    attributes:
+      label: Knowledge Check ideas
+      placeholder: Optional ideas for verifying understanding.

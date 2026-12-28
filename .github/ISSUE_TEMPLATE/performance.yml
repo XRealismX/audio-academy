@@ -1,0 +1,43 @@
+name: Performance issue
+description: Report slow rendering, UI lag, or Web Audio glitches
+labels: ["performance", "needs-triage"]
+body:
+  - type: textarea
+    id: symptom
+    attributes:
+      label: What feels slow or glitchy?
+      placeholder: Describe the lag, audio crackle, high CPU/memory usage, or slow startup.
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: How to reproduce
+      placeholder: |
+        1. Open ...
+        2. Interact with ...
+        3. Observe ...
+    validations:
+      required: true
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Affected area
+      options:
+        - Web Audio playback / crackles
+        - Waveform canvas rendering
+        - App startup / view switching
+        - Memory / CPU usage
+        - Other
+    validations:
+      required: true
+
+  - type: input
+    id: environment
+    attributes:
+      label: OS, audio device, and app version
+      placeholder: e.g. Windows 11, USB audio interface, Audio Academy v0.1.0
+    validations:
+      required: true

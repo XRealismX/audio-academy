@@ -1,0 +1,25 @@
+name: Feature request
+description: Suggest a new app capability or workflow improvement
+labels: ["enhancement", "needs-triage"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem does this solve?
+      placeholder: Describe the gap or friction for a Learner.
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      placeholder: Explain what you would like Audio Academy to do.
+    validations:
+      required: true
+
+  - type: textarea
+    id: notes
+    attributes:
+      label: Extra context
+      placeholder: Optional mockups, constraints, or alternatives.

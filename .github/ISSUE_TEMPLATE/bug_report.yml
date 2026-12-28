@@ -1,0 +1,44 @@
+name: Bug report
+description: Report something that is broken or behaving unexpectedly
+labels: ["bug", "needs-triage"]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: What happened?
+      placeholder: Briefly describe the bug and what you expected instead.
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: How to reproduce
+      placeholder: |
+        1. Open Audio Academy
+        2. Go to ...
+        3. Click ...
+        4. Notice ...
+    validations:
+      required: true
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Where did it happen?
+      options:
+        - Home / Path
+        - Library
+        - Lesson / Knowledge Check
+        - Audio Widget
+        - Profile / Progress
+        - Installer / Startup
+        - Other
+
+  - type: input
+    id: environment
+    attributes:
+      label: OS and app version
+      placeholder: e.g. Windows 11, Audio Academy v0.1.0 (installed or tauri dev)
+    validations:
+      required: true
