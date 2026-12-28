@@ -1,0 +1,3 @@
+# Procedural Web Audio synthesis for Widget sound sources
+
+All **Widget** audio sources (including musical phrases such as vocals, guitars, bass, drums, and mini-mixes used in audio-effects **Modules**) are generated procedurally via the Web Audio API rather than bundled as recorded WAV/OGG/MP3 stems. Bundled audio clips were considered and rejected for v1: procedural synthesis keeps the app zero-asset, offline, deterministic, and unit-testable through `AudioContextLike` fakes without licensing or binary bundle bloat. Revisit only if a future **Module** proves procedural phrases cannot convey a teaching concept clearly enough by ear.
