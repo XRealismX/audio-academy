@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { MODULES, PATHS } from '../../content';
-import { gainAndDecibelsModule } from '../../content/modules/gain-and-decibels';
+import {
+  decibelsLesson,
+  gainAndDecibelsModule,
+} from '../../content/modules/gain-and-decibels';
 import {
   amplitudeAndLoudnessLesson,
   frequencyAndPitchLesson,
@@ -275,6 +278,7 @@ describe('Learning Design Framework alignment', () => {
       frequencyAndPitchLesson,
       waveformsAndTimbreLesson,
       amplitudeAndLoudnessLesson,
+      decibelsLesson,
     ];
     for (const lesson of alignedLessons) {
       expectLessonAlignedWithFramework(lesson);

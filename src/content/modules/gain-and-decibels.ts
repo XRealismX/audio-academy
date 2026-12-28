@@ -64,8 +64,13 @@ export const decibelsLesson: Lesson = {
     'See why audio engineers measure level in decibels (dB) instead of linear percentages, and learn what dBFS means in digital systems.',
   explainer: [
     {
+      kind: 'callout',
+      title: 'Think first: halving a volume slider',
+      text: 'Before reading the scale below, picture pulling a linear amplitude slider from 1.00 down to 0.50. Predict what that move should read on a decibel meter: -50 dB, -6 dB, or something else?',
+    },
+    {
       kind: 'paragraph',
-      text: 'Human hearing spans a huge range of sound pressures, from a quiet whisper to a jet engine. A linear scale would crowd almost every quiet change into the bottom sliver. Decibels (dB) compress that range logarithmically so equal changes in dB feel much closer to equal changes in loudness.',
+      text: 'Human hearing spans a huge range of sound pressures, from a quiet whisper to a jet engine, so a linear scale crowds almost every quiet change into the bottom sliver. Listeners and mix engineers read decibels (dB) on digital audio meters, channel faders, and level displays across any mixer, plugin chain, or hardware interface whenever comparing or adjusting signal levels. Because dB compresses ratios logarithmically, equal moves in dB feel much closer to equal changes in loudness: ±6 dB roughly halves or doubles linear amplitude, and ±20 dB scales amplitude by 10×.',
     },
     {
       kind: 'diagram',
@@ -77,7 +82,12 @@ export const decibelsLesson: Lesson = {
     {
       kind: 'callout',
       title: 'What dBFS means',
-      text: 'In digital audio, dBFS stands for "decibels relative to digital full scale." The absolute ceiling is 0 dBFS — anything quieter is written as a negative number such as -18 dBFS or -6 dBFS.',
+      text: 'In digital audio, dBFS stands for "decibels relative to digital full scale." The absolute ceiling is 0 dBFS — anything quieter is written as a negative number such as -18 dBFS or -6 dBFS. What if you treat dB as a linear percentage and assume -6 dB removes only 6% of the signal? You actually cut linear amplitude roughly in half (about 50%), which throws off level matching and mix balance fast. Because negative dBFS readings follow the exact same ratios everywhere, you can compare levels consistently across any digital meter.',
+    },
+    {
+      kind: 'callout',
+      title: 'Pause & reflect',
+      text: 'As you drag the Linear Amplitude slider in the Decibel Scale Explorer below from 100% down to 50%, compare your opening prediction with the dBFS readout: what surprised you most about how differently the two scales moved? For a fresh check on a value not plotted above, look at -18 dBFS (leaving clipping behavior for a later Lesson) — estimate roughly what fraction of linear amplitude it represents and how many dB remain below 0 dBFS.',
     },
   ],
   widgets: [
