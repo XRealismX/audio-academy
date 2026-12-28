@@ -91,4 +91,86 @@ export const AUDIO_TERMS: readonly AudioTermDefinition[] = [
       'Distortion caused when a digital waveform exceeds 0 dBFS, flattening its peaks and introducing harsh harmonic grit.',
     lessonId: 'clipping-and-headroom',
   },
+  {
+    id: 'equalization',
+    term: 'Equalization',
+    aliases: ['EQ'],
+    definition:
+      'Adjusting the balance of specific frequency bands to shape tone, remove mud, and separate instruments in a mix.',
+    lessonId: 'eq-equalization',
+  },
+  {
+    id: 'q-factor',
+    term: 'Q',
+    definition:
+      'The bandwidth control on a parametric EQ band: low Q shapes a wide range, while high Q targets a narrow frequency slice.',
+    lessonId: 'eq-equalization',
+  },
+  {
+    id: 'shelf-filter',
+    term: 'Shelf Filter',
+    aliases: ['shelf filters', 'low shelf', 'high shelf'],
+    definition:
+      'An EQ band that boosts or cuts all frequencies below (low shelf) or above (high shelf) a corner frequency.',
+    lessonId: 'eq-equalization',
+  },
+  {
+    id: 'resonance',
+    term: 'Resonance',
+    aliases: ['resonances'],
+    definition:
+      'A sharp energy buildup at a narrow frequency band, often emphasized by high-Q boosts or ringing feedback.',
+    lessonId: 'eq-equalization',
+  },
+  {
+    id: 'compression',
+    term: 'Compression',
+    aliases: ['compressor'],
+    definition:
+      'Reducing dynamic range by attenuating signal peaks above a set threshold so loud and quiet parts balance more evenly.',
+    lessonId: 'compression-dynamics',
+  },
+  {
+    id: 'threshold',
+    term: 'Threshold',
+    definition:
+      'The signal level in dB where a dynamics processor (compressor, limiter, or gate) begins to act.',
+    lessonId: 'compression-dynamics',
+  },
+  {
+    id: 'ratio',
+    term: 'Ratio',
+    definition:
+      'How strongly a compressor attenuates signal above threshold; 4:1 lets 1 dB through for every 4 dB of excess.',
+    lessonId: 'compression-dynamics',
+  },
+  {
+    id: 'attack',
+    term: 'Attack',
+    definition:
+      'How quickly a processor reacts after a signal crosses the threshold, shaping transient punch.',
+    lessonId: 'compression-dynamics',
+  },
+  {
+    id: 'release',
+    term: 'Release',
+    definition:
+      'How quickly a processor returns to its resting gain after the signal drops back below threshold.',
+    lessonId: 'compression-dynamics',
+  },
+  {
+    id: 'makeup-gain',
+    term: 'Makeup Gain',
+    definition:
+      'Output gain applied after compression or saturation to restore perceived loudness once peaks are controlled.',
+    lessonId: 'compression-dynamics',
+  },
+  {
+    id: 'gain-reduction',
+    term: 'Gain Reduction',
+    aliases: ['GR'],
+    definition:
+      'The amount in dB that a compressor or limiter is actively turning a signal down at any moment.',
+    lessonId: 'compression-dynamics',
+  },
 ];
