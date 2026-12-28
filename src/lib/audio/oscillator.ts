@@ -7,6 +7,7 @@ import type {
   WaveShaperNodeLike,
 } from './audioContext';
 import { createHardClipCurve } from './levels';
+import { audioSettingsStore, type MasterGainSource } from './settings.svelte';
 
 export const MIN_FREQUENCY_HZ = 110;
 export const MAX_FREQUENCY_HZ = 1760;
@@ -23,6 +24,7 @@ export interface OscillatorControllerOptions {
   readonly waveform?: OscillatorType;
   readonly amplitude?: number;
   readonly clipping?: boolean;
+  readonly masterGain?: MasterGainSource;
 }
 
 export interface OscillatorController {
@@ -63,6 +65,7 @@ export function createOscillatorController(
 ): OscillatorController {
   const clipping = options.clipping === true;
   const maxAmplitude = clipping ? MAX_CLIPPING_DRIVE : 1;
+  const masterGain = options.masterGain ?? audioSettingsStore;
 
   let frequencyHz = clampFrequency(options.frequencyHz ?? DEFAULT_FREQUENCY_HZ);
   let waveform: OscillatorType = options.waveform ?? DEFAULT_WAVEFORM;
@@ -76,11 +79,17 @@ export function createOscillatorController(
   let waveShaper: WaveShaperNodeLike | null = null;
   let outputGain: GainNodeLike | null = null;
   let analyser: AnalyserNodeLike | null = null;
+  let unsubscribeMasterGain: (() => void) | null = null;
   let waveformBuffer = allocateSampleBuffer(ANALYSER_FFT_SIZE);
 
   function stop(): void {
     generation += 1;
     starting = false;
+
+    if (unsubscribeMasterGain) {
+      unsubscribeMasterGain();
+      unsubscribeMasterGain = null;
+    }
 
     if (!playing && !oscillator && !amplitudeGain && !waveShaper && !outputGain && !analyser) {
       return;
@@ -149,7 +158,16 @@ export function createOscillatorController(
         analyserNode.fftSize = ANALYSER_FFT_SIZE;
 
         const outNode = ctx.createGain();
-        outNode.gain.value = SAFE_OUTPUT_GAIN;
+        outNode.gain.value = SAFE_OUTPUT_GAIN * masterGain.getMultiplier();
+        outNode.gain.setValueAtTime(outNode.gain.value, ctx.currentTime);
+
+        unsubscribeMasterGain = masterGain.subscribe((multiplier) => {
+          if (outputGain && context) {
+            const scaled = SAFE_OUTPUT_GAIN * multiplier;
+            outputGain.gain.value = scaled;
+            outputGain.gain.setValueAtTime(scaled, context.currentTime);
+          }
+        });
 
         // Tap analyser after amplitudeGain/waveShaper so amplitude and clipping show visibly
         // while SAFE_OUTPUT_GAIN keeps speaker output comfortable.

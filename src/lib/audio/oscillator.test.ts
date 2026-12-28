@@ -210,4 +210,52 @@ describe('createOscillatorController', () => {
     controller.stop();
     expect(shaper.disconnect).toHaveBeenCalledTimes(1);
   });
+
+  it('scales outputGain live from masterGain without touching analyser tap and unsubscribes on stop', async () => {
+    const rig = createFakeAudioRig();
+    let multiplier = 0.5;
+    const listeners = new Set<(value: number) => void>();
+    const masterGain = {
+      getMultiplier: () => multiplier,
+      subscribe(listener: (value: number) => void) {
+        listeners.add(listener);
+        return () => {
+          listeners.delete(listener);
+        };
+      },
+    };
+    const emit = (next: number) => {
+      multiplier = next;
+      for (const listener of listeners) {
+        listener(next);
+      }
+    };
+
+    const controller = createOscillatorController(rig.audioService, { masterGain });
+    await controller.start();
+
+    const ampGain = rig.gains[0];
+    const outputGain = rig.gains[1];
+    const analyser = rig.analysers[0];
+
+    // Analyser stays upstream of outputGain
+    expect(ampGain.connections).toEqual([analyser]);
+    expect(analyser.connections).toEqual([outputGain]);
+    expect(outputGain.gain.value).toBeCloseTo(0.125, 6);
+    expect(listeners.size).toBe(1);
+
+    // Live mute & restore without restarting oscillator
+    emit(0);
+    expect(outputGain.gain.setValueAtTime).toHaveBeenLastCalledWith(0, rig.context.currentTime);
+    emit(0.8);
+    expect(outputGain.gain.setValueAtTime).toHaveBeenLastCalledWith(
+      0.2,
+      rig.context.currentTime,
+    );
+    expect(rig.oscillators).toHaveLength(1);
+
+    // Stop unsubscribes cleanly
+    controller.stop();
+    expect(listeners.size).toBe(0);
+  });
 });
