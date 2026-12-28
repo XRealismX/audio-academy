@@ -250,8 +250,13 @@ export const clippingAndHeadroomLesson: Lesson = {
     'Hear and see what happens when a signal exceeds 0 dBFS, flattening its peaks and adding harsh distortion.',
   explainer: [
     {
+      kind: 'callout',
+      title: 'Think first: smooth peaks hitting a hard ceiling',
+      text: 'Before reading the terms below, picture a smooth sine wave growing taller until its rounded peaks hit a strict digital ceiling that refuses to let them pass. Predict what happens to the shape and sound of that wave.',
+    },
+    {
       kind: 'paragraph',
-      text: 'When a digital waveform rises beyond 0 dBFS, the system cannot store values above the ceiling. Instead of preserving the smooth rounded peak, it chops the top and bottom flat — a distortion called hard clipping.',
+      text: 'Engineers and producers watch the 0 dBFS ceiling in any digital audio system, DAW, mixer, or converter because digital numbers cannot store peaks above full scale. Whenever a signal tries to rise beyond 0 dBFS, the system chops the top and bottom flat — a distortion called hard clipping. Those flat edges create sharp corners packed with extra harmonics, adding harsh grit. Headroom is the clean margin in dB left between your highest peak and 0 dBFS to prevent unintended distortion.',
     },
     {
       kind: 'diagram',
@@ -263,7 +268,12 @@ export const clippingAndHeadroomLesson: Lesson = {
     {
       kind: 'callout',
       title: 'Headroom is your safety margin',
-      text: 'If a signal peaks at -6 dBFS, you have 6 dB of headroom remaining before clipping occurs. Lowering drive restores the clean rounded wave immediately.',
+      text: 'What if short, fast transients — like a drum hit or plucked string — spike above 0 dBFS even while an average meter looks completely safe? Those brief peaks still clip at the ceiling and roughen the sound. Keeping clean peak headroom preserves tone through downstream processing and mix summing: leave room below 0 dBFS on every signal, and pull back drive right away whenever peaks start to flatten.',
+    },
+    {
+      kind: 'callout',
+      title: 'Pause & reflect',
+      text: 'In the Clean vs. Clipped Signal Explorer below (220 Hz), compare the starting Clean (-6.0 dB) state with Clipped (+9.0 dB), then sweep Input Drive from -12.0 dB to +12.0 dB across the 0.0 dB ceiling: which visual clue on the waveform revealed clipping before you focused on the harsh overtones? For a fresh check, picture three unfamiliar signals: one with rounded peaks at -9 dBFS, another with rounded peaks at -3 dBFS, and a third with flat tops at 0 dBFS — which ones are clean, how many dB of headroom remain on each clean track, and what separates the clipped wave from a loud clean wave?',
     },
   ],
   widgets: [
@@ -288,12 +298,14 @@ export const clippingAndHeadroomLesson: Lesson = {
         {
           id: 'drops-silent',
           label: 'It immediately fades to complete silence',
-          feedback: 'Not quite — hard clipping chops the peaks flat rather than muting the signal.',
+          feedback:
+            'Not quite — crossing 0 dBFS does not mute the signal; hard clipping chops the peaks flat and adds harsh distortion instead.',
         },
         {
           id: 'pitch-doubles',
           label: 'Its fundamental pitch jumps up an octave',
-          feedback: 'Not quite — the fundamental cycle rate stays the same while overtones are added.',
+          feedback:
+            'Not quite — flattening peaks does not double the fundamental cycle rate or pitch; the pitch stays fixed while extra overtones are added.',
         },
       ],
       correctOptionId: 'peaks-flattened',
@@ -310,12 +322,14 @@ export const clippingAndHeadroomLesson: Lesson = {
         {
           id: 'lowest-audible-hz',
           label: 'The lowest frequency human ears can hear',
-          feedback: 'Not quite — headroom measures level margin in dB, not frequency in Hz.',
+          feedback:
+            'Not quite — frequency in Hz describes pitch range, whereas headroom measures clean level margin in dB below 0 dBFS.',
         },
         {
           id: 'ring-out-duration',
           label: 'The length of time a sound rings out',
-          feedback: 'Not quite — headroom is level margin below the clipping ceiling.',
+          feedback:
+            'Not quite — ring-out duration describes decay time rather than signal level; headroom is clean dB margin below the clipping ceiling.',
         },
       ],
       correctOptionId: 'distance-to-ceiling',

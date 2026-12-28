@@ -1,16 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { MODULES, PATHS } from '../../content';
-import {
-  decibelsLesson,
-  gainAndDecibelsModule,
-  gainStagingLesson,
-} from '../../content/modules/gain-and-decibels';
-import {
-  amplitudeAndLoudnessLesson,
-  frequencyAndPitchLesson,
-  waveformsAndTimbreLesson,
-  whatIsSoundModule,
-} from '../../content/modules/what-is-sound';
+import { gainAndDecibelsModule } from '../../content/modules/gain-and-decibels';
+import { whatIsSoundModule } from '../../content/modules/what-is-sound';
 import { FIRST_STEPS_BADGE_ID } from '../progress/engine';
 import { isPathFullyResolved } from './path';
 import { validateModule } from './validation';
@@ -274,15 +265,8 @@ function expectLessonAlignedWithFramework(lesson: Lesson): void {
 }
 
 describe('Learning Design Framework alignment', () => {
-  it('aligns completed Lessons with framework blocks and feedback standards', () => {
-    const alignedLessons = [
-      frequencyAndPitchLesson,
-      waveformsAndTimbreLesson,
-      amplitudeAndLoudnessLesson,
-      decibelsLesson,
-      gainStagingLesson,
-    ];
-    for (const lesson of alignedLessons) {
+  it('aligns every registered Lesson with framework blocks and feedback standards', () => {
+    for (const lesson of MODULES.flatMap((module) => module.lessons)) {
       expectLessonAlignedWithFramework(lesson);
     }
   });
