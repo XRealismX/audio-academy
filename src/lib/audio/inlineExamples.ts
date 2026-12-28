@@ -1,7 +1,8 @@
 import type { AudioContextLike, AudioService } from './audioContext';
 import { createEffectController, type EffectController } from './effectRunner';
 import { createHardClipCurve, dbToLinear } from './levels';
-import { createLoopingProceduralSource, createProceduralImpulseResponse } from './proceduralSources';
+import { createProceduralImpulseResponse } from './proceduralSources';
+import { createLoopingSampleSource, sharedSampleLoader, type SampleLoader } from './sampleLoader';
 
 export type InlineExamplePreset =
   | 'frequency-octave'
@@ -56,10 +57,11 @@ function buildOscillatorComparison(
 export function createInlineExampleController(
   audioService: AudioService,
   preset: InlineExamplePreset,
+  sampleLoader: SampleLoader = sharedSampleLoader,
 ): EffectController<InlineExampleParams> {
   return createEffectController(audioService, {
     initialParams: { after: false },
-    buildGraph(ctx, initial) {
+    async buildGraph(ctx, initial) {
       const now = () => ctx.currentTime;
       switch (preset) {
         case 'frequency-octave':
@@ -118,7 +120,7 @@ export function createInlineExampleController(
           };
         }
         case 'eq-mud-cut': {
-          const source = createLoopingProceduralSource(ctx, 'bass-vocal-mix');
+          const source = await createLoopingSampleSource(ctx, 'bass-vocal-mix', sampleLoader);
           const filter = ctx.createBiquadFilter();
           filter.type = 'peaking';
           filter.frequency.setValueAtTime(180, now());
@@ -138,7 +140,7 @@ export function createInlineExampleController(
           };
         }
         case 'compression-vocal': {
-          const source = createLoopingProceduralSource(ctx, 'dynamic-vocal');
+          const source = await createLoopingSampleSource(ctx, 'dynamic-vocal', sampleLoader);
           const comp = ctx.createDynamicsCompressor();
           const makeup = ctx.createGain();
           const apply = (after: boolean) => {
@@ -162,7 +164,7 @@ export function createInlineExampleController(
           };
         }
         case 'reverb-room': {
-          const source = createLoopingProceduralSource(ctx, 'dry-vocal');
+          const source = await createLoopingSampleSource(ctx, 'dry-vocal', sampleLoader);
           const convolver = ctx.createConvolver();
           convolver.buffer = createProceduralImpulseResponse(ctx, {
             preset: 'hall',
@@ -197,7 +199,7 @@ export function createInlineExampleController(
           };
         }
         case 'delay-echo': {
-          const source = createLoopingProceduralSource(ctx, 'rhythmic-groove');
+          const source = await createLoopingSampleSource(ctx, 'rhythmic-groove', sampleLoader);
           const delay = ctx.createDelay(0.6);
           delay.delayTime.setValueAtTime(0.25, now());
           const fb = ctx.createGain();
@@ -227,7 +229,7 @@ export function createInlineExampleController(
           };
         }
         case 'saturation-warmth': {
-          const source = createLoopingProceduralSource(ctx, 'thin-synth-bass');
+          const source = await createLoopingSampleSource(ctx, 'thin-synth-bass', sampleLoader);
           const drive = ctx.createGain();
           const shaper = ctx.createWaveShaper();
           const curve = new Float32Array(new ArrayBuffer(257 * Float32Array.BYTES_PER_ELEMENT));
@@ -253,7 +255,7 @@ export function createInlineExampleController(
           };
         }
         case 'chorus-width': {
-          const source = createLoopingProceduralSource(ctx, 'mono-guitar');
+          const source = await createLoopingSampleSource(ctx, 'mono-guitar', sampleLoader);
           const delay = ctx.createDelay(0.08);
           delay.delayTime.setValueAtTime(0.022, now());
           const lfo = ctx.createOscillator();
@@ -288,7 +290,7 @@ export function createInlineExampleController(
           };
         }
         case 'flanger-sweep': {
-          const source = createLoopingProceduralSource(ctx, 'drum-fill');
+          const source = await createLoopingSampleSource(ctx, 'drum-fill', sampleLoader);
           const delay = ctx.createDelay(0.04);
           delay.delayTime.setValueAtTime(0.005, now());
           const lfo = ctx.createOscillator();
@@ -328,7 +330,7 @@ export function createInlineExampleController(
           };
         }
         case 'noise-gate-hum': {
-          const source = createLoopingProceduralSource(ctx, 'noisy-guitar');
+          const source = await createLoopingSampleSource(ctx, 'noisy-guitar', sampleLoader);
           const gate = ctx.createGain();
           const lfo = ctx.createOscillator();
           lfo.type = 'square';
@@ -358,7 +360,7 @@ export function createInlineExampleController(
           };
         }
         case 'limiter-peaks': {
-          const source = createLoopingProceduralSource(ctx, 'master-mix');
+          const source = await createLoopingSampleSource(ctx, 'master-mix', sampleLoader);
           const drive = ctx.createGain();
           const comp = ctx.createDynamicsCompressor();
           comp.ratio.setValueAtTime(20, now());
