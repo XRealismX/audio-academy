@@ -138,4 +138,46 @@ describe('ProfileView and Lesson completion integration', () => {
     expect(screen.getAllByText('Unlocked')).toHaveLength(2);
     expect(screen.getAllByText('Locked')).toHaveLength(1);
   });
+
+  it('persists passed Knowledge Checks across restart hydration and clears them on reset', async () => {
+    const storage = createMemoryStorage();
+    const initialProgress = createProgressStore(storage, {
+      modules: MODULES,
+      paths: [],
+      now: () => '2026-12-27T22:45:00.000Z',
+    });
+
+    const firstRender = render(LessonView, { props: { progress: initialProgress } });
+    await fireEvent.click(screen.getByRole('button', { name: /how many full vibration cycles/i }));
+    await fireEvent.click(screen.getByRole('button', { name: /it rises by one octave/i }));
+    await waitFor(() => {
+      expect(initialProgress.xp).toBe(60);
+    });
+    firstRender.unmount();
+
+    const restartedProgress = createProgressStore(storage, {
+      modules: MODULES,
+      paths: [],
+      now: () => '2026-12-27T22:46:00.000Z',
+    });
+    await restartedProgress.hydrate();
+
+    const restartedRender = render(LessonView, { props: { progress: restartedProgress } });
+    expect(screen.getByText(/2 of 2 checks passed/i)).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: /how many full vibration cycles/i }),
+    ).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button', { name: /it rises by one octave/i })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    expect(screen.getByText(/lesson complete/i)).toBeInTheDocument();
+
+    await restartedProgress.reset();
+    restartedRender.unmount();
+
+    render(LessonView, { props: { progress: restartedProgress } });
+    expect(screen.getByText(/0 of 2 checks passed/i)).toBeInTheDocument();
+    expect(screen.queryByText(/lesson complete/i)).not.toBeInTheDocument();
+  });
 });

@@ -1,6 +1,7 @@
 <script lang="ts">
   import {
     countPassedChecks,
+    createPassedAttempts,
     evaluateKnowledgeCheck,
     isLessonComplete,
     type CheckAttemptResult,
@@ -10,31 +11,34 @@
 
   interface Props {
     readonly lesson: Lesson;
+    readonly completed?: boolean;
     readonly onComplete?: (lesson: Lesson) => void;
   }
 
-  let { lesson, onComplete }: Props = $props();
+  let { lesson, completed = false, onComplete }: Props = $props();
   let attemptState = $state<{
     lessonId: string;
     entries: Record<string, CheckAttemptResult>;
   }>({ lessonId: '', entries: {} });
 
   let attempts = $derived(
-    attemptState.lessonId === lesson.id ? attemptState.entries : {},
+    attemptState.lessonId === lesson.id
+      ? attemptState.entries
+      : completed
+        ? createPassedAttempts(lesson)
+        : {},
   );
   let passedCount = $derived(countPassedChecks(lesson, attempts));
   let complete = $derived(isLessonComplete(lesson, attempts));
 
   function handleSelectOption(check: KnowledgeCheck, optionId: string) {
-    const wasComplete = isLessonComplete(lesson, attempts);
+    const currentAttempts = attempts;
+    const wasComplete = isLessonComplete(lesson, currentAttempts);
     const result = evaluateKnowledgeCheck(check, optionId);
-    if (attemptState.lessonId !== lesson.id) {
-      attemptState = { lessonId: lesson.id, entries: { [check.id]: result } };
-    } else {
-      attemptState.entries[check.id] = result;
-    }
+    const nextEntries = { ...currentAttempts, [check.id]: result };
+    attemptState = { lessonId: lesson.id, entries: nextEntries };
 
-    if (!wasComplete && isLessonComplete(lesson, attemptState.entries)) {
+    if (!wasComplete && isLessonComplete(lesson, nextEntries)) {
       onComplete?.(lesson);
     }
   }

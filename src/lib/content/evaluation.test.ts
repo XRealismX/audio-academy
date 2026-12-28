@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { evaluateKnowledgeCheck, isLessonComplete } from './evaluation';
+import { createPassedAttempts, evaluateKnowledgeCheck, isLessonComplete } from './evaluation';
 import type { KnowledgeCheck, Lesson } from './schema';
 
 const sampleCheck: KnowledgeCheck = {
@@ -108,5 +108,27 @@ describe('isLessonComplete', () => {
   it('returns false when a Lesson has no Knowledge Checks', () => {
     const emptyLesson: Lesson = { ...sampleLesson, knowledgeChecks: [] };
     expect(isLessonComplete(emptyLesson, {})).toBe(false);
+  });
+});
+
+describe('createPassedAttempts', () => {
+  it('maps every Knowledge Check in a Lesson to its passing attempt result', () => {
+    const attempts = createPassedAttempts(sampleLesson);
+
+    expect(attempts).toEqual({
+      [sampleCheck.id]: {
+        checkId: sampleCheck.id,
+        selectedOptionId: sampleCheck.correctOptionId,
+        isCorrect: true,
+        feedback: 'Right — 1 Hz equals one full vibration cycle per second.',
+      },
+      [secondCheck.id]: {
+        checkId: secondCheck.id,
+        selectedOptionId: secondCheck.correctOptionId,
+        isCorrect: true,
+        feedback: 'Correct — doubling frequency moves pitch up one octave.',
+      },
+    });
+    expect(isLessonComplete(sampleLesson, attempts)).toBe(true);
   });
 });

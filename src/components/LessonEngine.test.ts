@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/svelte';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { frequencyAndPitchLesson } from '../content/modules/what-is-sound';
 import type { Lesson } from '../lib/content/schema';
 import TestWidget from './__fixtures__/TestWidget.svelte';
@@ -115,6 +115,36 @@ describe('LessonEngine', () => {
     await fireEvent.click(screen.getByRole('button', { name: 'Amplitude' }));
     await fireEvent.click(screen.getByRole('button', { name: 'Higher peak level' }));
 
+    expect(screen.getByText(/lesson complete/i)).toBeInTheDocument();
+  });
+
+  it('hydrates passed Knowledge Checks when completed is true without firing onComplete', async () => {
+    const onComplete = vi.fn();
+    render(LessonEngine, {
+      props: { lesson: frequencyAndPitchLesson, completed: true, onComplete },
+    });
+
+    const checkOneCorrect = screen.getByRole('button', { name: /how many full vibration cycles/i });
+    const checkTwoCorrect = screen.getByRole('button', { name: /it rises by one octave/i });
+
+    expect(screen.getByText(/2 of 2 checks passed/i)).toBeInTheDocument();
+    expect(checkOneCorrect).toHaveAttribute('aria-pressed', 'true');
+    expect(checkTwoCorrect).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByText(/1 Hz means one full cycle per second/i)).toBeInTheDocument();
+    expect(screen.getByText(/doubling frequency always moves the pitch up/i)).toBeInTheDocument();
+    expect(screen.getByText(/lesson complete/i)).toBeInTheDocument();
+    expect(onComplete).not.toHaveBeenCalled();
+
+    // Selecting a wrong option on Check 1 preserves Check 2 as passed
+    await fireEvent.click(screen.getByRole('button', { name: /how loud the sound feels/i }));
+    expect(screen.getByText(/loudness relates to amplitude/i)).toBeInTheDocument();
+    expect(screen.getByText(/1 of 2 checks passed/i)).toBeInTheDocument();
+    expect(checkTwoCorrect).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.queryByText(/lesson complete/i)).not.toBeInTheDocument();
+
+    // Selecting the right option again restores 2 of 2 checks passed
+    await fireEvent.click(checkOneCorrect);
+    expect(screen.getByText(/2 of 2 checks passed/i)).toBeInTheDocument();
     expect(screen.getByText(/lesson complete/i)).toBeInTheDocument();
   });
 });

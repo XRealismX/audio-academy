@@ -42,3 +42,13 @@ export function isLessonComplete(
     countPassedChecks(lesson, attempts) === lesson.knowledgeChecks.length
   );
 }
+
+export function createPassedAttempts(
+  lesson: Lesson,
+): Record<string, CheckAttemptResult> {
+  const attempts: Record<string, CheckAttemptResult> = {};
+  for (const check of lesson.knowledgeChecks) {
+    attempts[check.id] = evaluateKnowledgeCheck(check, check.correctOptionId);
+  }
+  return attempts;
+}

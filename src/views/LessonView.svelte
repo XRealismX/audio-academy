@@ -84,5 +84,9 @@
     </div>
   {/if}
 
-  <LessonEngine lesson={activeLesson} onComplete={handleLessonComplete} />
+  <LessonEngine
+    lesson={activeLesson}
+    completed={progress.completedLessonIds.has(activeLesson.id)}
+    onComplete={handleLessonComplete}
+  />
 </div>
