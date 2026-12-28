@@ -78,7 +78,7 @@ export const frequencyAndPitchLesson: Lesson = {
     },
     {
       kind: 'paragraph',
-      text: 'Pitch is how listeners and mix engineers perceive frequency across any acoustic instrument or digital audio source (roughly 20 Hz to 20,000 Hz for most human hearing). Whenever you tune a source, spot bass rumble, or balance low and high tones, you are reading frequency: slower vibrations around 60 Hz sound low, while faster vibrations above 6,000 Hz sound bright and high. Because human pitch perception is logarithmic, equal musical intervals always multiply frequency by the same ratio — multiplying by 2 raises the pitch by one octave.',
+      text: 'Pitch is how listeners and mix engineers perceive frequency across any acoustic instrument or digital audio source (roughly 20 Hz to 20,000 Hz for most human hearing). Faster vibrations make the sound higher — not louder or longer: bass notes around 60 Hz sound low, while crisp cymbal shimmer above 6,000 Hz sounds high. Understanding Hz helps you tune sources, spot low-end rumble, and communicate exact pitch regions without guessing.',
     },
     {
       kind: 'diagram',
@@ -89,8 +89,8 @@ export const frequencyAndPitchLesson: Lesson = {
     },
     {
       kind: 'callout',
-      title: 'Pitch is logarithmic — What if & Now what',
-      text: 'What if you add +110 Hz to two different notes? Adding +110 Hz to 110 Hz doubles it to 220 Hz (a full octave jump), while adding +110 Hz to 880 Hz yields 990 Hz (barely two semitones). Now what: that logarithmic behavior is why EQ bands and pitch controls space frequencies by doubling rather than adding fixed Hertz intervals.',
+      title: 'Pitch is logarithmic, not linear',
+      text: 'Human pitch perception scales by ratio, so moving up one octave always doubles the frequency. What if you add +110 Hz to two different notes? Adding +110 Hz to 110 Hz doubles it to 220 Hz (a full octave jump), while adding +110 Hz to 880 Hz yields 990 Hz (just over two semitones). Because of this, EQ bands and musical pitch scales space frequencies logarithmically (by equal ratios or fractions of an octave) — so sweeping a knob an equal distance across the scale sounds like a balanced shift in both low and high registers.',
     },
     {
       kind: 'diagram',
@@ -102,7 +102,7 @@ export const frequencyAndPitchLesson: Lesson = {
     {
       kind: 'callout',
       title: 'Pause & reflect',
-      text: 'After sweeping the Oscillator & Waveform Visualizer below, reflect on how you recognized higher versus lower pitch by ear or wave cycle density before checking the Hz readout. Then try a fresh transfer check: start at 55 Hz (or 440 Hz) and predict the exact frequency one octave higher before moving the slider.',
+      text: 'As you explore the Oscillator & Waveform Visualizer below, notice how you recognize a higher pitch from a lower one by ear and by cycle density. For a fresh check, start at 330 Hz and predict the exact frequency one octave higher before sweeping the slider up to confirm.',
     },
   ],
   widgets: [
