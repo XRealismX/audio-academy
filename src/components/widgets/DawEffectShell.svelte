@@ -150,12 +150,19 @@
 
     try {
       await controller.start();
-      playing = true;
+      playing = controller.isPlaying();
       sourceOrigin = controller.getSourceOrigin?.() ?? null;
-      startRenderLoop();
+      if (playing) {
+        startRenderLoop();
+      } else {
+        stopRenderLoop();
+      }
     } catch (err) {
-      playing = false;
-      sourceOrigin = null;
+      playing = controller.isPlaying();
+      sourceOrigin = controller.getSourceOrigin?.() ?? null;
+      if (!playing) {
+        stopRenderLoop();
+      }
       audioError = err instanceof Error ? err.message : String(err);
     }
   }
@@ -173,8 +180,15 @@
       sourceOrigin = controller.getSourceOrigin?.() ?? null;
       if (playing) {
         startRenderLoop();
+      } else {
+        stopRenderLoop();
       }
     } catch (err) {
+      playing = controller.isPlaying();
+      sourceOrigin = controller.getSourceOrigin?.() ?? null;
+      if (!playing) {
+        stopRenderLoop();
+      }
       audioError = err instanceof Error ? err.message : String(err);
     } finally {
       switchingSource = false;

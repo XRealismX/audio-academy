@@ -99,31 +99,36 @@ export function createSampleLoader(options: CreateSampleLoaderOptions = {}): Sam
     ctx: AudioContextLike,
     kind: ProceduralSourceKind,
   ): Promise<LoadedAudioSample> {
+    const fallback = (): LoadedAudioSample => ({
+      buffer: createProceduralBuffer(ctx, kind),
+      origin: 'synthesized',
+    });
+
     if (!fetchImpl) {
-      return { buffer: createProceduralBuffer(ctx, kind), origin: 'synthesized' };
+      return fallback();
     }
 
     try {
       const response = await fetchImpl(`${basePath}/${kind}.ogg`);
       if (!response.ok) {
-        return { buffer: createProceduralBuffer(ctx, kind), origin: 'synthesized' };
+        return fallback();
       }
 
       const contentType = (response.headers?.get('content-type') ?? '').toLowerCase();
       if (contentType.includes('text/html')) {
         // Vite/Tauri SPA fallback serves index.html for missing static assets
-        return { buffer: createProceduralBuffer(ctx, kind), origin: 'synthesized' };
+        return fallback();
       }
 
       const audioData = await response.arrayBuffer();
       if (audioData.byteLength === 0) {
-        return { buffer: createProceduralBuffer(ctx, kind), origin: 'synthesized' };
+        return fallback();
       }
 
       const decoded = await ctx.decodeAudioData(audioData);
       return { buffer: decoded, origin: 'sample' };
     } catch {
-      return { buffer: createProceduralBuffer(ctx, kind), origin: 'synthesized' };
+      return fallback();
     }
   }
 
@@ -164,17 +169,26 @@ export async function createLoopingSampleSource(
   sourceNode.buffer = loaded.buffer;
   sourceNode.loop = true;
 
+  let started = false;
+  let stopped = false;
+
   return {
     sourceNode,
     origin: loaded.origin,
     start() {
+      if (started || stopped) return;
+      started = true;
       sourceNode.start(ctx.currentTime);
     },
     stop() {
-      try {
-        sourceNode.stop();
-      } catch {
-        // Ignore duplicate stop calls on ended sources
+      if (stopped) return;
+      stopped = true;
+      if (started) {
+        try {
+          sourceNode.stop();
+        } catch {
+          // Ignore duplicate stop calls on ended sources
+        }
       }
       sourceNode.disconnect();
     },

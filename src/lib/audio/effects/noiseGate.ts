@@ -177,17 +177,34 @@ export function createNoiseGateController(
   let activeAnalyser: AnalyserNodeLike | null = null;
   let activeGateGain: GainNodeLike | null = null;
   let activeCtx: AudioContextLike | null = null;
+  let buildToken = 0;
   const sampleBuf = new Float32Array(new ArrayBuffer(512 * Float32Array.BYTES_PER_ELEMENT));
 
   const base = createEffectController<NoiseGateParams, NoiseGateState>(audioService, {
     initialParams: DEFAULT_NOISE_GATE_PARAMS,
     initialSourceKind: 'noisy-guitar',
     async buildGraph(ctx, initialParams, sourceKind) {
+      const myToken = ++buildToken;
       const source = await createLoopingSampleSource(
         ctx,
         sourceKind ?? 'noisy-guitar',
         sampleLoader,
       );
+      if (myToken !== buildToken) {
+        // A newer start/source switch superseded this load — return a no-op handle
+        source.stop();
+        return {
+          dryOutput: source.sourceNode,
+          wetOutput: source.sourceNode,
+          sourceOrigin: source.origin,
+          updateParams() {},
+          getMetrics() {
+            return state;
+          },
+          stop() {},
+        };
+      }
+
       const detector = ctx.createAnalyser();
       detector.fftSize = 512;
       const gateGain = ctx.createGain();
@@ -216,9 +233,11 @@ export function createNoiseGateController(
           source.stop();
           detector.disconnect();
           gateGain.disconnect();
-          activeAnalyser = null;
-          activeGateGain = null;
-          activeCtx = null;
+          if (activeAnalyser === detector) {
+            activeAnalyser = null;
+            activeGateGain = null;
+            activeCtx = null;
+          }
         },
       };
     },

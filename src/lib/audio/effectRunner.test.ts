@@ -196,4 +196,37 @@ describe('createEffectController', () => {
     controller.dispose();
     expect(stops).toEqual(['mono-guitar', 'drum-fill']);
   });
+
+  it('applies parameter updates made while async buildGraph is pending', async () => {
+    const rig = createFakeAudioRig();
+    const updateParams = vi.fn();
+    let resolveBuild!: () => void;
+
+    const controller = createEffectController(rig.audioService, {
+      initialParams: { gain: 1 },
+      initialSourceKind: 'dry-vocal',
+      buildGraph(ctx) {
+        const src = ctx.createBufferSource();
+        return new Promise<EffectGraphHandle<{ gain: number }>>((resolve) => {
+          resolveBuild = () =>
+            resolve({
+              dryOutput: src,
+              wetOutput: src,
+              updateParams,
+              stop() {},
+            });
+        });
+      },
+    });
+
+    const startPromise = controller.start();
+    await Promise.resolve();
+    await Promise.resolve();
+    controller.setParams({ gain: 0.4 });
+    resolveBuild();
+    await startPromise;
+
+    expect(updateParams).toHaveBeenCalledWith({ gain: 0.4 }, rig.context);
+    controller.dispose();
+  });
 });

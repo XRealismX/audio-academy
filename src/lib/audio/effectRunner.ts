@@ -167,12 +167,22 @@ export function createEffectController<TParams, TMetrics = Record<string, never>
         return;
       }
 
+      // Apply any parameter updates made while async sample loading was in flight
+      builtGraph.updateParams(params, ctx);
+
+      graph = builtGraph;
+      sourceOrigin = builtGraph.sourceOrigin ?? null;
+
       const dryNode = ctx.createGain();
+      dryGate = dryNode;
       const wetNode = ctx.createGain();
+      wetGate = wetNode;
       const analyserNode = ctx.createAnalyser();
+      analyser = analyserNode;
       analyserNode.fftSize = ANALYSER_FFT_SIZE;
 
       const outNode = ctx.createGain();
+      outputGain = outNode;
       const applyOutputGain = (multiplier: number) => {
         const scaled = SAFE_OUTPUT_GAIN * multiplier;
         outNode.gain.value = scaled;
@@ -192,13 +202,6 @@ export function createEffectController<TParams, TMetrics = Record<string, never>
       wetNode.connect(analyserNode);
       analyserNode.connect(outNode);
       outNode.connect(ctx.destination);
-
-      graph = builtGraph;
-      sourceOrigin = builtGraph.sourceOrigin ?? null;
-      dryGate = dryNode;
-      wetGate = wetNode;
-      analyser = analyserNode;
-      outputGain = outNode;
 
       applyBypassGains();
 
@@ -272,11 +275,12 @@ export function createEffectController<TParams, TMetrics = Record<string, never>
     },
   };
 
-  if (config.initialSourceKind !== undefined) {
+  const initialSourceKind = config.initialSourceKind;
+  if (initialSourceKind !== undefined) {
     return {
       ...controller,
       getSourceKind(): ProceduralSourceKind {
-        return sourceKind ?? config.initialSourceKind!;
+        return sourceKind ?? initialSourceKind;
       },
       getSourceOrigin(): SampleSourceOrigin | null {
         return sourceOrigin;
