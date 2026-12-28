@@ -74,6 +74,28 @@
   onReset={() => setTrimDb(INITIAL_TRIM_DB)}
 >
   <div class="space-y-4">
+    <div class="flex gap-1.5" role="group" aria-label="Before and after gain staging">
+      <button
+        type="button"
+        onclick={() => setTrimDb(-12)}
+        aria-pressed={trimDb === -12}
+        class="rounded border px-2 py-0.5 text-[11px] font-medium {trimDb === -12
+          ? 'border-zinc-500 bg-zinc-700 text-zinc-100'
+          : 'border-zinc-700 text-zinc-400 hover:text-zinc-200'}"
+      >
+        Before (-30 dBFS)
+      </button>
+      <button
+        type="button"
+        onclick={() => setTrimDb(6)}
+        aria-pressed={trimDb === 6}
+        class="rounded border px-2 py-0.5 text-[11px] font-medium {trimDb === 6
+          ? 'border-emerald-500/60 bg-emerald-500/15 text-emerald-200'
+          : 'border-zinc-700 text-zinc-400 hover:text-zinc-200'}"
+      >
+        After (-12 dBFS)
+      </button>
+    </div>
     <div class="space-y-2">
       <div class="flex items-center justify-between gap-2 text-xs">
         <span class="font-medium text-zinc-300">Output Level Meter (source: {NOMINAL_SOURCE_DBFS} dBFS)</span>

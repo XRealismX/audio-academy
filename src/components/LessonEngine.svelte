@@ -12,6 +12,7 @@
   import type { KnowledgeCheck, KnowledgeCheckOption, Lesson } from '../lib/content/schema';
   import AnnotatedText from './AnnotatedText.svelte';
   import StubWidget from './StubWidget.svelte';
+  import InlineAudioExample from './widgets/InlineAudioExample.svelte';
 
   interface Props {
     readonly lesson: Lesson;
@@ -121,6 +122,14 @@
             </div>
             <figcaption class="text-xs leading-5 text-zinc-400">{block.caption}</figcaption>
           </figure>
+        {:else if block.kind === 'audio-example'}
+          <InlineAudioExample
+            title={block.title}
+            caption={block.caption}
+            preset={block.preset}
+            beforeLabel={block.beforeLabel}
+            afterLabel={block.afterLabel}
+          />
         {:else if block.kind === 'widget'}
           {#if block.widget.component}
             <block.widget.component title={block.widget.title} description={block.widget.description} />

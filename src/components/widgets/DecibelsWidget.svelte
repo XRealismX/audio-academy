@@ -46,7 +46,30 @@
 </script>
 
 <AudioWidgetShell {title} {description} {controller} {isDirty} onReset={() => setDb(INITIAL_DB)}>
-  <div class="grid gap-5 sm:grid-cols-2">
+  <div class="space-y-3">
+    <div class="flex gap-1.5" role="group" aria-label="Before and after decibels">
+      <button
+        type="button"
+        onclick={() => setDb(0)}
+        aria-pressed={db === 0}
+        class="rounded border px-2 py-0.5 text-[11px] font-medium {db === 0
+          ? 'border-zinc-500 bg-zinc-700 text-zinc-100'
+          : 'border-zinc-700 text-zinc-400 hover:text-zinc-200'}"
+      >
+        Before (0 dBFS)
+      </button>
+      <button
+        type="button"
+        onclick={() => setDb(-6)}
+        aria-pressed={db === -6}
+        class="rounded border px-2 py-0.5 text-[11px] font-medium {db === -6
+          ? 'border-amber-400/60 bg-amber-400/15 text-amber-200'
+          : 'border-zinc-700 text-zinc-400 hover:text-zinc-200'}"
+      >
+        After (-6 dBFS)
+      </button>
+    </div>
+    <div class="grid gap-5 sm:grid-cols-2">
     <div class="space-y-2">
       <div class="flex items-center justify-between text-xs">
         <label for={dbInputId} class="inline-flex items-center gap-1.5 font-medium text-zinc-300">
@@ -100,6 +123,7 @@
         <span>0%</span>
         <span>100%</span>
       </div>
+    </div>
     </div>
   </div>
 </AudioWidgetShell>

@@ -41,6 +41,30 @@
   onReset={() => setFrequency(DEFAULT_FREQUENCY_HZ)}
 >
   <div class="space-y-2">
+    <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+      <div class="flex gap-1.5" role="group" aria-label="Before and after pitch">
+        <button
+          type="button"
+          onclick={() => setFrequency(220)}
+          aria-pressed={frequencyHz === 220}
+          class="rounded border px-2 py-0.5 text-[11px] font-medium {frequencyHz === 220
+            ? 'border-zinc-500 bg-zinc-700 text-zinc-100'
+            : 'border-zinc-700 text-zinc-400 hover:text-zinc-200'}"
+        >
+          Before (220 Hz)
+        </button>
+        <button
+          type="button"
+          onclick={() => setFrequency(440)}
+          aria-pressed={frequencyHz === 440}
+          class="rounded border px-2 py-0.5 text-[11px] font-medium {frequencyHz === 440
+            ? 'border-amber-400/60 bg-amber-400/15 text-amber-200'
+            : 'border-zinc-700 text-zinc-400 hover:text-zinc-200'}"
+        >
+          After (440 Hz)
+        </button>
+      </div>
+    </div>
     <div class="flex items-center justify-between text-xs">
       <label for={frequencyInputId} class="inline-flex items-center gap-1.5 font-medium text-zinc-300">
         <span>Frequency</span>

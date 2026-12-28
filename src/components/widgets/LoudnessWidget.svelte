@@ -42,6 +42,28 @@
   onReset={() => setAmplitude(INITIAL_AMPLITUDE)}
 >
   <div class="space-y-2">
+    <div class="flex gap-1.5" role="group" aria-label="Before and after loudness">
+      <button
+        type="button"
+        onclick={() => setAmplitude(0.25)}
+        aria-pressed={amplitudePercent === 25}
+        class="rounded border px-2 py-0.5 text-[11px] font-medium {amplitudePercent === 25
+          ? 'border-zinc-500 bg-zinc-700 text-zinc-100'
+          : 'border-zinc-700 text-zinc-400 hover:text-zinc-200'}"
+      >
+        Before (25%)
+      </button>
+      <button
+        type="button"
+        onclick={() => setAmplitude(0.85)}
+        aria-pressed={amplitudePercent === 85}
+        class="rounded border px-2 py-0.5 text-[11px] font-medium {amplitudePercent === 85
+          ? 'border-amber-400/60 bg-amber-400/15 text-amber-200'
+          : 'border-zinc-700 text-zinc-400 hover:text-zinc-200'}"
+      >
+        After (85%)
+      </button>
+    </div>
     <div class="flex items-center justify-between text-xs">
       <label for={amplitudeInputId} class="inline-flex items-center gap-1.5 font-medium text-zinc-300">
         <span>Amplitude</span>

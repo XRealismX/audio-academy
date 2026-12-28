@@ -45,7 +45,30 @@
   {isDirty}
   onReset={() => selectWaveform(DEFAULT_WAVEFORM)}
 >
-  <div class="grid gap-2 sm:grid-cols-4" role="group" aria-label="Waveform shape">
+  <div class="space-y-3">
+    <div class="flex gap-1.5" role="group" aria-label="Before and after waveform">
+      <button
+        type="button"
+        onclick={() => selectWaveform('sine')}
+        aria-pressed={waveform === 'sine'}
+        class="rounded border px-2 py-0.5 text-[11px] font-medium {waveform === 'sine'
+          ? 'border-zinc-500 bg-zinc-700 text-zinc-100'
+          : 'border-zinc-700 text-zinc-400 hover:text-zinc-200'}"
+      >
+        Before (Sine)
+      </button>
+      <button
+        type="button"
+        onclick={() => selectWaveform('sawtooth')}
+        aria-pressed={waveform === 'sawtooth'}
+        class="rounded border px-2 py-0.5 text-[11px] font-medium {waveform === 'sawtooth'
+          ? 'border-amber-400/60 bg-amber-400/15 text-amber-200'
+          : 'border-zinc-700 text-zinc-400 hover:text-zinc-200'}"
+      >
+        After (Sawtooth)
+      </button>
+    </div>
+    <div class="grid gap-2 sm:grid-cols-4" role="group" aria-label="Waveform shape">
     {#each WAVEFORMS as option (option.type)}
       <button
         type="button"
@@ -59,5 +82,6 @@
         <div class="mt-0.5 text-[11px] text-zinc-400">{option.hint}</div>
       </button>
     {/each}
+    </div>
   </div>
 </AudioWidgetShell>

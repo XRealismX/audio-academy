@@ -86,8 +86,8 @@ describe('validateModule', () => {
       expect(lesson.knowledgeChecks).toHaveLength(2);
     }
 
-    expect(MODULES).toContain(whatIsSoundModule);
-    expect(MODULES).toContain(gainAndDecibelsModule);
+    expect(MODULES.map((m) => m.id)).toContain(whatIsSoundModule.id);
+    expect(MODULES.map((m) => m.id)).toContain(gainAndDecibelsModule.id);
   });
 
   it('reports errors for invalid Module completionAward and duplicate Lesson IDs', () => {
