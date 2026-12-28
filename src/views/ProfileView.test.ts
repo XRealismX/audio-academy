@@ -101,7 +101,8 @@ describe('ProfileView and Lesson completion integration', () => {
     const lessonRender = render(LessonView, { props: { progress } });
 
     const topNav = screen.getByRole('navigation', { name: /module lessons/i });
-    await fireEvent.click(within(topNav).getByRole('button', { name: /Decibels/i }));
+    await fireEvent.click(within(topNav).getByRole('button', { name: /What is Sound\?/i }));
+    await fireEvent.click(screen.getByRole('menuitem', { name: /Gain & Decibels/i }));
     await fireEvent.click(screen.getByRole('button', { name: /roughly doubles or halves linear amplitude/i }));
     await fireEvent.click(screen.getByRole('button', { name: /decibels relative to digital full scale/i }));
     await waitFor(() => {

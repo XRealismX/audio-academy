@@ -147,4 +147,41 @@ describe('LessonView bottom progression navigation', () => {
     expect(onSelectLesson).toHaveBeenCalledWith('decibels');
     expect(onScrollTop).toHaveBeenCalledOnce();
   });
+
+  it('keeps top navigation compact with active-Module pills and a Path-grouped Module switcher', async () => {
+    const onSelectLesson = vi.fn();
+    const onScrollTop = vi.fn();
+    const progress = createProgressStore(createMemoryStorage(), { modules: MODULES, paths: [] });
+
+    render(LessonView, {
+      props: {
+        progress,
+        lessonId: 'frequency-and-pitch',
+        onSelectLesson,
+        onScrollTop,
+      },
+    });
+
+    const topNav = screen.getByRole('navigation', { name: /module lessons/i });
+    expect(within(topNav).getByRole('button', { name: /Waveforms & Timbre/i })).toBeInTheDocument();
+    expect(within(topNav).queryByRole('button', { name: /Compression/i })).not.toBeInTheDocument();
+
+    const trigger = within(topNav).getByRole('button', { name: /Foundations.*What is Sound\?/i });
+    expect(trigger).toHaveAttribute('aria-expanded', 'false');
+    await fireEvent.click(trigger);
+    expect(trigger).toHaveAttribute('aria-expanded', 'true');
+
+    const menu = screen.getByRole('menu', { name: /modules/i });
+    expect(within(menu).getByRole('group', { name: 'Foundations' })).toBeInTheDocument();
+    expect(within(menu).getByRole('group', { name: 'Audio Effects' })).toBeInTheDocument();
+
+    await fireEvent.keyDown(window, { key: 'Escape' });
+    expect(screen.queryByRole('menu', { name: /modules/i })).not.toBeInTheDocument();
+
+    await fireEvent.click(trigger);
+    await fireEvent.click(screen.getByRole('menuitem', { name: /EQ \(Equalization\)/i }));
+    expect(onSelectLesson).toHaveBeenCalledWith('eq-equalization');
+    expect(onScrollTop).toHaveBeenCalledOnce();
+    expect(screen.queryByRole('menu', { name: /modules/i })).not.toBeInTheDocument();
+  });
 });
