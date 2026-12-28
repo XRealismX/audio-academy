@@ -58,7 +58,7 @@ Please match Audio Academy's shared language and architecture decisions:
 - [`docs/adr/0001-web-audio-api-only.md`](docs/adr/0001-web-audio-api-only.md) — Web Audio API only; no native DSP in v1.
 - [`docs/adr/0002-svelte-tauri-stack.md`](docs/adr/0002-svelte-tauri-stack.md) — Tauri v2 + Svelte 5 + TypeScript + Vite stack.
 - [`docs/adr/0003-content-as-typed-typescript.md`](docs/adr/0003-content-as-typed-typescript.md) — Learning content authored as typed TypeScript Modules.
-- [`docs/adr/0004-procedural-web-audio-sources.md`](docs/adr/0004-procedural-web-audio-sources.md) — Procedural Web Audio synthesis for Widget sound sources.
+- [`docs/adr/0005-hybrid-cc0-samples-and-synthesis.md`](docs/adr/0005-hybrid-cc0-samples-and-synthesis.md) — Hybrid CC0 audio samples and Web Audio synthesis for Widget sound sources.
 
 ## License
 

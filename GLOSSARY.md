@@ -15,7 +15,7 @@ A self-contained unit that teaches exactly one topic through ordered **Lessons**
 _Avoid_: chapter, section, course
 
 **Lesson**:
-The smallest teaching unit inside a **Module**: an explainer, then interactive **Widgets**, then **Knowledge Checks**, in that order.
+The smallest teaching unit inside a **Module**: free-flowing instructional prose, visuals, and interactive **Widgets**, ending with **Knowledge Checks** and an optional **Applied Challenge**.
 _Avoid_: step, page, topic
 
 **Widget**:
@@ -23,8 +23,12 @@ A playable interactive component driven by the **Web Audio API** (e.g. an oscill
 _Avoid_: exercise, demo, activity
 
 **Knowledge Check**:
-A short multiple-choice question that verifies a **Lesson**'s concept was understood.
+A short interactive verification prompt (multiple choice, ordering, matching, true/false with correction, scenario diagnosis, or exact/numeric fill-in-the-blank) with misconception-specific feedback confirming a **Lesson**'s concept was understood.
 _Avoid_: quiz, test, question
+
+**Applied Challenge**:
+An end-of-**Lesson** practical task (such as dialing a **Widget** to a target outcome or diagnosing a fresh scenario) that gates **Lesson** completion by verifying the **Learner** can apply the concept in context.
+_Avoid_: final exam, project, quiz
 
 **Path**:
 A named, data-defined ordered sequence of **Modules** forming one guided learning route. Data, not code — any Path can reference any Module.
