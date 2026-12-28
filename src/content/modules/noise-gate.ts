@@ -182,4 +182,16 @@ export const noiseGateModule: Module = {
       description: 'Complete the Noise Gate Module.',
     },
   },
+  bonusChallenge: {
+    kind: 'widget',
+    id: 'noise-gate-bonus',
+    title: 'Natural Amp Gate Tuning',
+    prompt:
+      'Toggle Bonus Target on the Guitar Hum Noise Gate and dial threshold -28 to -22 dB, attack ≤ 8 ms, hold 40–120 ms, release 120–240 ms, and range -22 to -35 dB.',
+    widgetId: 'noise-gate-rack',
+    passFeedback:
+      'Mastered — tight transient opening, smooth hold/release decay, and musical hum reduction.',
+    failFeedback:
+      'Tune threshold, attack, hold, release, and range inside the natural-cleanup Bonus Goal window.',
+  },
 };

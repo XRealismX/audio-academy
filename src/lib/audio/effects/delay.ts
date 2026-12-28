@@ -84,6 +84,43 @@ export function evaluateDelayGoal(params: DelayParams): GoalEvaluation {
   };
 }
 
+export const DELAY_BONUS_GOAL_PROMPT =
+  'Pro stereo-groove target: sync to Dotted 1/8 (375 ms at 120 BPM), enable stereo ping-pong, set feedback 30%–50%, and mix 25%–40%.';
+
+export function evaluateDelayBonusGoal(params: DelayParams): GoalEvaluation {
+  if (params.feedback >= 0.75) {
+    return {
+      status: 'warning',
+      message:
+        'High feedback builds long, near-runaway echo tails that can swamp the track. Pull feedback back below 70% for controlled repeats.',
+    };
+  }
+
+  const ok =
+    params.mode === 'sync' &&
+    params.division === 'dotted-eighth' &&
+    Math.abs(params.delayMs - 375) <= 10 &&
+    params.pingPong &&
+    params.feedback >= 0.3 &&
+    params.feedback <= 0.5 &&
+    params.wetMix >= 0.25 &&
+    params.wetMix <= 0.4;
+
+  if (ok) {
+    return {
+      status: 'achieved',
+      message:
+        'Wide dotted-eighth pocket — stereo ping-pong echoes dance across the bars with clean, musical decay.',
+    };
+  }
+
+  return {
+    status: 'adjust',
+    message:
+      'Sync to Dotted 1/8 (375 ms), enable Ping-Pong, keep feedback between 30% and 50%, and wet/dry mix between 25% and 40%.',
+  };
+}
+
 export function createDelayController(audioService: AudioService): EffectController<DelayParams> {
   return createEffectController(audioService, {
     initialParams: DEFAULT_DELAY_PARAMS,

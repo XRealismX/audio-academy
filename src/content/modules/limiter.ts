@@ -165,4 +165,16 @@ export const limiterModule: Module = {
       description: 'Complete the Limiter Module.',
     },
   },
+  bonusChallenge: {
+    kind: 'widget',
+    id: 'limiter-bonus',
+    title: 'Streaming-Ready Master Ceiling',
+    prompt:
+      'Toggle Bonus Target on the Master Brick-Wall Limiter and set ceiling -1.0 to -1.5 dBFS, input drive +3.0 to +5.0 dB, and release 80–160 ms.',
+    widgetId: 'limiter-master-rack',
+    passFeedback:
+      'Mastered — streaming-safe peak ceiling with clean, punchy transient recovery.',
+    failFeedback:
+      'Refine ceiling, input drive, and release inside the Bonus Goal target window.',
+  },
 };

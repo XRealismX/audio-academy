@@ -1,4 +1,14 @@
-import { getLessonBlocks, isMultipleChoiceCheck, type Module } from './schema';
+import { getLessonBlocks, isMultipleChoiceCheck, type Lesson, type Module } from './schema';
+
+function collectLessonWidgetIds(lesson: Lesson): Set<string> {
+  const widgetIds = new Set(lesson.widgets.map((w) => w.id));
+  for (const block of getLessonBlocks(lesson)) {
+    if (block.kind === 'widget') {
+      widgetIds.add(block.widget.id);
+    }
+  }
+  return widgetIds;
+}
 
 function validateOptions(
   ownerLabel: string,
@@ -138,12 +148,7 @@ export function validateModule(module: Module): readonly string[] {
       if (ch.kind === 'scenario') {
         validateOptions(`Applied Challenge "${ch.id}"`, ch.options, ch.correctOptionId, errors);
       } else {
-        const widgetIds = new Set(lesson.widgets.map((w) => w.id));
-        for (const block of getLessonBlocks(lesson)) {
-          if (block.kind === 'widget') {
-            widgetIds.add(block.widget.id);
-          }
-        }
+        const widgetIds = collectLessonWidgetIds(lesson);
         if (!widgetIds.has(ch.widgetId)) {
           errors.push(
             `Applied Challenge "${ch.id}" widgetId "${ch.widgetId}" does not match any Widget in Lesson "${lesson.id}".`,
@@ -152,6 +157,24 @@ export function validateModule(module: Module): readonly string[] {
         if (ch.passFeedback.trim().length === 0 || ch.failFeedback.trim().length === 0) {
           errors.push(`Applied Challenge "${ch.id}" must include non-empty feedback.`);
         }
+      }
+    }
+  }
+
+  if (module.bonusChallenge) {
+    const bonus = module.bonusChallenge;
+    if (bonus.kind === 'scenario') {
+      validateOptions(`Bonus Challenge "${bonus.id}"`, bonus.options, bonus.correctOptionId, errors);
+    } else {
+      const lastLesson = module.lessons[module.lessons.length - 1];
+      const widgetIds = lastLesson ? collectLessonWidgetIds(lastLesson) : new Set<string>();
+      if (!widgetIds.has(bonus.widgetId)) {
+        errors.push(
+          `Bonus Challenge "${bonus.id}" widgetId "${bonus.widgetId}" does not match any Widget in the final Lesson of Module "${module.id}".`,
+        );
+      }
+      if (bonus.passFeedback.trim().length === 0 || bonus.failFeedback.trim().length === 0) {
+        errors.push(`Bonus Challenge "${bonus.id}" must include non-empty feedback.`);
       }
     }
   }

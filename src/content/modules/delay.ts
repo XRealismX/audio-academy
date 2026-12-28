@@ -170,4 +170,16 @@ export const delayModule: Module = {
       description: 'Complete the Delay Module.',
     },
   },
+  bonusChallenge: {
+    kind: 'widget',
+    id: 'delay-bonus',
+    title: 'Stereo Dotted-Eighth Pocket',
+    prompt:
+      'Toggle Bonus Target on the Tempo-Synced Stereo Delay, select Dotted 1/8 (375 ms at 120 BPM), enable Ping-Pong, set feedback 30%–50%, and mix 25%–40%.',
+    widgetId: 'delay-echo-rack',
+    passFeedback:
+      'Mastered — wide stereo ping-pong repeats lock squarely to the dotted-eighth groove.',
+    failFeedback:
+      'Check Dotted 1/8 sync, Ping-Pong mode, feedback, and wet/dry mix against the Bonus Goal.',
+  },
 };

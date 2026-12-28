@@ -1,8 +1,10 @@
 <script lang="ts">
   import { sharedAudioService, type AudioService } from '../../lib/audio/audioContext';
   import {
+    COMPRESSION_BONUS_GOAL_PROMPT,
     DEFAULT_COMPRESSION_PARAMS,
     createCompressionController,
+    evaluateCompressionBonusGoal,
     evaluateCompressionGoal,
     type CompressionParams,
   } from '../../lib/audio/effects/compression';
@@ -15,7 +17,7 @@
     readonly audioService?: AudioService;
   }
 
-  let { title, description, audioService, onGoalChange }: Props = $props();
+  let { title, description, audioService, goalMode = 'standard', onGoalChange, onBonusGoalChange }: Props = $props();
 
   // svelte-ignore state_referenced_locally
   const controller = createCompressionController(audioService ?? sharedAudioService);
@@ -24,6 +26,7 @@
   let isDirty = $derived(JSON.stringify(params) !== JSON.stringify(DEFAULT_COMPRESSION_PARAMS));
   let reductionDb = $state(0);
   let goal = $derived(evaluateCompressionGoal(params));
+  let bonusGoal = $derived(evaluateCompressionBonusGoal(params));
   let reductionPercent = $derived(Math.min(100, Math.round((Math.abs(reductionDb) / 24) * 100)));
 
   function update<K extends keyof CompressionParams>(key: K, value: CompressionParams[K]): void {
@@ -47,10 +50,15 @@
   {controller}
   {isDirty}
   onReset={resetAll}
+  {goalMode}
   {onGoalChange}
+  {onBonusGoalChange}
   prompt="Even out the whisper-to-shout vocal so quiet words become audible without squashing loud peaks or crushing transients."
   feedback={goal.message}
   feedbackStatus={goal.status}
+  bonusPrompt={COMPRESSION_BONUS_GOAL_PROMPT}
+  bonusFeedback={bonusGoal.message}
+  bonusFeedbackStatus={bonusGoal.status}
   onFrame={sampleMetrics}
 >
   <div class="space-y-2">

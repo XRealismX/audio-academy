@@ -47,6 +47,41 @@ export function evaluateLimiterGoal(params: LimiterParams): GoalEvaluation {
   };
 }
 
+export const LIMITER_BONUS_GOAL_PROMPT =
+  'Pro streaming-master target: set ceiling strictly to -1.0 to -1.5 dBFS, input drive +3.0 to +5.0 dB, and release 80–160 ms for punchy loudness.';
+
+export function evaluateLimiterBonusGoal(params: LimiterParams): GoalEvaluation {
+  if (params.driveDb >= 8.5) {
+    return {
+      status: 'warning',
+      message:
+        'Pushing input drive this hard forces constant heavy limiting — causing audible pumping, flattened transients, and distortion.',
+    };
+  }
+
+  const ok =
+    params.ceilingDb <= -1.0 &&
+    params.ceilingDb >= -1.5 &&
+    params.driveDb >= 3.0 &&
+    params.driveDb <= 5.0 &&
+    params.releaseMs >= 80 &&
+    params.releaseMs <= 160;
+
+  if (ok) {
+    return {
+      status: 'achieved',
+      message:
+        'Streaming-ready loudness — tight -1.0 to -1.5 dBFS ceiling with transparent recovery and punchy transients.',
+    };
+  }
+
+  return {
+    status: 'adjust',
+    message:
+      'Dial ceiling to -1.0 to -1.5 dBFS, input drive +3.0 to +5.0 dB, and release between 80 and 160 ms.',
+  };
+}
+
 export function createLimiterController(
   audioService: AudioService,
 ): EffectController<LimiterParams, LimiterMetrics> {

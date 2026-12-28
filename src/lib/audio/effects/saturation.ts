@@ -79,6 +79,42 @@ export function evaluateSaturationGoal(params: SaturationParams): GoalEvaluation
   };
 }
 
+export const SATURATION_BONUS_GOAL_PROMPT =
+  'Pro parallel-bass target: use Tube mode, drive 3.0–4.8×, wet/dry mix 35%–55%, and pull output makeup to -3 to 0 dB so loudness stays matched.';
+
+export function evaluateSaturationBonusGoal(params: SaturationParams): GoalEvaluation {
+  if (params.drive >= 7.5 && params.wetMix >= 0.6) {
+    return {
+      status: 'warning',
+      message:
+        'Heavy drive crosses from warm saturation into audible fuzz and harshness. Pull drive down to keep low-end definition intact.',
+    };
+  }
+
+  const ok =
+    params.mode === 'tube' &&
+    params.drive >= 3.0 &&
+    params.drive <= 4.8 &&
+    params.wetMix >= 0.35 &&
+    params.wetMix <= 0.55 &&
+    params.makeupGainDb >= -3 &&
+    params.makeupGainDb <= 0;
+
+  if (ok) {
+    return {
+      status: 'achieved',
+      message:
+        'Gain-matched tube warmth — parallel harmonics thicken the bass cleanly without tricking your ears with extra volume.',
+    };
+  }
+
+  return {
+    status: 'adjust',
+    message:
+      'Switch to Tube mode, set drive 3.0–4.8×, wet/dry mix 35%–55%, and output makeup between -3 and 0 dB.',
+  };
+}
+
 export function createSaturationController(
   audioService: AudioService,
 ): EffectController<SaturationParams> {

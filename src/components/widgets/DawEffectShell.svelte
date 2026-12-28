@@ -15,9 +15,14 @@
     readonly prompt: string;
     readonly feedback: string;
     readonly feedbackStatus: FeedbackStatus;
+    readonly bonusPrompt?: string;
+    readonly bonusFeedback?: string;
+    readonly bonusFeedbackStatus?: FeedbackStatus;
+    readonly goalMode?: 'standard' | 'bonus';
     readonly isDirty?: boolean;
     readonly onReset?: () => void;
     readonly onGoalChange?: (goal: GoalEvaluation) => void;
+    readonly onBonusGoalChange?: (goal: GoalEvaluation) => void;
     readonly visual?: Snippet;
     readonly children?: Snippet;
     readonly onFrame?: (dtMs: number) => void;
@@ -45,9 +50,14 @@
     prompt,
     feedback,
     feedbackStatus,
+    bonusPrompt,
+    bonusFeedback,
+    bonusFeedbackStatus,
+    goalMode = 'standard',
     isDirty = false,
     onReset,
     onGoalChange,
+    onBonusGoalChange,
     visual,
     children,
     onFrame,
@@ -60,12 +70,33 @@
   let rafId: number | null = null;
   let lastFrameTime = 0;
 
-  let feedbackStyle = $derived(FEEDBACK_STYLES[feedbackStatus]);
+  let showingBonus = $derived(
+    goalMode === 'bonus' &&
+      bonusPrompt !== undefined &&
+      bonusFeedback !== undefined &&
+      bonusFeedbackStatus !== undefined,
+  );
+  let displayedPrompt = $derived(showingBonus && bonusPrompt ? bonusPrompt : prompt);
+  let displayedFeedback = $derived(showingBonus && bonusFeedback ? bonusFeedback : feedback);
+  let displayedStatus = $derived(
+    showingBonus && bonusFeedbackStatus ? bonusFeedbackStatus : feedbackStatus,
+  );
+  let feedbackStyle = $derived(FEEDBACK_STYLES[displayedStatus]);
 
   $effect(() => {
     const goal: GoalEvaluation = { status: feedbackStatus, message: feedback };
     untrack(() => {
       onGoalChange?.(goal);
+    });
+  });
+
+  $effect(() => {
+    if (bonusFeedbackStatus === undefined || bonusFeedback === undefined) {
+      return;
+    }
+    const bonusGoal: GoalEvaluation = { status: bonusFeedbackStatus, message: bonusFeedback };
+    untrack(() => {
+      onBonusGoalChange?.(bonusGoal);
     });
   });
 
@@ -216,14 +247,16 @@
 
   <div class="space-y-2 rounded-lg border border-zinc-800 bg-zinc-950/40 p-4">
     <p class="text-xs font-medium text-zinc-200">
-      <span class="mr-1.5 uppercase tracking-wider text-amber-400">Goal:</span>{prompt}
+      <span class="mr-1.5 uppercase tracking-wider text-amber-400">
+        {showingBonus ? 'Bonus Goal:' : 'Goal:'}
+      </span>{displayedPrompt}
     </p>
     <p
       role="status"
       aria-label="Goal feedback"
       class="rounded-md border px-3 py-2 text-xs leading-5 {feedbackStyle.className}"
     >
-      <span class="mr-1.5 font-semibold">{feedbackStyle.label}:</span>{feedback}
+      <span class="mr-1.5 font-semibold">{feedbackStyle.label}:</span>{displayedFeedback}
     </p>
   </div>
 </div>

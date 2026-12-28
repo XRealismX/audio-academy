@@ -125,6 +125,42 @@ export function evaluatePitchCorrectionGoal(params: PitchCorrectionParams): Goal
   };
 }
 
+export const PITCH_CORRECTION_BONUS_GOAL_PROMPT =
+  'Pro transparent-vocal target: lock to C Major in Natural mode with Retune Speed 55–90 ms and Formant Shift between 0.95× and 1.05×.';
+
+export function evaluatePitchCorrectionBonusGoal(params: PitchCorrectionParams): GoalEvaluation {
+  if (params.mode === 'hard' || params.retuneSpeedMs <= 8) {
+    return {
+      status: 'warning',
+      message:
+        'Instant/zero retune speed creates a robotic pitch-snap effect. Raise retune speed into 40–130 ms for natural transparent correction.',
+    };
+  }
+
+  const ok =
+    params.key === 'C' &&
+    params.scale === 'major' &&
+    params.mode === 'natural' &&
+    params.retuneSpeedMs >= 55 &&
+    params.retuneSpeedMs <= 90 &&
+    params.formantShift >= 0.95 &&
+    params.formantShift <= 1.05;
+
+  if (ok) {
+    return {
+      status: 'achieved',
+      message:
+        'Invisible vocal tuning — notes settle naturally into C Major with authentic vocal formant character.',
+    };
+  }
+
+  return {
+    status: 'adjust',
+    message:
+      'Use Key C, Scale Major, Natural mode, Retune Speed 55–90 ms, and Formant Shift between 0.95× and 1.05×.',
+  };
+}
+
 // Slightly flat C Major melody (Hz: C4, D4, E4, B4, A4, G4 — each ~35-42c flat)
 // B4 (483 Hz) differentiates C Major (snaps to B4 = 493.88 Hz) from D Minor (snaps to Bb4 = 466.16 Hz)
 export const DETUNED_PHRASE_HZ = [256, 287, 322, 483, 430, 384] as const;

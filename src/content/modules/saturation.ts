@@ -189,4 +189,16 @@ export const saturationModule: Module = {
       description: 'Complete the Saturation Module.',
     },
   },
+  bonusChallenge: {
+    kind: 'widget',
+    id: 'saturation-bonus',
+    title: 'Gain-Matched Tube Bass',
+    prompt:
+      'Toggle Bonus Target on the Saturator, switch to Tube mode, set drive 3.0–4.8×, wet/dry mix 35%–55%, and pull output makeup between -3 and 0 dB.',
+    widgetId: 'saturation-analog-rack',
+    passFeedback:
+      'Mastered — parallel tube harmonics thicken the bass cleanly with honest level matching.',
+    failFeedback:
+      'Dial Tube mode, drive, wet/dry mix, and output makeup inside the Bonus Goal range.',
+  },
 };

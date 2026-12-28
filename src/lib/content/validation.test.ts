@@ -465,4 +465,48 @@ describe('Learning Design Framework alignment', () => {
       'true-false',
     ]);
   });
+
+  it('includes a valid Bonus Challenge with detailed feedback on every Module', () => {
+    expect(MODULES.length).toBe(12);
+    const seenBonusIds = new Set<string>();
+    let widgetBonusCount = 0;
+    let scenarioBonusCount = 0;
+
+    for (const module of MODULES) {
+      expect(module.bonusChallenge, `${module.id}: missing bonusChallenge`).toBeDefined();
+      const bonus = module.bonusChallenge!;
+      expect(seenBonusIds.has(bonus.id), `${module.id}: duplicate bonusChallenge id`).toBe(false);
+      seenBonusIds.add(bonus.id);
+
+      if (bonus.kind === 'scenario') {
+        scenarioBonusCount += 1;
+        for (const option of bonus.options) {
+          expectFeedbackQuality(option.feedback, `${module.id} / ${bonus.id} / ${option.id}`);
+        }
+      } else {
+        widgetBonusCount += 1;
+        expectFeedbackQuality(bonus.passFeedback, `${module.id} / ${bonus.id} / pass`);
+        expectFeedbackQuality(bonus.failFeedback, `${module.id} / ${bonus.id} / fail`);
+      }
+    }
+
+    expect(widgetBonusCount).toBe(10);
+    expect(scenarioBonusCount).toBe(2);
+
+    const badBonusModule: Module = {
+      ...validBaseModule,
+      bonusChallenge: {
+        kind: 'widget',
+        id: 'bad-bonus',
+        title: 'Bad Bonus',
+        prompt: 'Dial missing widget.',
+        widgetId: 'nonexistent-widget',
+        passFeedback: '',
+        failFeedback: 'Try again later.',
+      },
+    };
+    const errors = validateModule(badBonusModule);
+    expect(errors.some((e) => e.includes('bad-bonus') && e.includes('nonexistent-widget'))).toBe(true);
+    expect(errors.some((e) => e.includes('bad-bonus') && e.includes('feedback'))).toBe(true);
+  });
 });

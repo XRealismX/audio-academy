@@ -5,9 +5,11 @@ import {
   getBadgeDefinitions,
   hasAward,
   parseProgressProfile,
+  recordBonusChallengeCompletion,
   recordLessonCompletion,
   type BadgeDefinition,
   type BadgeRecord,
+  type BonusChallengeCompletionRecord,
   type LessonCompletionAward,
   type LessonCompletionRecord,
   type ProgressProfile,
@@ -18,10 +20,13 @@ export interface ProgressStore {
   readonly xp: number;
   readonly completedLessons: readonly LessonCompletionRecord[];
   readonly completedLessonIds: ReadonlySet<string>;
+  readonly completedBonusChallenges: readonly BonusChallengeCompletionRecord[];
+  readonly completedBonusChallengeIds: ReadonlySet<string>;
   readonly badges: readonly BadgeRecord[];
   readonly badgeDefinitions: readonly BadgeDefinition[];
   hydrate(): Promise<void>;
   completeLesson(lesson: Lesson): Promise<LessonCompletionAward>;
+  completeBonusChallenge(challengeId: string): Promise<LessonCompletionAward>;
   reset(): Promise<void>;
 }
 
@@ -45,6 +50,9 @@ export function createProgressStore(
   let completedLessonIds = $derived(
     new Set(profile.completedLessons.map((entry) => entry.lessonId)),
   );
+  let completedBonusChallengeIds = $derived(
+    new Set(profile.completedBonusChallenges.map((entry) => entry.challengeId)),
+  );
 
   return {
     get xp(): number {
@@ -55,6 +63,12 @@ export function createProgressStore(
     },
     get completedLessonIds(): ReadonlySet<string> {
       return completedLessonIds;
+    },
+    get completedBonusChallenges(): readonly BonusChallengeCompletionRecord[] {
+      return profile.completedBonusChallenges;
+    },
+    get completedBonusChallengeIds(): ReadonlySet<string> {
+      return completedBonusChallengeIds;
     },
     get badges(): readonly BadgeRecord[] {
       return profile.badges;
@@ -82,6 +96,17 @@ export function createProgressStore(
         paths,
       );
 
+      if (!hasAward(result.award)) {
+        return result.award;
+      }
+
+      mutationVersion += 1;
+      await storage.saveProfile(result.profile);
+      profile = result.profile;
+      return result.award;
+    },
+    async completeBonusChallenge(challengeId: string): Promise<LessonCompletionAward> {
+      const result = recordBonusChallengeCompletion(profile, challengeId, now());
       if (!hasAward(result.award)) {
         return result.award;
       }

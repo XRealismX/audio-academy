@@ -171,4 +171,16 @@ export const flangerModule: Module = {
       description: 'Complete the Flanger Module.',
     },
   },
+  bonusChallenge: {
+    kind: 'widget',
+    id: 'flanger-bonus',
+    title: 'Controlled Jet-Plane Transition',
+    prompt:
+      'Toggle Bonus Target on the Stereo Comb Flanger and dial rate 0.2–0.5 Hz, depth 2.8–4.4 ms, feedback 40%–58%, and wet/dry mix 45%–60%.',
+    widgetId: 'flanger-sweep-rack',
+    passFeedback:
+      'Mastered — a slow, wide comb sweep elevates the fill without metallic ringing.',
+    failFeedback:
+      'Dial rate, depth, feedback, and wet/dry mix inside the Bonus Goal window.',
+  },
 };

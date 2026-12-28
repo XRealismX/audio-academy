@@ -30,6 +30,10 @@ _Avoid_: quiz, test, question
 An end-of-**Lesson** practical task (such as dialing a **Widget** to a target outcome or diagnosing a fresh scenario) that gates **Lesson** completion by verifying the **Learner** can apply the concept in context.
 _Avoid_: final exam, project, quiz
 
+**Bonus Challenge**:
+An optional, harder mastery task unlocked by completing a **Module** — either a stricter live **Widget** target or a multi-concept scenario — that awards one-time bonus **XP** without gating core **Progress**.
+_Avoid_: extra credit, secret level, power-up
+
 **Path**:
 A named, data-defined ordered sequence of **Modules** forming one guided learning route. Data, not code — any Path can reference any Module.
 _Avoid_: track, course, curriculum
@@ -41,7 +45,7 @@ _Avoid_: catalogue, browser
 ### Progress & gamification
 
 **XP**:
-A running score the **Learner** earns for completing **Lessons**, **Modules**, and **Badges**.
+A running score the **Learner** earns for completing **Lessons**, **Modules**, **Bonus Challenges**, and **Badges**.
 _Avoid_: points, score, credits
 
 **Badge**:
@@ -49,5 +53,5 @@ A one-time award earned by reaching a defined milestone (e.g. completing a **Mod
 _Avoid_: achievement, trophy
 
 **Progress**:
-The record of what the **Learner** has completed: lessons done, **XP**, **Badges** earned. Stored locally only (v1).
+The record of what the **Learner** has completed: lessons done, **Bonus Challenges** mastered, **XP**, and **Badges** earned. Stored locally only (v1).
 _Avoid_: save, profile state

@@ -55,6 +55,43 @@ export function evaluateFlangerGoal(params: FlangerParams): GoalEvaluation {
   };
 }
 
+export const FLANGER_BONUS_GOAL_PROMPT =
+  'Pro jet-transition target: keep rate slow (0.2–0.5 Hz), depth deep (2.8–4.4 ms), feedback balanced (40%–58%), and wet/dry mix 45%–60%.';
+
+export function evaluateFlangerBonusGoal(params: FlangerParams): GoalEvaluation {
+  if (params.feedback >= 0.72) {
+    return {
+      status: 'warning',
+      message:
+        'High feedback produces harsh metallic ringing and screaming peaks. Pull feedback back below 65% for a musical sweep.',
+    };
+  }
+
+  const ok =
+    params.rateHz >= 0.2 &&
+    params.rateHz <= 0.5 &&
+    params.depthMs >= 2.8 &&
+    params.depthMs <= 4.4 &&
+    params.feedback >= 0.4 &&
+    params.feedback <= 0.58 &&
+    params.wetMix >= 0.45 &&
+    params.wetMix <= 0.6;
+
+  if (ok) {
+    return {
+      status: 'achieved',
+      message:
+        'Seamless jet-plane sweep — wide, slow comb motion accentuates the fill without metallic whistle.',
+    };
+  }
+
+  return {
+    status: 'adjust',
+    message:
+      'Aim for rate 0.2–0.5 Hz, depth 2.8–4.4 ms, feedback 40%–58%, and wet/dry mix 45%–60%.',
+  };
+}
+
 export function createFlangerController(
   audioService: AudioService,
 ): EffectController<FlangerParams> {

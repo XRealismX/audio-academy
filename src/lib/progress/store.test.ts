@@ -83,6 +83,34 @@ describe('createProgressStore', () => {
 
     expect(afterRestart.xp).toBe(0);
     expect(afterRestart.completedLessonIds.size).toBe(0);
+    expect(afterRestart.completedBonusChallengeIds.size).toBe(0);
     expect(afterRestart.badges).toEqual([]);
+  });
+
+  it('persists one-time Bonus Challenge completions and clears them on reset', async () => {
+    const { storage } = createMemoryStorage();
+    const store = createProgressStore(storage, {
+      modules: [],
+      now: () => '2026-12-28T10:00:00.000Z',
+    });
+
+    const award = await store.completeBonusChallenge('eq-bonus');
+    expect(award).toEqual({ xpAwarded: 50, newlyUnlockedBadges: [] });
+    expect(store.xp).toBe(50);
+    expect(store.completedBonusChallengeIds.has('eq-bonus')).toBe(true);
+    expect(storage.saveProfile).toHaveBeenCalledTimes(1);
+
+    const repeat = await store.completeBonusChallenge('eq-bonus');
+    expect(repeat).toEqual({ xpAwarded: 0, newlyUnlockedBadges: [] });
+    expect(store.xp).toBe(50);
+    expect(storage.saveProfile).toHaveBeenCalledTimes(1);
+
+    const reloaded = createProgressStore(storage, { now: () => '2026-12-28T11:00:00.000Z' });
+    await reloaded.hydrate();
+    expect(reloaded.xp).toBe(50);
+    expect(reloaded.completedBonusChallengeIds.has('eq-bonus')).toBe(true);
+
+    await reloaded.reset();
+    expect(reloaded.completedBonusChallengeIds.size).toBe(0);
   });
 });

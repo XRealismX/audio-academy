@@ -86,11 +86,20 @@
             </h2>
             <p class="text-xs leading-5 text-zinc-400">{module.description}</p>
           </div>
-          <span
-            class="shrink-0 rounded-full border border-zinc-700 bg-zinc-900 px-2.5 py-0.5 text-[11px] font-medium text-zinc-300"
-          >
-            {completedByModule.get(module.id) ?? 0} of {module.lessons.length} Lessons completed
-          </span>
+          <div class="flex shrink-0 items-center gap-2">
+            {#if module.bonusChallenge && progress.completedBonusChallengeIds.has(module.bonusChallenge.id)}
+              <span
+                class="rounded-full border border-amber-400/50 bg-amber-400/15 px-2.5 py-0.5 text-[11px] font-medium text-amber-200"
+              >
+                Mastered
+              </span>
+            {/if}
+            <span
+              class="rounded-full border border-zinc-700 bg-zinc-900 px-2.5 py-0.5 text-[11px] font-medium text-zinc-300"
+            >
+              {completedByModule.get(module.id) ?? 0} of {module.lessons.length} Lessons completed
+            </span>
+          </div>
         </div>
 
         <div class="grid gap-2 pt-1">

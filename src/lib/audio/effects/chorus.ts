@@ -44,6 +44,43 @@ export function evaluateChorusGoal(params: ChorusParams): GoalEvaluation {
   };
 }
 
+export const CHORUS_BONUS_GOAL_PROMPT =
+  'Pro studio-double target: keep rate slow (0.5–1.2 Hz), depth gentle (2.0–3.5 ms), base delay 18–26 ms, and wet/dry mix 30%–45% for invisible width.';
+
+export function evaluateChorusBonusGoal(params: ChorusParams): GoalEvaluation {
+  if (params.depthMs >= 6.5 || (params.rateHz >= 3.0 && params.depthMs >= 4.0)) {
+    return {
+      status: 'warning',
+      message:
+        'Excessive modulation depth or fast rate causes obvious pitch wobble and detuning. Ease depth back toward 1.5–4.5 ms.',
+    };
+  }
+
+  const ok =
+    params.rateHz >= 0.5 &&
+    params.rateHz <= 1.2 &&
+    params.depthMs >= 2.0 &&
+    params.depthMs <= 3.5 &&
+    params.delayMs >= 18 &&
+    params.delayMs <= 26 &&
+    params.wetMix >= 0.3 &&
+    params.wetMix <= 0.45;
+
+  if (ok) {
+    return {
+      status: 'achieved',
+      message:
+        'Transparent studio doubling — stereo width locks around the center guitar with zero audible wobble.',
+    };
+  }
+
+  return {
+    status: 'adjust',
+    message:
+      'Dial rate 0.5–1.2 Hz, depth 2.0–3.5 ms, base delay 18–26 ms, and wet/dry mix 30%–45%.',
+  };
+}
+
 export function createChorusController(audioService: AudioService): EffectController<ChorusParams> {
   return createEffectController(audioService, {
     initialParams: DEFAULT_CHORUS_PARAMS,
