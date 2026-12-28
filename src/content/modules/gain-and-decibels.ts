@@ -65,12 +65,12 @@ export const decibelsLesson: Lesson = {
   explainer: [
     {
       kind: 'callout',
-      title: 'Think first: halving a volume slider',
-      text: 'Before reading the scale below, picture pulling a linear amplitude slider from 1.00 down to 0.50. Predict what that move should read on a decibel meter: -50 dB, -6 dB, or something else?',
+      title: 'Think first: halving a linear amplitude slider',
+      text: 'Before reading the scale below, picture pulling a linear amplitude slider from 1.00 down to 0.50. Predict what that move should read on a decibel meter.',
     },
     {
       kind: 'paragraph',
-      text: 'Human hearing spans a huge range of sound pressures, from a quiet whisper to a jet engine, so a linear scale crowds almost every quiet change into the bottom sliver. Listeners and mix engineers read decibels (dB) on digital audio meters, channel faders, and level displays across any mixer, plugin chain, or hardware interface whenever comparing or adjusting signal levels. Because dB compresses ratios logarithmically, equal moves in dB feel much closer to equal changes in loudness: ±6 dB roughly halves or doubles linear amplitude, and ±20 dB scales amplitude by 10×.',
+      text: 'Human hearing spans a huge range of sound pressures, from a quiet whisper to a jet engine, so a linear scale crowds almost every quiet change into the bottom sliver. Listeners and mix engineers read decibels (dB) on digital audio meters, channel faders, and level displays across any DAW, mixer, plugin chain, or hardware interface whenever comparing or adjusting signal levels. Because dB compresses ratios logarithmically, equal moves in dB feel much closer to equal changes in loudness: +6 dB roughly doubles linear amplitude while -6 dB roughly halves it, and +20 dB multiplies amplitude by 10× while -20 dB cuts it to one-tenth.',
     },
     {
       kind: 'diagram',
@@ -82,12 +82,12 @@ export const decibelsLesson: Lesson = {
     {
       kind: 'callout',
       title: 'What dBFS means',
-      text: 'In digital audio, dBFS stands for "decibels relative to digital full scale." The absolute ceiling is 0 dBFS — anything quieter is written as a negative number such as -18 dBFS or -6 dBFS. What if you treat dB as a linear percentage and assume -6 dB removes only 6% of the signal? You actually cut linear amplitude roughly in half (about 50%), which throws off level matching and mix balance fast. Because negative dBFS readings follow the exact same ratios everywhere, you can compare levels consistently across any digital meter.',
+      text: 'In digital audio, dBFS stands for "decibels relative to digital full scale." The absolute ceiling is 0 dBFS — anything quieter is written as a negative number such as -24 dBFS or -6 dBFS. What if you treat dB as a linear percentage and assume -6 dB removes only 6% of the signal? You actually cut linear amplitude roughly in half (about 50%), which throws off level matching and mix balance fast. Because negative dBFS readings follow the exact same ratios everywhere, you can compare levels consistently across any digital meter.',
     },
     {
       kind: 'callout',
       title: 'Pause & reflect',
-      text: 'As you drag the Linear Amplitude slider in the Decibel Scale Explorer below from 100% down to 50%, compare your opening prediction with the dBFS readout: what surprised you most about how differently the two scales moved? For a fresh check on a value not plotted above, look at -18 dBFS (leaving clipping behavior for a later Lesson) — estimate roughly what fraction of linear amplitude it represents and how many dB remain below 0 dBFS.',
+      text: 'In the Decibel Scale Explorer below, slide Linear Amplitude from its starting 50% up to 100% and back down to 25% while watching the decibel readout: what surprised you most about how differently the two scales moved? For a fresh check on a value not shown above, estimate what fraction of linear amplitude -18 dBFS represents and how many dB remain below 0 dBFS — then dial the Decibels (dBFS) slider to -18.0 dB to verify your intuition.',
     },
   ],
   widgets: [
@@ -134,12 +134,14 @@ export const decibelsLesson: Lesson = {
         {
           id: 'frequency-shift',
           label: 'Decibels per frequency sweep',
-          feedback: 'Not quite — dBFS measures digital signal level relative to the 0 dBFS ceiling.',
+          feedback:
+            'Not quite — frequency sweeps measure pitch changes in Hz, whereas dBFS measures digital signal level relative to the 0 dBFS ceiling.',
         },
         {
           id: 'fast-sample',
           label: 'Decibels for fast speakers',
-          feedback: 'Not quite — "FS" stands for Full Scale, the ceiling of digital audio.',
+          feedback:
+            'Not quite — dBFS describes digital signal levels rather than speaker speed; "FS" stands for Full Scale, the ceiling of digital audio.',
         },
       ],
       correctOptionId: 'full-scale',
