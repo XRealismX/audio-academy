@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { untrack } from 'svelte';
   import {
     countPassedChecks,
     createPassedAttempts,
@@ -22,27 +23,24 @@
     lessonId: string;
     entries: Record<string, CheckAttemptResult>;
   }>({ lessonId: '', entries: {} });
-  let shuffledOrder = $state<{
-    lessonId: string;
-    byCheckId: Record<string, readonly KnowledgeCheckOption[]>;
-  }>({ lessonId: '', byCheckId: {} });
 
-  $effect(() => {
-    const activeLesson = lesson;
-    if (!completed && shuffledOrder.lessonId !== activeLesson.id) {
+  let displayedOptionsByCheckId = $derived.by(() => {
+    const activeLessonId = lesson.id;
+    return untrack(() => {
+      void activeLessonId;
+      if (completed) {
+        return {} as Record<string, readonly KnowledgeCheckOption[]>;
+      }
       const byCheckId: Record<string, readonly KnowledgeCheckOption[]> = {};
-      for (const check of activeLesson.knowledgeChecks) {
+      for (const check of lesson.knowledgeChecks) {
         byCheckId[check.id] = shuffleKnowledgeCheckOptions(check.options, rng);
       }
-      shuffledOrder = { lessonId: activeLesson.id, byCheckId };
-    }
+      return byCheckId;
+    });
   });
 
   function getDisplayedOptions(check: KnowledgeCheck): readonly KnowledgeCheckOption[] {
-    if (shuffledOrder.lessonId === lesson.id) {
-      return shuffledOrder.byCheckId[check.id] ?? check.options;
-    }
-    return check.options;
+    return displayedOptionsByCheckId[check.id] ?? check.options;
   }
 
   let attempts = $derived(

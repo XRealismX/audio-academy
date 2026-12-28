@@ -153,7 +153,6 @@ describe('shuffleKnowledgeCheckOptions', () => {
     expect(shuffled).not.toBe(options);
     expect(options.map((option) => option.id)).toEqual(snapshot);
     expect(shuffled.map((option) => option.id)).toEqual(['b', 'c', 'd', 'a']);
-    expect([...shuffled.map((option) => option.id)].sort()).toEqual(['a', 'b', 'c', 'd']);
   });
 
   it('handles 0 or 1 options cleanly without mutation', () => {

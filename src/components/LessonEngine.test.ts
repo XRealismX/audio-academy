@@ -1,6 +1,9 @@
 import { fireEvent, render, screen } from '@testing-library/svelte';
 import { describe, expect, it, vi } from 'vitest';
-import { frequencyAndPitchLesson } from '../content/modules/what-is-sound';
+import {
+  frequencyAndPitchLesson,
+  waveformsAndTimbreLesson,
+} from '../content/modules/what-is-sound';
 import type { Lesson } from '../lib/content/schema';
 import TestWidget from './__fixtures__/TestWidget.svelte';
 import LessonEngine from './LessonEngine.svelte';
@@ -182,5 +185,39 @@ describe('LessonEngine', () => {
       props: { lesson: frequencyAndPitchLesson, completed: true, rng: () => 0 },
     });
     expect(getFirstCheckLabels()).toEqual(firstCheckAuthored);
+  });
+
+  it('recomputes option order cleanly across A (incomplete) -> B (completed) -> A transitions', async () => {
+    const firstCheckAuthored = frequencyAndPitchLesson.knowledgeChecks[0].options.map(
+      (option) => option.label,
+    );
+    const getFirstCheckLabels = () => {
+      const checksRegion = screen.getByRole('region', { name: /knowledge checks/i });
+      const firstGroup = checksRegion.querySelectorAll('fieldset')[0];
+      return [...firstGroup.querySelectorAll('button')].map((button) => button.textContent?.trim());
+    };
+
+    const { rerender } = render(LessonEngine, {
+      props: { lesson: frequencyAndPitchLesson, completed: false, rng: () => 0 },
+    });
+    const shuffledA = getFirstCheckLabels();
+    expect(shuffledA[0]).not.toBe(firstCheckAuthored[0]);
+
+    // Switching to completed Lesson B shows authored order for B
+    await rerender({ lesson: waveformsAndTimbreLesson, completed: true, rng: () => 0 });
+    expect(getFirstCheckLabels()).toEqual(
+      waveformsAndTimbreLesson.knowledgeChecks[0].options.map((option) => option.label),
+    );
+
+    // Switching back to now-completed A must show authored order, not stale shuffledA
+    await rerender({ lesson: frequencyAndPitchLesson, completed: true, rng: () => 0 });
+    expect(getFirstCheckLabels()).toEqual(firstCheckAuthored);
+
+    // Switching to incomplete B and back to incomplete A with a new RNG freshly shuffles A
+    await rerender({ lesson: waveformsAndTimbreLesson, completed: true, rng: () => 0 });
+    let callCount = 0;
+    const altRng = () => ((callCount++ % 2) === 0 ? 0.4 : 0.1);
+    await rerender({ lesson: frequencyAndPitchLesson, completed: false, rng: altRng });
+    expect(getFirstCheckLabels()).not.toEqual(firstCheckAuthored);
   });
 });
