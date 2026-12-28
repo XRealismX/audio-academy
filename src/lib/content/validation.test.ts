@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { MODULES, PATHS } from '../../content';
+import { ALL_LESSONS, MODULES, PATHS } from '../../content';
 import { gainAndDecibelsModule } from '../../content/modules/gain-and-decibels';
 import { whatIsSoundModule } from '../../content/modules/what-is-sound';
 import { FIRST_STEPS_BADGE_ID } from '../progress/engine';
@@ -216,7 +216,7 @@ describe('registered content integrity', () => {
     const moduleIds = MODULES.map((module) => module.id);
     expect(new Set(moduleIds).size).toBe(moduleIds.length);
 
-    const lessonIds = MODULES.flatMap((module) => module.lessons.map((lesson) => lesson.id));
+    const lessonIds = ALL_LESSONS.map((lesson) => lesson.id);
     expect(new Set(lessonIds).size).toBe(lessonIds.length);
 
     const pathIds = PATHS.map((path) => path.id);
@@ -266,7 +266,7 @@ function expectLessonAlignedWithFramework(lesson: Lesson): void {
 
 describe('Learning Design Framework alignment', () => {
   it('aligns every registered Lesson with framework blocks and feedback standards', () => {
-    for (const lesson of MODULES.flatMap((module) => module.lessons)) {
+    for (const lesson of ALL_LESSONS) {
       expectLessonAlignedWithFramework(lesson);
     }
   });

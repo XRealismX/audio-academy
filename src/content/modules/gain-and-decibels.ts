@@ -273,7 +273,7 @@ export const clippingAndHeadroomLesson: Lesson = {
     {
       kind: 'callout',
       title: 'Pause & reflect',
-      text: 'In the Clean vs. Clipped Signal Explorer below (220 Hz), compare the starting Clean (-6.0 dB) state with Clipped (+9.0 dB), then sweep Input Drive from -12.0 dB to +12.0 dB across the 0.0 dB ceiling: which visual clue on the waveform revealed clipping before you focused on the harsh overtones? For a fresh check, picture three unfamiliar signals: one with rounded peaks at -9 dBFS, another with rounded peaks at -3 dBFS, and a third with flat tops at 0 dBFS — which ones are clean, how many dB of headroom remain on each clean track, and what separates the clipped wave from a loud clean wave?',
+      text: 'In the Clean vs. Clipped Signal below (220 Hz), compare the starting Clean (-6.0 dB) state with Clipped (+9.0 dB), then sweep Input Drive from -12.0 dB to +12.0 dB across the 0.0 dB ceiling: which visual clue on the waveform revealed clipping before you focused on the harsh overtones? For a fresh check, picture three unfamiliar signals: one with rounded peaks at -9 dBFS, another with rounded peaks at -3 dBFS, and a third with flat tops at 0 dBFS — which ones are clean, how many dB of headroom remain on each clean signal, and what separates the clipped wave from a loud clean wave?',
     },
   ],
   widgets: [
