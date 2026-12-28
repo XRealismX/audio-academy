@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { ALL_LESSONS } from './content';
+  import { FALLBACK_APP_VERSION, formatAppVersion, getAppVersion } from './lib/appVersion';
   import { NAV_ITEMS, type ViewId } from './lib/navigation';
   import { initPlugins } from './lib/plugins';
   import { progressStore } from './lib/progress/store.svelte';
@@ -12,6 +13,7 @@
   let activeView = $state<ViewId>('home');
   let activeLessonId = $state<string>(ALL_LESSONS[0].id);
   let pluginError = $state<string | null>(null);
+  let appVersion = $state<string>(FALLBACK_APP_VERSION);
 
   function openLesson(lessonId: string): void {
     activeLessonId = lessonId;
@@ -19,6 +21,10 @@
   }
 
   onMount(() => {
+    void getAppVersion().then((version) => {
+      appVersion = version;
+    });
+
     void initPlugins()
       .then(async (status) => {
         if (!status.ready) {
@@ -64,6 +70,12 @@
         </button>
       {/each}
     </nav>
+
+    <footer class="mt-auto space-y-3 border-t border-zinc-800 pt-4">
+      <div class="px-2">
+        <span class="font-mono text-xs text-zinc-500">{formatAppVersion(appVersion)}</span>
+      </div>
+    </footer>
   </aside>
 
   <main class="flex-1 overflow-y-auto px-8 py-10">
