@@ -1,4 +1,4 @@
-import type { Module } from './schema';
+import { getLessonBlocks, type Module } from './schema';
 
 export function validateModule(module: Module): readonly string[] {
   const errors: string[] = [];
@@ -25,7 +25,7 @@ export function validateModule(module: Module): readonly string[] {
     }
     seenLessonIds.add(lesson.id);
 
-    for (const block of lesson.explainer) {
+    for (const block of getLessonBlocks(lesson)) {
       if (block.kind === 'diagram') {
         const markup = block.svg.trim().toLowerCase();
         if (!markup.startsWith('<svg') || !markup.endsWith('</svg>')) {

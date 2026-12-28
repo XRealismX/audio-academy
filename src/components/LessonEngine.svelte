@@ -100,10 +100,9 @@
     <p class="text-sm leading-relaxed text-zinc-400">{lesson.summary}</p>
   </header>
 
-  {#if lesson.explainer.length > 0}
-    <section aria-labelledby="explainer-heading" class="space-y-5">
-      <h2 id="explainer-heading" class="text-lg font-semibold text-zinc-100">Explainer</h2>
-      {#each lesson.explainer as block, index (index)}
+  {#if lesson.blocks && lesson.blocks.length > 0}
+    <section aria-label="Lesson content" class="space-y-6">
+      {#each lesson.blocks as block, index (index)}
         {#if block.kind === 'paragraph'}
           <p class="text-sm leading-7 text-zinc-300"><AnnotatedText text={block.text} /></p>
         {:else if block.kind === 'callout'}
@@ -122,22 +121,55 @@
             </div>
             <figcaption class="text-xs leading-5 text-zinc-400">{block.caption}</figcaption>
           </figure>
+        {:else if block.kind === 'widget'}
+          {#if block.widget.component}
+            <block.widget.component title={block.widget.title} description={block.widget.description} />
+          {:else}
+            <StubWidget title={block.widget.title} description={block.widget.description} />
+          {/if}
         {/if}
       {/each}
     </section>
-  {/if}
+  {:else}
+    {#if lesson.explainer.length > 0}
+      <section aria-labelledby="explainer-heading" class="space-y-5">
+        <h2 id="explainer-heading" class="text-lg font-semibold text-zinc-100">Explainer</h2>
+        {#each lesson.explainer as block, index (index)}
+          {#if block.kind === 'paragraph'}
+            <p class="text-sm leading-7 text-zinc-300"><AnnotatedText text={block.text} /></p>
+          {:else if block.kind === 'callout'}
+            <div class="rounded-xl border border-amber-500/30 bg-amber-500/5 p-5">
+              <h3 class="text-sm font-semibold text-amber-300">{block.title}</h3>
+              <p class="mt-1.5 text-sm leading-6 text-zinc-300">
+                <AnnotatedText text={block.text} />
+              </p>
+            </div>
+          {:else if block.kind === 'diagram'}
+            <figure class="space-y-2.5 rounded-xl border border-zinc-800 bg-zinc-900/60 p-4">
+              <div class="text-xs font-medium uppercase tracking-wide text-zinc-400">{block.title}</div>
+              <div class="overflow-hidden rounded-lg">
+                <!-- Inline SVG authored in typed TS content modules (ADR 0003) -->
+                {@html block.svg}
+              </div>
+              <figcaption class="text-xs leading-5 text-zinc-400">{block.caption}</figcaption>
+            </figure>
+          {/if}
+        {/each}
+      </section>
+    {/if}
 
-  {#if lesson.widgets.length > 0}
-    <section aria-labelledby="widgets-heading" class="space-y-4">
-      <h2 id="widgets-heading" class="text-lg font-semibold text-zinc-100">Interactive Widgets</h2>
-      {#each lesson.widgets as slot (slot.id)}
-        {#if slot.component}
-          <slot.component title={slot.title} description={slot.description} />
-        {:else}
-          <StubWidget title={slot.title} description={slot.description} />
-        {/if}
-      {/each}
-    </section>
+    {#if lesson.widgets.length > 0}
+      <section aria-labelledby="widgets-heading" class="space-y-4">
+        <h2 id="widgets-heading" class="text-lg font-semibold text-zinc-100">Interactive Widgets</h2>
+        {#each lesson.widgets as slot (slot.id)}
+          {#if slot.component}
+            <slot.component title={slot.title} description={slot.description} />
+          {:else}
+            <StubWidget title={slot.title} description={slot.description} />
+          {/if}
+        {/each}
+      </section>
+    {/if}
   {/if}
 
   {#if lesson.knowledgeChecks.length > 0}

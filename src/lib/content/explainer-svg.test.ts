@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { MODULES } from '../../content';
+import { getLessonBlocks } from './schema';
 
 interface Point {
   readonly x: number;
@@ -93,7 +94,7 @@ describe('explainer SVG geometry', () => {
     const parser = new DOMParser();
     const diagrams = MODULES.flatMap((module) =>
       module.lessons.flatMap((lesson) =>
-        lesson.explainer
+        getLessonBlocks(lesson)
           .filter((block) => block.kind === 'diagram')
           .map((block) => ({ lessonId: lesson.id, title: block.title, svg: block.svg })),
       ),

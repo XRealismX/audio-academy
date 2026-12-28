@@ -292,4 +292,49 @@ describe('LessonEngine', () => {
       'false',
     );
   });
+
+  it('renders free-flowing interleaved blocks with a Widget before prose and Knowledge Checks at the bottom', () => {
+    const interleavedLesson: Lesson = {
+      id: 'widget-first-lesson',
+      title: 'Widget First',
+      summary: 'Explore before reading prose.',
+      explainer: [],
+      widgets: [],
+      blocks: [
+        {
+          kind: 'widget',
+          widget: {
+            id: 'opening-widget',
+            title: 'Opening Interactive Widget',
+            description: 'Try adjusting first.',
+            component: TestWidget,
+          },
+        },
+        {
+          kind: 'paragraph',
+          text: 'Explanation follows hands-on exploration.',
+        },
+      ],
+      knowledgeChecks: [
+        {
+          id: 'wf-check',
+          prompt: 'Which came first?',
+          options: [
+            { id: 'widget', label: 'The widget', feedback: 'Correct: exploration opened the Lesson.' },
+            { id: 'quiz', label: 'The check', feedback: 'Not quite: checks stay pinned at the bottom.' },
+          ],
+          correctOptionId: 'widget',
+        },
+      ],
+    };
+
+    render(LessonEngine, { props: { lesson: interleavedLesson } });
+
+    const widgetEl = screen.getByText('Opening Interactive Widget');
+    const proseEl = screen.getByText('Explanation follows hands-on exploration.');
+    const checksSection = screen.getByRole('region', { name: /knowledge checks/i });
+
+    expect(widgetEl.compareDocumentPosition(proseEl) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(proseEl.compareDocumentPosition(checksSection) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
 });

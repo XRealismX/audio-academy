@@ -28,13 +28,28 @@ export interface KnowledgeCheck {
   readonly correctOptionId: string;
 }
 
+export type LessonBlock =
+  | ExplainerBlock
+  | { readonly kind: 'widget'; readonly widget: WidgetSlot };
+
 export interface Lesson {
   readonly id: string;
   readonly title: string;
   readonly summary: string;
   readonly explainer: readonly ExplainerBlock[];
   readonly widgets: readonly WidgetSlot[];
+  readonly blocks?: readonly LessonBlock[];
   readonly knowledgeChecks: readonly KnowledgeCheck[];
+}
+
+export function getLessonBlocks(lesson: Lesson): readonly LessonBlock[] {
+  if (lesson.blocks && lesson.blocks.length > 0) {
+    return lesson.blocks;
+  }
+  return [
+    ...lesson.explainer,
+    ...lesson.widgets.map((widget) => ({ kind: 'widget' as const, widget })),
+  ];
 }
 
 export interface BadgeDefinition {
