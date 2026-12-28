@@ -4,30 +4,42 @@ This file documents every bundled audio clip shipped in **Audio Academy**, follo
 
 ## Policy
 
-- Every bundled real-world musical clip must be verified **CC0 1.0 Universal** or **Public Domain** with **zero attribution requirements** and zero non-commercial / share-alike restrictions.
-- Drop verified clips into `public/audio/samples/<slot-id>.ogg` (compact, peak-normalized near `-1 dBFS`, cleanly looping 2–6 s phrases).
-- The app's offline sample loader (`src/lib/audio/sampleLoader.ts`) fetches and decodes clips from `/audio/samples/<slot-id>.ogg` once per `AudioContext`, and falls back automatically to procedural Web Audio synthesis whenever a clip is absent (or during unit tests).
-- Pure-tone Foundations **Widgets** (`Oscillator`, `Waveform`, `Loudness`, `Decibels`, `Gain Staging`, `Clipping`) and **Pitch Correction**'s controllable detuned voice intentionally remain synthesized per ADR-0005.
+- Every bundled real-world musical clip is verified **CC0 1.0 Universal** or **Public Domain** with **zero attribution requirements** and zero non-commercial / share-alike restrictions.
+- All 9 clips live under `public/audio/samples/<slot-id>.ogg` (44.1 kHz mono Vorbis, zero-click edge fades, peak-normalized to `-1.0 dBFS`, `-0.8 dBFS` for `master-mix`, total bundle size ~235 KB).
+- The app's offline sample loader (`src/lib/audio/sampleLoader.ts`) fetches and decodes clips from `/audio/samples/<slot-id>.ogg` once per `AudioContext`, and falls back cleanly to procedural Web Audio synthesis during unit tests or if decoding fails.
+- Pure-tone Foundations **Widgets** (`Oscillator`, `Waveform`, `Loudness`, `Decibels`, `Gain Staging`, `Clipping`) and **Pitch Correction**'s controllable detuned voice remain synthesized per ADR-0005.
 
-## Bundled Clip Registry (`#47`)
+## Verified Upstream Collections
+
+- **Versilian Community Sample Library (`sgossner/VCSL`)** — https://github.com/sgossner/VCSL (SPDX license: `CC0-1.0`, Sam Gossner & contributors).
+- **Portland State University `pdx-cs-sound/wavs`** — https://github.com/pdx-cs-sound/wavs (license: `CC0 1.0 Universal`, Bart Massey, 2024; only CC0 files used — `collectathon.wav` and `hindrance-of-a-fish.wav` were excluded).
+
+## Bundled Clip Registry
 
 | Slot ID | File | Default Widget | Source URL | Author / Collection | License | Attribution | BPM | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| `bass-vocal-mix` | `public/audio/samples/bass-vocal-mix.ogg` | EQ | _TBD_ | _TBD_ | _TBD (CC0 / PD)_ | none | — | Pending curation (`#47`) |
-| `dynamic-vocal` | `public/audio/samples/dynamic-vocal.ogg` | Compression | _TBD_ | _TBD_ | _TBD (CC0 / PD)_ | none | — | Pending curation (`#47`) |
-| `dry-vocal` | `public/audio/samples/dry-vocal.ogg` | Reverb | _TBD_ | _TBD_ | _TBD (CC0 / PD)_ | none | — | Pending curation (`#47`) |
-| `rhythmic-groove` | `public/audio/samples/rhythmic-groove.ogg` | Delay | _TBD_ | _TBD_ | _TBD (CC0 / PD)_ | none | 120 | Pending curation (`#47`) |
-| `mono-guitar` | `public/audio/samples/mono-guitar.ogg` | Chorus | _TBD_ | _TBD_ | _TBD (CC0 / PD)_ | none | — | Pending curation (`#47`) |
-| `thin-synth-bass` | `public/audio/samples/thin-synth-bass.ogg` | Saturation | _TBD_ | _TBD_ | _TBD (CC0 / PD)_ | none | — | Pending curation (`#47`) |
-| `drum-fill` | `public/audio/samples/drum-fill.ogg` | Flanger | _TBD_ | _TBD_ | _TBD (CC0 / PD)_ | none | — | Pending curation (`#47`) |
-| `noisy-guitar` | `public/audio/samples/noisy-guitar.ogg` | Noise Gate | _TBD_ | _TBD_ | _TBD (CC0 / PD)_ | none | — | Pending curation (`#47`) |
-| `master-mix` | `public/audio/samples/master-mix.ogg` | Limiter | _TBD_ | _TBD_ | _TBD (CC0 / PD)_ | none | — | Pending curation (`#47`) |
+| `bass-vocal-mix` | `public/audio/samples/bass-vocal-mix.ogg` | EQ | https://github.com/sgossner/VCSL + https://github.com/pdx-cs-sound/wavs | Sam Gossner (`VCSL`: `Bass Drum 1`, `TX81Z/Clavisynth`) & Bart Massey (`voice.wav`, `voice-note.wav`) | CC0 1.0 Universal | none | — | Verified |
+| `dynamic-vocal` | `public/audio/samples/dynamic-vocal.ogg` | Compression | https://github.com/pdx-cs-sound/wavs/blob/main/voice.wav (+ `voice-note.wav`) | Bart Massey (`pdx-cs-sound/wavs`) | CC0 1.0 Universal | none | — | Verified |
+| `dry-vocal` | `public/audio/samples/dry-vocal.ogg` | Reverb | https://github.com/pdx-cs-sound/wavs/blob/main/voice.wav | Bart Massey (`pdx-cs-sound/wavs`) | CC0 1.0 Universal | none | — | Verified |
+| `rhythmic-groove` | `public/audio/samples/rhythmic-groove.ogg` | Delay | https://github.com/sgossner/VCSL (`Bass Drum 1`, `Snare Drum, Modern 1`, `Hi-Hat Cymbal`, `TX81Z/FM Piano`) | Sam Gossner & contributors (`VCSL`) | CC0 1.0 Universal | none | 120 | Verified |
+| `mono-guitar` | `public/audio/samples/mono-guitar.ogg` | Chorus | https://github.com/pdx-cs-sound/wavs/blob/main/gc.wav | Bart Massey (`pdx-cs-sound/wavs`) | CC0 1.0 Universal | none | — | Verified |
+| `thin-synth-bass` | `public/audio/samples/thin-synth-bass.ogg` | Saturation | https://github.com/sgossner/VCSL (`TX81Z/Clavisynth`) + https://github.com/pdx-cs-sound/wavs/blob/main/synth.wav | Sam Gossner (`VCSL`) & Bart Massey (`pdx-cs-sound/wavs`) | CC0 1.0 Universal | none | — | Verified |
+| `drum-fill` | `public/audio/samples/drum-fill.ogg` | Flanger | https://github.com/sgossner/VCSL (`Bass Drum 1`, `Snare Drum, Modern 1`, `Tom 1`, `Tom 2`, `Hi-Hat Cymbal`, `Suspended Cymbal 1`) | Sam Gossner & contributors (`VCSL`) | CC0 1.0 Universal | none | — | Verified |
+| `noisy-guitar` | `public/audio/samples/noisy-guitar.ogg` | Noise Gate | https://github.com/pdx-cs-sound/wavs/blob/main/gc.wav (+ `noise.wav`) | Bart Massey (`pdx-cs-sound/wavs`) | CC0 1.0 Universal | none | — | Verified |
+| `master-mix` | `public/audio/samples/master-mix.ogg` | Limiter | https://github.com/sgossner/VCSL + https://github.com/pdx-cs-sound/wavs | Sam Gossner (`VCSL`: `Bass Drum 1`, `Snare Drum, Modern 1`, `Hi-Hat Cymbal`, `Suspended Cymbal 1`, `TX81Z/Clavisynth`, `TX81Z/FM Piano`) & Bart Massey (`gc.wav`) | CC0 1.0 Universal | none | — | Verified |
 
-## Human Curation Checklist (`#47`)
+## Exact Upstream Files Used
 
-1. Source candidates filtered strictly to **CC0 / Public Domain** (e.g., [Freesound CC0 search](https://freesound.org/search/?q=&f=license:%22Creative+Commons+0%22), [OpenGameArt](https://opengameart.org/), or your own original recordings dedicated to CC0).
-2. Confirm on each source page that the license badge reads **CC0 1.0** or **Public Domain** (not `CC-BY`, `CC-BY-NC`, or `CC-BY-SA`).
-3. Trim to clean loop boundaries (2–6 s), encode as mono/stereo `.ogg`, peak-normalize near `-1 dBFS`, and save to the matching `public/audio/samples/<slot-id>.ogg` path above.
-4. For `rhythmic-groove.ogg`, use a **120 BPM** loop so synced `1/8` (250 ms) and `dotted 1/8` (375 ms) Delay goals lock on the grid.
-5. Audition each clip directly inside the matching Audio Effects **Widget** (and via the **Audio Source** switcher, checking the badge reads `CC0 Sample`).
-6. Fill in the provenance columns above and mark each row `Verified`.
+- `pdx-cs-sound/wavs`: `voice.wav`, `voice-note.wav`, `gc.wav`, `synth.wav`, `noise.wav`
+- `sgossner/VCSL`:
+  - `Membranophones/Struck Membranophones/Bass Drum 1/BDrumNew_hit_v3_rr1_Sum.wav`
+  - `Membranophones/Struck Membranophones/Snare Drum, Modern 1/Snare2_HitNS_v4_rr1_Mid.wav`
+  - `Membranophones/Struck Membranophones/Tom 1/Stick/TomH_HitS_v3_rr1_Mid.wav`
+  - `Membranophones/Struck Membranophones/Tom 2/TomL_rimS_v2_rr1_Mid.wav`
+  - `Idiophones/Struck Idiophones/Hi-Hat Cymbal/HiHat_Close_rr1_Mid.wav`
+  - `Idiophones/Struck Idiophones/Hi-Hat Cymbal/HiHat_HitC_v2_rr1_Mid.wav`
+  - `Idiophones/Struck Idiophones/Suspended Cymbal 1/susCymb1_bow_13.wav`
+  - `Electrophones/TX81Z/Clavisynth/Clavisynth_C1_vl2.wav`, `Clavisynth_E1_vl2.wav`, `Clavisynth_C2_vl2.wav`
+  - `Electrophones/TX81Z/FM Piano/FMPiano_C3_vl2.wav`, `FMPiano_E3_vl2.wav`, `FMPiano_C4_vl2.wav`
+
+*(All composite loops were assembled locally at 44.1 kHz, trimmed cleanly with cosine edge fades, peak-normalized, and encoded to Ogg Vorbis `-q:a 5` via FFmpeg.)*
