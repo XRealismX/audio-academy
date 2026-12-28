@@ -108,8 +108,11 @@ describe('LessonView bottom progression navigation', () => {
     });
 
     const bottomNav = screen.getByRole('navigation', { name: /lesson progression/i });
+    const previousLesson = ALL_LESSONS[ALL_LESSONS.length - 2];
     expect(
-      within(bottomNav).getByRole('button', { name: /previous.*gain staging/i }),
+      within(bottomNav).getByRole('button', {
+        name: new RegExp(`previous.*${previousLesson.title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`, 'i'),
+      }),
     ).toBeInTheDocument();
     expect(within(bottomNav).queryByRole('button', { name: /next/i })).not.toBeInTheDocument();
 

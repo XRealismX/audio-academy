@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/svelte';
 import { describe, expect, it, vi } from 'vitest';
 import { ALL_LESSONS, MODULES, PATHS } from '../content';
+import { getOrderedPathLessons } from '../lib/content/path';
 import type { Path } from '../lib/content/schema';
 import type { ProgressProfile } from '../lib/progress/engine';
 import type { ProgressStorage } from '../lib/progress/persistence';
@@ -63,7 +64,8 @@ describe('HomeView Path rendering and sequential unlock', () => {
       now: () => '2026-12-27T22:40:00.000Z',
     });
 
-    for (const lesson of ALL_LESSONS.slice(0, 3)) {
+    const foundationsLessons = getOrderedPathLessons(PATHS[0], MODULES);
+    for (const lesson of foundationsLessons.slice(0, 3)) {
       await progress.completeLesson(lesson);
     }
 
@@ -75,7 +77,7 @@ describe('HomeView Path rendering and sequential unlock', () => {
     expect(screen.getByTestId('path-badge-status')).toHaveTextContent('Locked');
     midRender.unmount();
 
-    for (const lesson of ALL_LESSONS.slice(3)) {
+    for (const lesson of foundationsLessons.slice(3)) {
       await progress.completeLesson(lesson);
     }
 
@@ -86,7 +88,7 @@ describe('HomeView Path rendering and sequential unlock', () => {
     expect(screen.getByTestId('path-badge-status')).toHaveTextContent('Unlocked');
     expect(progress.badges.filter((b) => b.badgeId === 'pathfinder')).toHaveLength(1);
 
-    const repeat = await progress.completeLesson(ALL_LESSONS[5]);
+    const repeat = await progress.completeLesson(foundationsLessons[5]);
     expect(repeat).toEqual({ xpAwarded: 0, newlyUnlockedBadges: [] });
     expect(progress.badges.filter((b) => b.badgeId === 'pathfinder')).toHaveLength(1);
   });
@@ -117,5 +119,41 @@ describe('HomeView Path rendering and sequential unlock', () => {
     expect(screen.getByText('Levels Master')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Decibels/i })).toBeEnabled();
     expect(screen.getByRole('button', { name: /Frequency & Pitch/i })).toBeDisabled();
+  });
+
+  it('switches between Foundations and Audio Effects immediately and renders unresolved Paths gracefully', async () => {
+    const emptyEffectsPath: Path = {
+      id: 'audio-effects',
+      title: 'Audio Effects',
+      description: 'Learn the 10 core mixing effects.',
+      moduleIds: ['eq', 'compression'],
+      completionBadge: {
+        id: 'effects-architect',
+        name: 'Effects Architect',
+        description: 'Complete every Module in the Audio Effects Path.',
+      },
+    };
+    const progress = createProgressStore(createMemoryStorage(), {
+      modules: MODULES,
+      paths: [PATHS[0], emptyEffectsPath],
+      now: () => '2026-12-28T12:00:00.000Z',
+    });
+
+    render(HomeView, {
+      props: { paths: [PATHS[0], emptyEffectsPath], modules: MODULES, progress },
+    });
+
+    const switcher = screen.getByRole('group', { name: /learning paths/i });
+    expect(switcher).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Foundations' })).toBeInTheDocument();
+
+    const effectsBtn = screen.getByRole('button', { name: 'Audio Effects' });
+    await fireEvent.click(effectsBtn);
+
+    expect(screen.getByRole('heading', { name: 'Audio Effects' })).toBeInTheDocument();
+    expect(screen.getByText('Effects Architect')).toBeInTheDocument();
+    expect(screen.getByText('0 of 0 Lessons completed')).toBeInTheDocument();
+    expect(screen.getByText('0%')).toBeInTheDocument();
+    expect(screen.getByTestId('path-badge-status')).toHaveTextContent('Locked');
   });
 });

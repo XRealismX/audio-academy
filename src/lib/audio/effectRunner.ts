@@ -1,0 +1,240 @@
+import type {
+  AnalyserNodeLike,
+  AudioContextLike,
+  AudioNodeLike,
+  AudioService,
+  GainNodeLike,
+} from './audioContext';
+import { linearToDb, MIN_DB } from './levels';
+import { audioSettingsStore, type MasterGainSource } from './settings.svelte';
+
+const SAFE_OUTPUT_GAIN = 0.25;
+const ANALYSER_FFT_SIZE = 2048;
+
+export interface EffectGraphHandle<TParams, TMetrics = Record<string, never>> {
+  readonly dryOutput: AudioNodeLike;
+  readonly wetOutput: AudioNodeLike;
+  updateParams(params: TParams, ctx: AudioContextLike): void;
+  getMetrics?(): TMetrics;
+  stop(): void;
+}
+
+export interface EffectTransportController {
+  start(): Promise<void>;
+  stop(): void;
+  dispose(): void;
+  isPlaying(): boolean;
+  setBypassed(bypassed: boolean): void;
+  isBypassed(): boolean;
+  getWaveformSamples(): Float32Array<ArrayBuffer>;
+  getPeakDbfs(): number;
+}
+
+export interface EffectController<TParams, TMetrics = Record<string, never>>
+  extends EffectTransportController {
+  setParams(params: TParams): void;
+  getParams(): TParams;
+  getMetrics(): TMetrics | null;
+}
+
+export interface EffectControllerConfig<TParams, TMetrics = Record<string, never>> {
+  readonly initialParams: TParams;
+  readonly masterGain?: MasterGainSource;
+  buildGraph(ctx: AudioContextLike, initialParams: TParams): EffectGraphHandle<TParams, TMetrics>;
+}
+
+function allocateSampleBuffer(length: number): Float32Array<ArrayBuffer> {
+  return new Float32Array(new ArrayBuffer(length * Float32Array.BYTES_PER_ELEMENT));
+}
+
+export function createEffectController<TParams, TMetrics = Record<string, never>>(
+  audioService: AudioService,
+  config: EffectControllerConfig<TParams, TMetrics>,
+): EffectController<TParams, TMetrics> {
+  const masterGain = config.masterGain ?? audioSettingsStore;
+
+  let params = config.initialParams;
+  let bypassed = false;
+  let playing = false;
+  let starting = false;
+  let generation = 0;
+
+  let context: AudioContextLike | null = null;
+  let graph: EffectGraphHandle<TParams, TMetrics> | null = null;
+  let dryGate: GainNodeLike | null = null;
+  let wetGate: GainNodeLike | null = null;
+  let analyser: AnalyserNodeLike | null = null;
+  let outputGain: GainNodeLike | null = null;
+  let unsubscribeMasterGain: (() => void) | null = null;
+  let waveformBuffer = allocateSampleBuffer(ANALYSER_FFT_SIZE);
+
+  function applyBypassGains(): void {
+    if (!context || !dryGate || !wetGate) return;
+    const dryVal = bypassed ? 1 : 0;
+    const wetVal = bypassed ? 0 : 1;
+    dryGate.gain.value = dryVal;
+    dryGate.gain.setValueAtTime(dryVal, context.currentTime);
+    wetGate.gain.value = wetVal;
+    wetGate.gain.setValueAtTime(wetVal, context.currentTime);
+  }
+
+  function stop(): void {
+    generation += 1;
+    starting = false;
+
+    if (unsubscribeMasterGain) {
+      unsubscribeMasterGain();
+      unsubscribeMasterGain = null;
+    }
+
+    if (graph) {
+      graph.stop();
+      graph = null;
+    }
+
+    if (dryGate) {
+      dryGate.disconnect();
+      dryGate = null;
+    }
+
+    if (wetGate) {
+      wetGate.disconnect();
+      wetGate = null;
+    }
+
+    if (analyser) {
+      analyser.disconnect();
+      analyser = null;
+    }
+
+    if (outputGain) {
+      outputGain.disconnect();
+      outputGain = null;
+    }
+
+    playing = false;
+    waveformBuffer.fill(0);
+  }
+
+  function getWaveformSamples(): Float32Array<ArrayBuffer> {
+    if (!playing || !analyser) {
+      waveformBuffer.fill(0);
+      return waveformBuffer;
+    }
+    analyser.getFloatTimeDomainData(waveformBuffer);
+    return waveformBuffer;
+  }
+
+  return {
+    async start(): Promise<void> {
+      if (playing || starting) return;
+
+      starting = true;
+      const startGeneration = generation;
+
+      try {
+        const ctx = await audioService.acquireContext();
+        if (startGeneration !== generation) {
+          return;
+        }
+
+        context = ctx;
+        const builtGraph = config.buildGraph(ctx, params);
+        const dryNode = ctx.createGain();
+        const wetNode = ctx.createGain();
+        const analyserNode = ctx.createAnalyser();
+        analyserNode.fftSize = ANALYSER_FFT_SIZE;
+
+        const outNode = ctx.createGain();
+        const applyOutputGain = (multiplier: number) => {
+          const scaled = SAFE_OUTPUT_GAIN * multiplier;
+          outNode.gain.value = scaled;
+          outNode.gain.setValueAtTime(scaled, ctx.currentTime);
+        };
+        applyOutputGain(masterGain.getMultiplier());
+
+        unsubscribeMasterGain = masterGain.subscribe((multiplier) => {
+          if (outputGain && context) {
+            applyOutputGain(multiplier);
+          }
+        });
+
+        builtGraph.dryOutput.connect(dryNode);
+        builtGraph.wetOutput.connect(wetNode);
+        dryNode.connect(analyserNode);
+        wetNode.connect(analyserNode);
+        analyserNode.connect(outNode);
+        outNode.connect(ctx.destination);
+
+        graph = builtGraph;
+        dryGate = dryNode;
+        wetGate = wetNode;
+        analyser = analyserNode;
+        outputGain = outNode;
+
+        applyBypassGains();
+
+        if (waveformBuffer.length !== analyserNode.fftSize) {
+          waveformBuffer = allocateSampleBuffer(analyserNode.fftSize);
+        }
+
+        playing = true;
+      } catch (err) {
+        stop();
+        throw err;
+      } finally {
+        if (startGeneration === generation) {
+          starting = false;
+        }
+      }
+    },
+
+    stop,
+
+    dispose(): void {
+      stop();
+      context = null;
+    },
+
+    isPlaying(): boolean {
+      return playing;
+    },
+
+    setBypassed(nextBypassed: boolean): void {
+      bypassed = nextBypassed;
+      applyBypassGains();
+    },
+
+    isBypassed(): boolean {
+      return bypassed;
+    },
+
+    setParams(nextParams: TParams): void {
+      params = nextParams;
+      if (graph && context) {
+        graph.updateParams(nextParams, context);
+      }
+    },
+
+    getParams(): TParams {
+      return params;
+    },
+
+    getMetrics(): TMetrics | null {
+      return graph?.getMetrics?.() ?? null;
+    },
+
+    getWaveformSamples,
+
+    getPeakDbfs(): number {
+      const samples = getWaveformSamples();
+      let maxAbs = 0;
+      for (let i = 0; i < samples.length; i++) {
+        const abs = Math.abs(samples[i]);
+        if (abs > maxAbs) maxAbs = abs;
+      }
+      if (maxAbs <= 0) return MIN_DB;
+      return Math.max(MIN_DB, linearToDb(maxAbs));
+    },
+  };
+}

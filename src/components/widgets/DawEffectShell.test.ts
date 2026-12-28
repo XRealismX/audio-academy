@@ -1,0 +1,59 @@
+import { fireEvent, render, screen, waitFor } from '@testing-library/svelte';
+import { describe, expect, it } from 'vitest';
+import { createEffectController } from '../../lib/audio/effectRunner';
+import { createFakeAudioRig } from '../../lib/audio/testAudioFake';
+import DawEffectShell from './DawEffectShell.svelte';
+
+describe('DawEffectShell', () => {
+  it('renders Play/Stop, live Bypass (A/B) toggle, guided prompt feedback, and cleans up on unmount', async () => {
+    const rig = createFakeAudioRig();
+    const controller = createEffectController(rig.audioService, {
+      initialParams: {},
+      buildGraph(ctx) {
+        const source = ctx.createBufferSource();
+        source.buffer = ctx.createBuffer(1, 32, ctx.sampleRate);
+        source.start();
+        return {
+          dryOutput: source,
+          wetOutput: source,
+          updateParams() {},
+          stop() {
+            source.stop();
+            source.disconnect();
+          },
+        };
+      },
+    });
+
+    const { unmount } = render(DawEffectShell, {
+      props: {
+        title: 'Test Effect Rack',
+        description: 'Compare dry and wet audio.',
+        controller,
+        prompt: 'Dial the control into the target range.',
+        feedback: 'Too gentle — adjust the control further.',
+        feedbackStatus: 'adjust',
+      },
+    });
+
+    expect(screen.getByText('Test Effect Rack')).toBeInTheDocument();
+    expect(screen.getByText('Dial the control into the target range.')).toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent(
+      'Too gentle — adjust the control further.',
+    );
+
+    const bypassBtn = screen.getByRole('button', { name: /bypass/i });
+    expect(bypassBtn).toHaveAttribute('aria-pressed', 'false');
+    await fireEvent.click(bypassBtn);
+    expect(bypassBtn).toHaveAttribute('aria-pressed', 'true');
+    expect(controller.isBypassed()).toBe(true);
+
+    await fireEvent.click(screen.getByRole('button', { name: /play/i }));
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: /stop/i })).toHaveAttribute('aria-pressed', 'true');
+    });
+
+    unmount();
+    expect(rig.bufferSources[0].stop).toHaveBeenCalledTimes(1);
+  });
+});

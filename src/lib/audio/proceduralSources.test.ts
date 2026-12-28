@@ -1,0 +1,110 @@
+import { describe, expect, it } from 'vitest';
+import {
+  createDetunedVoiceSource,
+  createLoopingProceduralSource,
+  createProceduralBuffer,
+  createProceduralImpulseResponse,
+  type ProceduralSourceKind,
+} from './proceduralSources';
+import { createFakeAudioRig } from './testAudioFake';
+
+const ALL_SOURCE_KINDS: readonly ProceduralSourceKind[] = [
+  'bass-vocal-mix',
+  'dynamic-vocal',
+  'dry-vocal',
+  'rhythmic-groove',
+  'mono-guitar',
+  'thin-synth-bass',
+  'drum-fill',
+  'noisy-guitar',
+  'master-mix',
+];
+
+describe('proceduralSources', () => {
+  it('generates deterministic, bounded, non-silent buffers for every effect source kind', async () => {
+    const rigA = createFakeAudioRig();
+    const rigB = createFakeAudioRig();
+    const ctxA = await rigA.audioService.acquireContext();
+    const ctxB = await rigB.audioService.acquireContext();
+
+    for (const kind of ALL_SOURCE_KINDS) {
+      const bufA = createProceduralBuffer(ctxA, kind);
+      const bufB = createProceduralBuffer(ctxB, kind);
+
+      expect(bufA.length, kind).toBeGreaterThan(0);
+      expect(bufA.numberOfChannels, kind).toBe(1);
+      const dataA = bufA.getChannelData(0);
+      const dataB = bufB.getChannelData(0);
+
+      let maxAbs = 0;
+      for (let i = 0; i < dataA.length; i++) {
+        expect(dataA[i]).toBe(dataB[i]);
+        const abs = Math.abs(dataA[i]);
+        if (abs > maxAbs) maxAbs = abs;
+      }
+      expect(maxAbs, `${kind} should be audible`).toBeGreaterThan(0.05);
+      expect(maxAbs, `${kind} should stay bounded`).toBeLessThanOrEqual(0.95);
+    }
+  });
+
+  it('creates a looping buffer source that starts and stops cleanly', async () => {
+    const rig = createFakeAudioRig();
+    const ctx = await rig.audioService.acquireContext();
+    const source = createLoopingProceduralSource(ctx, 'mono-guitar');
+
+    expect(rig.bufferSources).toHaveLength(1);
+    expect(rig.bufferSources[0].loop).toBe(true);
+
+    source.start();
+    expect(rig.bufferSources[0].start).toHaveBeenCalledTimes(1);
+
+    source.stop();
+    expect(rig.bufferSources[0].stop).toHaveBeenCalledTimes(1);
+    expect(rig.bufferSources[0].disconnect).toHaveBeenCalledTimes(1);
+  });
+
+  it('creates longer deterministic stereo impulse responses for larger presets', async () => {
+    const rig = createFakeAudioRig();
+    const ctx = await rig.audioService.acquireContext();
+
+    const smallRoom = createProceduralImpulseResponse(ctx, {
+      decaySeconds: 0.4,
+      roomSize: 0.25,
+      preset: 'small-room',
+    });
+    const church = createProceduralImpulseResponse(ctx, {
+      decaySeconds: 2.5,
+      roomSize: 0.9,
+      preset: 'church',
+    });
+
+    expect(smallRoom.numberOfChannels).toBe(2);
+    expect(church.numberOfChannels).toBe(2);
+    expect(church.length).toBeGreaterThan(smallRoom.length);
+
+    const smallAgain = createProceduralImpulseResponse(ctx, {
+      decaySeconds: 0.4,
+      roomSize: 0.25,
+      preset: 'small-room',
+    });
+    expect(smallAgain.getChannelData(0)[10]).toBe(smallRoom.getChannelData(0)[10]);
+  });
+
+  it('creates a controllable detuned formant voice source that cleans up on stop', async () => {
+    const rig = createFakeAudioRig();
+    const ctx = await rig.audioService.acquireContext();
+    const voice = createDetunedVoiceSource(ctx);
+
+    voice.start();
+    voice.setTargetPitchHz(440, 0.02, ctx.currentTime);
+    voice.setFormantShift(1.2, ctx.currentTime);
+
+    expect(rig.oscillators.length).toBeGreaterThanOrEqual(1);
+    expect(rig.biquadFilters.length).toBeGreaterThanOrEqual(2);
+    expect(rig.oscillators[0].frequency.setTargetAtTime).toHaveBeenCalled();
+
+    voice.stop();
+    expect(rig.oscillators[0].stop).toHaveBeenCalledTimes(1);
+    expect(rig.oscillators[0].disconnect).toHaveBeenCalledTimes(1);
+  });
+});

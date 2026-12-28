@@ -93,7 +93,7 @@ describe('ProfileView and Lesson completion integration', () => {
 
   it('awards Level Headed and +100 XP exactly once for Module 2 using unchanged completion machinery', async () => {
     const progress = createProgressStore(createMemoryStorage(), {
-      modules: MODULES,
+      modules: [whatIsSoundModule, gainAndDecibelsModule],
       paths: [],
       now: () => '2026-12-27T22:30:00.000Z',
     });
