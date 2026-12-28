@@ -15,7 +15,14 @@ describe('OscillatorWidget', () => {
     });
 
     expect(screen.getByText('Oscillator & Waveform Visualizer')).toBeInTheDocument();
-    expect(screen.getByText('Sweep frequency in Hz to hear pitch change.')).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        (_, node) =>
+          node?.tagName === 'P' &&
+          node.textContent?.replace(/\s+/g, ' ').trim() ===
+            'Sweep frequency in Hz to hear pitch change.',
+      ),
+    ).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /play/i })).toHaveAttribute('aria-pressed', 'false');
 
     const slider = screen.getByRole('slider', { name: /frequency/i });

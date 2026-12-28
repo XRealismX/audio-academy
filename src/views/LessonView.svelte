@@ -103,6 +103,7 @@
     lesson={activeLesson}
     completed={progress.completedLessonIds.has(activeLesson.id)}
     onComplete={handleLessonComplete}
+    onSelectLesson={(nextId) => selectLesson(nextId, true)}
   />
 
   <nav

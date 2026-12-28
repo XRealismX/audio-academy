@@ -2,6 +2,7 @@
   import { onDestroy, onMount, type Snippet } from 'svelte';
   import type { OscillatorController } from '../../lib/audio/oscillator';
   import { drawWaveformCanvas } from '../../lib/audio/waveform';
+  import AnnotatedText from '../AnnotatedText.svelte';
 
   interface Props {
     readonly title: string;
@@ -69,7 +70,7 @@
   <div class="flex flex-wrap items-start justify-between gap-4">
     <div class="space-y-1">
       <h3 class="text-base font-semibold text-zinc-100">{title}</h3>
-      <p class="text-sm leading-relaxed text-zinc-400">{description}</p>
+      <p class="text-sm leading-relaxed text-zinc-400"><AnnotatedText text={description} /></p>
     </div>
 
     <button

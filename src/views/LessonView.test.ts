@@ -119,4 +119,29 @@ describe('LessonView bottom progression navigation', () => {
     await fireEvent.click(within(bottomNav).getByRole('button', { name: /view profile/i }));
     expect(onNavigate).toHaveBeenCalledWith('profile');
   });
+
+  it('navigates directly to the linked Lesson when clicking "Go to Lesson →" in a term tooltip', async () => {
+    const onSelectLesson = vi.fn();
+    const onScrollTop = vi.fn();
+    const progress = createProgressStore(createMemoryStorage(), { modules: MODULES, paths: [] });
+
+    render(LessonView, {
+      props: {
+        progress,
+        lessonId: 'amplitude-and-loudness',
+        onSelectLesson,
+        onScrollTop,
+      },
+    });
+
+    const explainerSection = screen.getByRole('region', { name: /explainer/i });
+    const termButton = within(explainerSection).getAllByRole('button', {
+      name: /^decibels$/i,
+    })[0];
+    await fireEvent.click(termButton);
+    await fireEvent.click(screen.getByRole('button', { name: /go to lesson/i }));
+
+    expect(onSelectLesson).toHaveBeenCalledWith('decibels');
+    expect(onScrollTop).toHaveBeenCalledOnce();
+  });
 });

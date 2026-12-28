@@ -8,17 +8,25 @@
     shuffleKnowledgeCheckOptions,
     type CheckAttemptResult,
   } from '../lib/content/evaluation';
+  import { setLessonAnnotationContext } from '../lib/content/lessonContext';
   import type { KnowledgeCheck, KnowledgeCheckOption, Lesson } from '../lib/content/schema';
+  import AnnotatedText from './AnnotatedText.svelte';
   import StubWidget from './StubWidget.svelte';
 
   interface Props {
     readonly lesson: Lesson;
     readonly completed?: boolean;
     readonly onComplete?: (lesson: Lesson) => void;
+    readonly onSelectLesson?: (lessonId: string) => void;
     readonly rng?: () => number;
   }
 
-  let { lesson, completed = false, onComplete, rng = Math.random }: Props = $props();
+  let { lesson, completed = false, onComplete, onSelectLesson, rng = Math.random }: Props = $props();
+
+  setLessonAnnotationContext({
+    getCurrentLessonId: () => lesson.id,
+    getOnSelectLesson: () => onSelectLesson,
+  });
   let attemptState = $state<{
     lessonId: string;
     entries: Record<string, CheckAttemptResult>;
@@ -87,11 +95,13 @@
       <h2 id="explainer-heading" class="text-lg font-semibold text-zinc-100">Explainer</h2>
       {#each lesson.explainer as block, index (index)}
         {#if block.kind === 'paragraph'}
-          <p class="text-sm leading-7 text-zinc-300">{block.text}</p>
+          <p class="text-sm leading-7 text-zinc-300"><AnnotatedText text={block.text} /></p>
         {:else if block.kind === 'callout'}
           <div class="rounded-xl border border-amber-500/30 bg-amber-500/5 p-5">
             <h3 class="text-sm font-semibold text-amber-300">{block.title}</h3>
-            <p class="mt-1.5 text-sm leading-6 text-zinc-300">{block.text}</p>
+            <p class="mt-1.5 text-sm leading-6 text-zinc-300">
+              <AnnotatedText text={block.text} />
+            </p>
           </div>
         {:else if block.kind === 'diagram'}
           <figure class="space-y-2.5 rounded-xl border border-zinc-800 bg-zinc-900/60 p-4">

@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/svelte';
+import { fireEvent, render, screen, within } from '@testing-library/svelte';
 import { describe, expect, it, vi } from 'vitest';
 import {
   frequencyAndPitchLesson,
@@ -115,8 +115,9 @@ describe('LessonEngine', () => {
     expect(screen.getByTestId('custom-widget')).toHaveTextContent('Custom Level Widget');
     expect(screen.queryByText('Placeholder')).not.toBeInTheDocument();
 
-    await fireEvent.click(screen.getByRole('button', { name: 'Amplitude' }));
-    await fireEvent.click(screen.getByRole('button', { name: 'Higher peak level' }));
+    const checksSection = screen.getByRole('region', { name: /knowledge checks/i });
+    await fireEvent.click(within(checksSection).getByRole('button', { name: 'Amplitude' }));
+    await fireEvent.click(within(checksSection).getByRole('button', { name: 'Higher peak level' }));
 
     expect(screen.getByText(/lesson complete/i)).toBeInTheDocument();
   });
@@ -219,5 +220,30 @@ describe('LessonEngine', () => {
     const altRng = () => ((callCount++ % 2) === 0 ? 0.4 : 0.1);
     await rerender({ lesson: frequencyAndPitchLesson, completed: false, rng: altRng });
     expect(getFirstCheckLabels()).not.toEqual(firstCheckAuthored);
+  });
+
+  it('renders terminology tooltips in explainer and Widget descriptions, never in Knowledge Checks', async () => {
+    render(LessonEngine, {
+      props: { lesson: frequencyAndPitchLesson },
+    });
+
+    const explainerSection = screen.getByRole('region', { name: /explainer/i });
+    const widgetsSection = screen.getByRole('region', { name: /interactive widgets/i });
+    const checksSection = screen.getByRole('region', { name: /knowledge checks/i });
+
+    expect(
+      within(explainerSection).getAllByRole('button', { expanded: false }).length,
+    ).toBeGreaterThan(0);
+    expect(
+      within(widgetsSection).getAllByRole('button', { expanded: false }).length,
+    ).toBeGreaterThan(0);
+    expect(within(checksSection).queryAllByRole('button', { expanded: false })).toHaveLength(0);
+
+    // Selecting an option reveals feedback mentioning terms like amplitude, Hz, pitch, and octave — still zero triggers
+    await fireEvent.click(
+      within(checksSection).getByRole('button', { name: /how loud the sound feels/i }),
+    );
+    expect(screen.getByText(/loudness relates to amplitude/i)).toBeInTheDocument();
+    expect(within(checksSection).queryAllByRole('button', { expanded: false })).toHaveLength(0);
   });
 });

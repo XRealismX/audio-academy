@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { ALL_LESSONS, MODULES, PATHS } from '../../content';
+import { AUDIO_TERMS } from '../../content/terminology';
 import { gainAndDecibelsModule } from '../../content/modules/gain-and-decibels';
 import { whatIsSoundModule } from '../../content/modules/what-is-sound';
 import { FIRST_STEPS_BADGE_ID } from '../progress/engine';
 import { isPathFullyResolved } from './path';
+import { validateTerminology } from './terminology';
 import { validateModule } from './validation';
 import type { Lesson, Module } from './schema';
 
@@ -240,6 +242,7 @@ describe('registered content integrity', () => {
       ...PATHS.map((path) => path.completionBadge.id),
     ];
     expect(new Set(badgeIds).size).toBe(badgeIds.length);
+    expect(validateTerminology(AUDIO_TERMS, MODULES)).toEqual([]);
   });
 });
 
