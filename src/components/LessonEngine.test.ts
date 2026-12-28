@@ -231,13 +231,19 @@ describe('LessonEngine', () => {
     const widgetsSection = screen.getByRole('region', { name: /interactive widgets/i });
     const checksSection = screen.getByRole('region', { name: /knowledge checks/i });
 
-    expect(
-      within(explainerSection).getAllByRole('button', { expanded: false }).length,
-    ).toBeGreaterThan(0);
-    expect(
-      within(widgetsSection).getAllByRole('button', { expanded: false }).length,
-    ).toBeGreaterThan(0);
+    const calloutTrigger = within(explainerSection).getAllByRole('button', { name: /^Hertz$/i })[0];
+    const widgetTrigger = within(widgetsSection).getAllByRole('button', { name: /^Hz$/i })[0];
+    expect(calloutTrigger.className).toContain('underline');
+    expect(calloutTrigger.className).toContain('text-sky-300');
+    expect(widgetTrigger.className).toContain('underline');
     expect(within(checksSection).queryAllByRole('button', { expanded: false })).toHaveLength(0);
+
+    // Only one tooltip stays open at a time across explainer and Widget blocks
+    await fireEvent.click(calloutTrigger);
+    expect(calloutTrigger).toHaveAttribute('aria-expanded', 'true');
+    await fireEvent.click(widgetTrigger);
+    expect(calloutTrigger).toHaveAttribute('aria-expanded', 'false');
+    expect(widgetTrigger).toHaveAttribute('aria-expanded', 'true');
 
     // Selecting an option reveals feedback mentioning terms like amplitude, Hz, pitch, and octave — still zero triggers
     await fireEvent.click(
@@ -245,5 +251,43 @@ describe('LessonEngine', () => {
     );
     expect(screen.getByText(/loudness relates to amplitude/i)).toBeInTheDocument();
     expect(within(checksSection).queryAllByRole('button', { expanded: false })).toHaveLength(0);
+  });
+
+  it('annotates terminology inside StubWidget descriptions', () => {
+    const stubLesson: Lesson = {
+      id: 'stub-tooltip-check',
+      title: 'Stub Lesson',
+      summary: 'Checks StubWidget annotation.',
+      explainer: [{ kind: 'paragraph', text: 'Intro paragraph.' }],
+      widgets: [
+        {
+          id: 'stub-widget',
+          title: 'Future Widget',
+          description: 'Explore headroom and clipping later.',
+        },
+      ],
+      knowledgeChecks: [
+        {
+          id: 'kc-1',
+          prompt: 'Pick one.',
+          options: [
+            { id: 'a', label: 'Yes', feedback: 'Correct — this confirms the check works.' },
+            { id: 'b', label: 'No', feedback: 'Not quite — yes is the intended option.' },
+          ],
+          correctOptionId: 'a',
+        },
+      ],
+    };
+
+    render(LessonEngine, { props: { lesson: stubLesson } });
+    const widgetsSection = screen.getByRole('region', { name: /interactive widgets/i });
+    expect(within(widgetsSection).getByRole('button', { name: /^headroom$/i })).toHaveAttribute(
+      'aria-expanded',
+      'false',
+    );
+    expect(within(widgetsSection).getByRole('button', { name: /^clipping$/i })).toHaveAttribute(
+      'aria-expanded',
+      'false',
+    );
   });
 });

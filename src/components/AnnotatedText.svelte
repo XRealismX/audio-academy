@@ -1,6 +1,9 @@
 <script lang="ts">
   import { AUDIO_TERMS } from '../content/terminology';
-  import { getLessonAnnotationContext } from '../lib/content/lessonContext';
+  import {
+    getLessonAnnotationContext,
+    type ActiveTooltipState,
+  } from '../lib/content/lessonContext';
   import { tokenizeTerminology, type AudioTermDefinition } from '../lib/content/terminology';
 
   interface Props {
@@ -18,44 +21,117 @@
   let selectLesson = $derived(onSelectLesson ?? annotationContext?.getOnSelectLesson());
   let segments = $derived(tokenizeTerminology(text, terms));
 
-  let openIndex = $state<number | null>(null);
-  let pinnedIndex = $state<number | null>(null);
+  let localTooltip = $state.raw<{
+    readonly text: string;
+    readonly lessonId: string | undefined;
+    readonly terms: readonly AudioTermDefinition[];
+    readonly tooltip: ActiveTooltipState;
+  } | null>(null);
+
+  let activeTooltip = $derived.by((): ActiveTooltipState | null => {
+    if (annotationContext) {
+      return annotationContext.getActiveTooltip();
+    }
+    if (
+      localTooltip &&
+      localTooltip.text === text &&
+      localTooltip.lessonId === activeLessonId &&
+      localTooltip.terms === terms
+    ) {
+      return localTooltip.tooltip;
+    }
+    return null;
+  });
+
+  function setTooltip(tooltip: ActiveTooltipState | null): void {
+    if (annotationContext) {
+      annotationContext.setActiveTooltip(tooltip);
+    } else {
+      localTooltip = tooltip ? { text, lessonId: activeLessonId, terms, tooltip } : null;
+    }
+  }
+
+  function termKey(index: number): string {
+    return `${uid}-term-${index}`;
+  }
+
+  function isOpen(index: number): boolean {
+    return activeTooltip?.key === termKey(index);
+  }
 
   const wrapperElements = new Map<number, HTMLSpanElement>();
   const triggerElements = new Map<number, HTMLButtonElement>();
   let suppressFocusOpenIndex: number | null = null;
 
-  function trackWrapper(index: number) {
-    return (node: HTMLSpanElement) => {
-      wrapperElements.set(index, node);
+  function trackElement<T extends HTMLElement>(map: Map<number, T>, index: number) {
+    return (node: T) => {
+      map.set(index, node);
       return () => {
-        wrapperElements.delete(index);
+        map.delete(index);
       };
     };
   }
 
-  function trackTrigger(index: number) {
-    return (node: HTMLButtonElement) => {
-      triggerElements.set(index, node);
-      return () => {
-        triggerElements.delete(index);
-      };
-    };
+  function openIndexFromActive(): number | null {
+    if (!activeTooltip) {
+      return null;
+    }
+    const prefix = `${uid}-term-`;
+    if (!activeTooltip.key.startsWith(prefix)) {
+      return null;
+    }
+    const parsed = Number(activeTooltip.key.slice(prefix.length));
+    return Number.isInteger(parsed) ? parsed : null;
   }
+
+  let hasOpenPopover = $derived(openIndexFromActive() !== null);
 
   $effect(() => {
-    void text;
-    void activeLessonId;
-    openIndex = null;
-    pinnedIndex = null;
+    if (!hasOpenPopover) {
+      return;
+    }
+
+    const handleKeydown = (event: KeyboardEvent) => {
+      const openIdx = openIndexFromActive();
+      if (event.key !== 'Escape' || openIdx === null) {
+        return;
+      }
+      event.preventDefault();
+      const wrapper = wrapperElements.get(openIdx);
+      const triggerToRestore = triggerElements.get(openIdx);
+      const shouldRestoreFocus = Boolean(wrapper && wrapper.contains(document.activeElement));
+      setTooltip(null);
+      if (shouldRestoreFocus && triggerToRestore) {
+        suppressFocusOpenIndex = openIdx;
+        triggerToRestore.focus();
+        suppressFocusOpenIndex = null;
+      }
+    };
+
+    const handlePointerDown = (event: PointerEvent) => {
+      const openIdx = openIndexFromActive();
+      if (openIdx === null) {
+        return;
+      }
+      const wrapper = wrapperElements.get(openIdx);
+      if (wrapper && event.target instanceof Node && wrapper.contains(event.target)) {
+        return;
+      }
+      setTooltip(null);
+    };
+
+    window.addEventListener('keydown', handleKeydown);
+    window.addEventListener('pointerdown', handlePointerDown);
+    return () => {
+      window.removeEventListener('keydown', handleKeydown);
+      window.removeEventListener('pointerdown', handlePointerDown);
+    };
   });
 
-  function popoverId(index: number): string {
-    return `${uid}-term-${index}`;
-  }
-
   function openTerm(index: number): void {
-    openIndex = index;
+    const key = termKey(index);
+    const keepPinned = activeTooltip?.key === key ? activeTooltip.pinned : false;
+    setTooltip({ key, pinned: keepPinned });
   }
 
   function handleFocus(index: number): void {
@@ -63,87 +139,52 @@
       suppressFocusOpenIndex = null;
       return;
     }
-    openIndex = index;
-  }
-
-  function closeAll(): void {
-    openIndex = null;
-    pinnedIndex = null;
+    openTerm(index);
   }
 
   function handleMouseLeave(index: number): void {
-    if (pinnedIndex === index) {
+    if (activeTooltip?.key !== termKey(index) || activeTooltip.pinned) {
       return;
     }
     const wrapper = wrapperElements.get(index);
     if (wrapper && wrapper.contains(document.activeElement)) {
       return;
     }
-    if (openIndex === index) {
-      openIndex = null;
-    }
+    setTooltip(null);
   }
 
   function handleFocusOut(index: number, event: FocusEvent): void {
-    const wrapper = wrapperElements.get(index);
-    const nextTarget = event.relatedTarget as Node | null;
-    if (wrapper && nextTarget && wrapper.contains(nextTarget)) {
+    if (activeTooltip?.key !== termKey(index)) {
       return;
     }
-    if (openIndex === index || pinnedIndex === index) {
-      closeAll();
+    const wrapper = wrapperElements.get(index);
+    if (wrapper && event.relatedTarget instanceof Node && wrapper.contains(event.relatedTarget)) {
+      return;
     }
+    setTooltip(null);
   }
 
   function handleToggleClick(index: number): void {
-    if (pinnedIndex === index) {
-      closeAll();
+    const key = termKey(index);
+    if (activeTooltip?.key === key && activeTooltip.pinned) {
+      setTooltip(null);
     } else {
-      pinnedIndex = index;
-      openIndex = index;
+      setTooltip({ key, pinned: true });
     }
   }
 
   function handleGoToLesson(lessonId: string): void {
-    closeAll();
+    setTooltip(null);
     selectLesson?.(lessonId);
   }
-
-  function handleWindowKeydown(event: KeyboardEvent): void {
-    if (event.key !== 'Escape' || openIndex === null) {
-      return;
-    }
-    const triggerToRestore = triggerElements.get(openIndex);
-    const restoreIndex = openIndex;
-    closeAll();
-    if (triggerToRestore) {
-      suppressFocusOpenIndex = restoreIndex;
-      triggerToRestore.focus();
-      suppressFocusOpenIndex = null;
-    }
-  }
-
-  function handleWindowPointerDown(event: PointerEvent): void {
-    if (openIndex === null) {
-      return;
-    }
-    const wrapper = wrapperElements.get(openIndex);
-    const target = event.target as Node | null;
-    if (wrapper && target && wrapper.contains(target)) {
-      return;
-    }
-    closeAll();
-  }
 </script>
-
-<svelte:window onkeydown={handleWindowKeydown} onpointerdown={handleWindowPointerDown} />
 
 {#each segments as segment, index (index)}
   {#if segment.kind === 'text'}
     {segment.text}
   {:else}
     <span
-      {@attach trackWrapper(index)}
+      {@attach trackElement(wrapperElements, index)}
       class="relative inline-block"
       role="presentation"
       onmouseenter={() => openTerm(index)}
@@ -151,10 +192,10 @@
       onfocusout={(event) => handleFocusOut(index, event)}
     >
       <button
-        {@attach trackTrigger(index)}
+        {@attach trackElement(triggerElements, index)}
         type="button"
-        aria-expanded={openIndex === index}
-        aria-controls={openIndex === index ? popoverId(index) : undefined}
+        aria-expanded={isOpen(index)}
+        aria-controls={isOpen(index) ? termKey(index) : undefined}
         onfocus={() => handleFocus(index)}
         onclick={() => handleToggleClick(index)}
         class="cursor-pointer rounded-sm text-sky-300 underline decoration-sky-400/70 decoration-dotted underline-offset-4 transition-colors hover:text-sky-200 hover:decoration-sky-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400"
@@ -162,11 +203,12 @@
         {segment.text}
       </button>
 
-      {#if openIndex === index}
+      {#if isOpen(index)}
         <span class="absolute left-0 top-full z-30 block w-64 pt-1.5">
           <span
-            id={popoverId(index)}
-            role="region"
+            id={termKey(index)}
+            role="dialog"
+            aria-modal="false"
             aria-label={segment.term.term}
             class="block rounded-lg border border-zinc-700 bg-zinc-900 p-3 text-left text-xs leading-relaxed text-zinc-200 shadow-xl"
           >
@@ -182,7 +224,7 @@
                 onclick={() => handleGoToLesson(segment.term.lessonId)}
                 class="mt-2 inline-flex cursor-pointer items-center gap-1 rounded font-medium text-amber-300 transition-colors hover:text-amber-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-400"
               >
-                Go to Lesson →
+                Go to Lesson <span aria-hidden="true">→</span>
               </button>
             {/if}
           </span>

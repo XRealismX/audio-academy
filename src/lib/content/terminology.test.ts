@@ -55,8 +55,25 @@ describe('validateTerminology', () => {
     const errors = validateTerminology(invalid, MODULES);
     expect(errors.some((error) => error.includes('duplicate id'))).toBe(true);
     expect(errors.some((error) => error.includes('duplicate term'))).toBe(true);
-    expect(errors.some((error) => error.includes('empty'))).toBe(true);
+    expect(errors.some((error) => error.includes('empty term label'))).toBe(true);
+    expect(errors.some((error) => error.includes('empty alias'))).toBe(true);
+    expect(errors.some((error) => error.includes('empty definition'))).toBe(true);
     expect(errors.some((error) => error.includes('does-not-exist'))).toBe(true);
+
+    // Empty term label alone must not report a misleading empty alias error
+    const blankTermOnly = validateTerminology(
+      [
+        {
+          id: 'blank-term',
+          term: '   ',
+          definition: 'Has a definition.',
+          lessonId: 'frequency-and-pitch',
+        },
+      ],
+      MODULES,
+    );
+    expect(blankTermOnly.some((error) => error.includes('empty term label'))).toBe(true);
+    expect(blankTermOnly.some((error) => error.includes('empty alias'))).toBe(false);
   });
 });
 
@@ -98,25 +115,27 @@ describe('tokenizeTerminology', () => {
   ];
 
   it('matches case-insensitively on whole words, longest-match-first, preserving casing and punctuation', () => {
-    const input = 'Avoid hard clipping above 0 dBFS (unlike -6 dB), keeping 440 Hz clear!';
+    const input = 'Avoid HARD CLIPPING above 0 dbfs (unlike -6 dB), keeping 440 hz and PITCH clear!';
     const segments = tokenizeTerminology(input, sampleTerms);
 
     expect(segments.map((segment) => ({ kind: segment.kind, text: segment.text }))).toEqual([
       { kind: 'text', text: 'Avoid ' },
-      { kind: 'term', text: 'hard clipping' },
+      { kind: 'term', text: 'HARD CLIPPING' },
       { kind: 'text', text: ' above 0 ' },
-      { kind: 'term', text: 'dBFS' },
+      { kind: 'term', text: 'dbfs' },
       { kind: 'text', text: ' (unlike -6 ' },
       { kind: 'term', text: 'dB' },
       { kind: 'text', text: '), keeping 440 ' },
-      { kind: 'term', text: 'Hz' },
+      { kind: 'term', text: 'hz' },
+      { kind: 'text', text: ' and ' },
+      { kind: 'term', text: 'PITCH' },
       { kind: 'text', text: ' clear!' },
     ]);
 
     const matchedIds = segments
       .filter((segment) => segment.kind === 'term')
       .map((segment) => segment.term.id);
-    expect(matchedIds).toEqual(['clipping', 'dbfs', 'decibels', 'hertz']);
+    expect(matchedIds).toEqual(['clipping', 'dbfs', 'decibels', 'hertz', 'pitch']);
     expect(segments.map((segment) => segment.text).join('')).toBe(input);
   });
 

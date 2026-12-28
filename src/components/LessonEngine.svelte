@@ -23,9 +23,19 @@
 
   let { lesson, completed = false, onComplete, onSelectLesson, rng = Math.random }: Props = $props();
 
+  let activeTooltipState = $state<{
+    lessonId: string;
+    tooltip: { readonly key: string; readonly pinned: boolean };
+  } | null>(null);
+
   setLessonAnnotationContext({
     getCurrentLessonId: () => lesson.id,
     getOnSelectLesson: () => onSelectLesson,
+    getActiveTooltip: () =>
+      activeTooltipState?.lessonId === lesson.id ? activeTooltipState.tooltip : null,
+    setActiveTooltip: (tooltip) => {
+      activeTooltipState = tooltip ? { lessonId: lesson.id, tooltip } : null;
+    },
   });
   let attemptState = $state<{
     lessonId: string;

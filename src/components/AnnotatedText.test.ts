@@ -34,6 +34,7 @@ describe('AnnotatedText', () => {
     expect(amplitudeBtn).toHaveAttribute('aria-expanded', 'false');
     expect(clippingBtn).toHaveAttribute('aria-expanded', 'false');
     expect(amplitudeBtn.className).toContain('underline');
+    expect(amplitudeBtn.className).toContain('text-sky-300');
     expect(screen.queryByRole('button', { name: /go to lesson/i })).not.toBeInTheDocument();
   });
 
@@ -92,7 +93,7 @@ describe('AnnotatedText', () => {
     expect(screen.queryByRole('button', { name: /go to lesson/i })).not.toBeInTheDocument();
   });
 
-  it('dismisses on Escape (restoring focus) and on outside pointerdown', async () => {
+  it('dismisses on Escape (restoring focus only when focused inside), focusout, and outside pointerdown', async () => {
     render(AnnotatedText, {
       props: {
         text: 'Check amplitude here.',
@@ -103,17 +104,61 @@ describe('AnnotatedText', () => {
 
     const trigger = screen.getByRole('button', { name: 'amplitude' });
 
-    // Open via click, dismiss via Escape -> focus returns to trigger
+    // Open via focused click (real browsers focus the button on click), dismiss via Escape -> focus returns to trigger
+    trigger.focus();
     await fireEvent.click(trigger);
     expect(trigger).toHaveAttribute('aria-expanded', 'true');
     await fireEvent.keyDown(window, { key: 'Escape' });
     expect(trigger).toHaveAttribute('aria-expanded', 'false');
     expect(document.activeElement).toBe(trigger);
 
+    // Open via hover while focus is elsewhere -> Escape closes without stealing focus
+    const outsideButton = document.createElement('button');
+    document.body.appendChild(outsideButton);
+    outsideButton.focus();
+    await fireEvent.mouseEnter(trigger.parentElement!);
+    expect(trigger).toHaveAttribute('aria-expanded', 'true');
+    await fireEvent.keyDown(window, { key: 'Escape' });
+    expect(trigger).toHaveAttribute('aria-expanded', 'false');
+    expect(document.activeElement).toBe(outsideButton);
+    outsideButton.remove();
+
+    // Open via focus, dismiss via focusout leaving wrapper
+    await fireEvent.focus(trigger);
+    expect(trigger).toHaveAttribute('aria-expanded', 'true');
+    await fireEvent.focusOut(trigger.parentElement!, { relatedTarget: document.body });
+    expect(trigger).toHaveAttribute('aria-expanded', 'false');
+
     // Open again, dismiss via outside pointerdown
     await fireEvent.click(trigger);
     expect(trigger).toHaveAttribute('aria-expanded', 'true');
     await fireEvent.pointerDown(document.body);
     expect(trigger).toHaveAttribute('aria-expanded', 'false');
+  });
+
+  it('replaces a pinned term cleanly when hovering another term', async () => {
+    render(AnnotatedText, {
+      props: {
+        text: 'Watch amplitude before hard clipping starts.',
+        terms: testTerms,
+      },
+    });
+
+    const amplitudeBtn = screen.getByRole('button', { name: 'amplitude' });
+    const clippingBtn = screen.getByRole('button', { name: 'hard clipping' });
+
+    await fireEvent.click(amplitudeBtn);
+    expect(amplitudeBtn).toHaveAttribute('aria-expanded', 'true');
+
+    await fireEvent.mouseEnter(clippingBtn.parentElement!);
+    expect(amplitudeBtn).toHaveAttribute('aria-expanded', 'false');
+    expect(clippingBtn).toHaveAttribute('aria-expanded', 'true');
+
+    await fireEvent.mouseLeave(clippingBtn.parentElement!);
+    expect(clippingBtn).toHaveAttribute('aria-expanded', 'false');
+
+    // Clicking amplitude again must open it (no stale pinned state)
+    await fireEvent.click(amplitudeBtn);
+    expect(amplitudeBtn).toHaveAttribute('aria-expanded', 'true');
   });
 });
