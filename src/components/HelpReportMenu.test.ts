@@ -1,5 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/svelte';
 import { describe, expect, it, vi } from 'vitest';
+import { AUDIO_CREDITS } from '../lib/audio/audioCredits';
 import HelpReportMenu from './HelpReportMenu.svelte';
 
 describe('HelpReportMenu', () => {
@@ -56,5 +57,32 @@ describe('HelpReportMenu', () => {
     await fireEvent.pointerDown(document.body);
     expect(screen.queryByRole('menu')).not.toBeInTheDocument();
     expect(trigger).toHaveAttribute('aria-expanded', 'false');
+  });
+
+  it('opens an accessible Audio Credits modal listing every credit entry and restores focus on close', async () => {
+    const onOpenUrl = vi.fn().mockResolvedValue(undefined);
+    render(HelpReportMenu, { props: { version: '0.1.0', onOpenUrl } });
+    const trigger = screen.getByRole('button', { name: /help \/ report/i });
+
+    await fireEvent.click(trigger);
+    const creditsItem = screen.getByRole('menuitem', { name: /audio credits/i });
+    await fireEvent.click(creditsItem);
+
+    expect(screen.queryByRole('menu')).not.toBeInTheDocument();
+    const dialog = screen.getByRole('dialog', { name: /audio credits/i });
+    expect(dialog).toHaveAttribute('aria-modal', 'true');
+
+    for (const entry of AUDIO_CREDITS) {
+      expect(dialog).toHaveTextContent(entry.label);
+      expect(dialog).toHaveTextContent(entry.license);
+    }
+
+    const firstSourceButton = screen.getAllByRole('button', { name: /view source/i })[0];
+    await fireEvent.click(firstSourceButton);
+    expect(onOpenUrl).toHaveBeenCalledWith(AUDIO_CREDITS[0].sourceUrl);
+
+    await fireEvent.keyDown(window, { key: 'Escape' });
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(trigger).toHaveFocus();
   });
 });

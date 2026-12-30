@@ -31,7 +31,8 @@ describe('proceduralSources', () => {
       const bufA = createProceduralBuffer(ctxA, kind);
       const bufB = createProceduralBuffer(ctxB, kind);
 
-      expect(bufA.length, kind).toBeGreaterThan(0);
+      expect(bufA.length, kind).toBeGreaterThanOrEqual(Math.floor(ctxA.sampleRate * 7.5));
+      expect(bufA.duration, kind).toBeGreaterThanOrEqual(7.5);
       expect(bufA.numberOfChannels, kind).toBe(1);
       const dataA = bufA.getChannelData(0);
       const dataB = bufB.getChannelData(0);
@@ -49,6 +50,20 @@ describe('proceduralSources', () => {
       expect(mismatchIndex, `${kind} should be deterministic`).toBe(-1);
       expect(maxAbs, `${kind} should be audible`).toBeGreaterThan(0.05);
       expect(maxAbs, `${kind} should stay bounded`).toBeLessThanOrEqual(0.95);
+
+      const edgeWindow = Math.min(dataA.length, Math.floor(ctxA.sampleRate * 0.5));
+      let headSumSq = 0;
+      let tailSumSq = 0;
+      for (let i = 0; i < edgeWindow; i++) {
+        const head = dataA[i];
+        const tail = dataA[dataA.length - edgeWindow + i];
+        headSumSq += head * head;
+        tailSumSq += tail * tail;
+      }
+      const headRms = Math.sqrt(headSumSq / edgeWindow);
+      const tailRms = Math.sqrt(tailSumSq / edgeWindow);
+      expect(headRms, `${kind} head should not be dead silence`).toBeGreaterThan(0.01);
+      expect(tailRms, `${kind} tail should not be dead silence`).toBeGreaterThan(0.01);
     }
   });
 
@@ -104,8 +119,8 @@ describe('proceduralSources', () => {
     voice.setTargetPitchHz(440, 0.02, ctx.currentTime);
     voice.setFormantShift(1.2, ctx.currentTime);
 
-    expect(rig.oscillators.length).toBeGreaterThanOrEqual(1);
-    expect(rig.biquadFilters.length).toBeGreaterThanOrEqual(2);
+    expect(rig.oscillators.length).toBe(1);
+    expect(rig.biquadFilters.length).toBeGreaterThanOrEqual(4); // 3 formants + warmth lowpass
     expect(rig.oscillators[0].frequency.setTargetAtTime).toHaveBeenCalled();
 
     voice.stop();

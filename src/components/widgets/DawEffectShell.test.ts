@@ -160,7 +160,7 @@ describe('DawEffectShell', () => {
     await fireEvent.change(select, { target: { value: 'drum-fill' } });
     await waitFor(() => {
       expect(select).toHaveValue('drum-fill');
-      expect(screen.getByText('CC0 Sample')).toBeInTheDocument();
+      expect(screen.getByText('Audio Sample')).toBeInTheDocument();
     });
     expect(seenSources).toEqual(['dry-vocal', 'drum-fill']);
 

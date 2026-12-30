@@ -2,14 +2,18 @@
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { ALLOWED_AUDIO_LICENSES, AUDIO_CREDITS } from './audioCredits';
+import { parseOggVorbisDurationSeconds } from './oggDuration';
 import { AUDIO_SOURCE_CATALOG } from './sampleLoader';
 
 const SAMPLES_DIR = resolve(process.cwd(), 'public/audio/samples');
 const LICENSES_FILE = resolve(process.cwd(), 'AUDIO_LICENSES.md');
-const MAX_TOTAL_BYTES = 2 * 1024 * 1024; // 2 MB cap for offline desktop packaging
+const MAX_TOTAL_BYTES = 5 * 1024 * 1024; // 5 MB cap for offline desktop packaging
+const MIN_DURATION_SECONDS = 7.5;
+const MAX_DURATION_SECONDS = 20.0;
 
-describe('bundled CC0 audio assets and provenance registry', () => {
-  it('bundles valid Ogg Vorbis clips for every catalog slot under the 2 MB budget', () => {
+describe('bundled Audio Sources and provenance registry', () => {
+  it('bundles valid 7.5–20 s Ogg Vorbis clips for every catalog slot under the 5 MB budget', () => {
     let totalBytes = 0;
 
     for (const item of AUDIO_SOURCE_CATALOG) {
@@ -20,14 +24,23 @@ describe('bundled CC0 audio assets and provenance registry', () => {
       expect(stat.size, `${item.id}.ogg should be non-trivial`).toBeGreaterThan(4096);
       totalBytes += stat.size;
 
-      const magic = readFileSync(filePath).subarray(0, 4).toString('ascii');
+      const bytes = readFileSync(filePath);
+      const magic = bytes.subarray(0, 4).toString('ascii');
       expect(magic, `${item.id}.ogg should have OggS header`).toBe('OggS');
+
+      const durationSeconds = parseOggVorbisDurationSeconds(bytes);
+      expect(durationSeconds, `${item.id}.ogg duration (${durationSeconds.toFixed(2)}s)`).toBeGreaterThanOrEqual(
+        MIN_DURATION_SECONDS,
+      );
+      expect(durationSeconds, `${item.id}.ogg duration (${durationSeconds.toFixed(2)}s)`).toBeLessThanOrEqual(
+        MAX_DURATION_SECONDS,
+      );
     }
 
-    expect(totalBytes).toBeLessThan(MAX_TOTAL_BYTES);
+    expect(totalBytes).toBeLessThanOrEqual(MAX_TOTAL_BYTES);
   });
 
-  it('documents verified CC0 provenance on every table row in AUDIO_LICENSES.md', () => {
+  it('keeps AUDIO_LICENSES.md verified and in sync with the in-app Audio Credits registry', () => {
     expect(existsSync(LICENSES_FILE)).toBe(true);
     const content = readFileSync(LICENSES_FILE, 'utf8');
 
@@ -45,21 +58,36 @@ describe('bundled CC0 audio assets and provenance registry', () => {
       );
 
     expect(rows).toHaveLength(AUDIO_SOURCE_CATALOG.length);
+    expect(AUDIO_CREDITS).toHaveLength(AUDIO_SOURCE_CATALOG.length);
 
     for (const item of AUDIO_SOURCE_CATALOG) {
       const row = rows.find((cells) => cells[0] === `\`${item.id}\``);
       expect(row, `AUDIO_LICENSES.md missing table row for ${item.id}`).toBeDefined();
       const [, fileCell, , sourceUrlCell, authorCell, licenseCell, attributionCell, bpmCell, statusCell] = row!;
 
+      const credit = AUDIO_CREDITS.find((entry) => entry.id === item.id);
+      expect(credit, `AUDIO_CREDITS missing entry for ${item.id}`).toBeDefined();
+
       expect(fileCell).toBe(`\`public/audio/samples/${item.id}.ogg\``);
-      expect(sourceUrlCell).toMatch(/https:\/\//);
+      expect(sourceUrlCell).toMatch(/^https:\/\//);
       expect(authorCell.length).toBeGreaterThan(0);
-      expect(licenseCell).toBe('CC0 1.0 Universal');
-      expect(attributionCell).toBe('none');
+      expect(ALLOWED_AUDIO_LICENSES).toContain(licenseCell);
       expect(statusCell).toBe('Verified');
+
+      if (licenseCell === 'CC-BY 4.0') {
+        expect(attributionCell.length, `${item.id} CC-BY 4.0 requires attribution`).toBeGreaterThan(0);
+        expect(attributionCell.toLowerCase(), `${item.id} CC-BY 4.0 attribution cannot be "none"`).not.toBe('none');
+      }
+
       if (item.id === 'rhythmic-groove') {
         expect(bpmCell).toBe('120');
       }
+
+      expect(credit!.file).toBe(`public/audio/samples/${item.id}.ogg`);
+      expect(credit!.author).toBe(authorCell);
+      expect(credit!.license).toBe(licenseCell);
+      expect(credit!.attribution).toBe(attributionCell);
+      expect(credit!.sourceUrl).toBe(sourceUrlCell);
     }
   });
 });

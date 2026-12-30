@@ -40,11 +40,13 @@ function clampSample(sample: number): number {
 }
 
 function formantTone(t: number, freq: number): number {
-  const f1 = Math.sin(2 * Math.PI * freq * t);
-  const f2 = 0.45 * Math.sin(2 * Math.PI * freq * 2 * t + 0.3);
-  const f3 = 0.28 * Math.sin(2 * Math.PI * freq * 3 * t + 0.9);
-  const f4 = 0.14 * Math.sin(2 * Math.PI * freq * 5 * t);
-  return (f1 + f2 + f3 + f4) * 0.55;
+  const vibrato = 1 + 0.008 * Math.sin(2 * Math.PI * 5.2 * t);
+  const f = freq * vibrato;
+  const f1 = Math.sin(2 * Math.PI * f * t);
+  const f2 = 0.42 * Math.sin(2 * Math.PI * f * 2 * t + 0.3);
+  const f3 = 0.24 * Math.sin(2 * Math.PI * f * 3 * t + 0.9);
+  const f4 = 0.1 * Math.sin(2 * Math.PI * f * 4 * t + 0.5);
+  return (f1 + f2 + f3 + f4) * 0.52;
 }
 
 function pluckedString(localT: number, freq: number, decay: number): number {
@@ -66,15 +68,15 @@ function drumHit(localT: number, startFreq: number, endFreq: number, decay: numb
 }
 
 const SOURCE_DURATIONS: Record<ProceduralSourceKind, number> = {
-  'bass-vocal-mix': 2.0,
-  'dynamic-vocal': 2.4,
-  'dry-vocal': 1.8,
-  'rhythmic-groove': 2.0,
-  'mono-guitar': 2.0,
-  'thin-synth-bass': 2.0,
-  'drum-fill': 2.0,
-  'noisy-guitar': 2.4,
-  'master-mix': 2.4,
+  'bass-vocal-mix': 8.0,
+  'dynamic-vocal': 8.0,
+  'dry-vocal': 8.0,
+  'rhythmic-groove': 8.0,
+  'mono-guitar': 8.0,
+  'thin-synth-bass': 8.0,
+  'drum-fill': 8.0,
+  'noisy-guitar': 8.0,
+  'master-mix': 8.0,
 };
 
 export function createProceduralBuffer(
@@ -87,6 +89,7 @@ export function createProceduralBuffer(
   const buffer = ctx.createBuffer(1, length, sampleRate);
   const data = buffer.getChannelData(0);
   const rng = createSeededRng(kind.length * 7919 + 42);
+  const fadeSamples = Math.min(Math.floor(sampleRate * 0.005), Math.floor(length / 4));
 
   for (let i = 0; i < length; i++) {
     const t = i / sampleRate;
@@ -95,110 +98,175 @@ export function createProceduralBuffer(
 
     switch (kind) {
       case 'bass-vocal-mix': {
-        // Muddy low-mid bass around 110–160 Hz layered with a thinner vocal melody
-        const bassNote = t < 1.0 ? 82.4 : 110;
+        // 4-bar warm bassline (100–250 Hz low-mid energy) under an expressive vocal melody
+        const bar = Math.floor(t / 2.0) % 4;
+        const beatInBar = t % 2.0;
+        const bassRoots = [82.41, 65.41, 73.42, 98.0];
+        const bassFreq = bassRoots[bar];
+        const bassEnv = 0.72 + 0.28 * Math.exp(-(beatInBar % 0.5) * 6);
         const bass =
-          0.42 * Math.sin(2 * Math.PI * bassNote * t) +
-          0.26 * Math.sin(2 * Math.PI * bassNote * 2 * t) +
-          0.12 * Math.sin(2 * Math.PI * 150 * t);
-        const vocalNote = t < 0.65 ? 330 : t < 1.3 ? 392 : 440;
-        const vocalEnv = 0.5 + 0.5 * Math.sin(2 * Math.PI * 1.5 * t);
-        sample = bass * 0.72 + formantTone(t, vocalNote) * 0.34 * vocalEnv;
+          (0.45 * Math.sin(2 * Math.PI * bassFreq * t) +
+            0.28 * Math.sin(2 * Math.PI * bassFreq * 2 * t) +
+            0.14 * Math.sin(2 * Math.PI * bassFreq * 3 * t)) *
+          bassEnv;
+        const vocalNotes = [329.63, 392.0, 440.0, 392.0, 349.23, 329.63, 293.66, 329.63];
+        const vStep = Math.floor(t / 1.0) % vocalNotes.length;
+        const vLocal = t % 1.0;
+        const vEnv = Math.sin(Math.PI * Math.min(1, vLocal / 0.92)) * (vLocal < 0.92 ? 1 : 0.12);
+        sample = bass * 0.62 + formantTone(t, vocalNotes[vStep]) * 0.4 * vEnv;
         break;
       }
       case 'dynamic-vocal': {
-        // Whisper phrase (quiet) followed by a louder belted phrase
-        const loud = t >= 1.15 && t < 1.95;
-        const env = loud
-          ? 0.92 * Math.sin(Math.PI * ((t - 1.15) / 0.8))
-          : 0.16 * (0.65 + 0.35 * Math.sin(2 * Math.PI * 2.5 * t));
-        const freq = loud ? 392 : 293.66;
-        sample = formantTone(t, freq) * env + noise * 0.015;
+        // Bars 1–2 soft/intimate (~0.16), bars 3–4 louder/belted (~0.9) for compression GR contrast
+        const bar = Math.floor(t / 2.0) % 4;
+        const loud = bar >= 2;
+        const notes = [261.63, 293.66, 329.63, 293.66, 392.0, 440.0, 493.88, 392.0];
+        const step = Math.floor(t / 1.0) % notes.length;
+        const localT = t % 1.0;
+        const phraseEnv = Math.sin(Math.PI * Math.min(1, localT / 0.9)) * (localT < 0.9 ? 1 : 0.18);
+        const level = loud ? 0.88 : 0.18;
+        sample = formantTone(t, notes[step]) * level * phraseEnv + noise * 0.008;
         break;
       }
       case 'dry-vocal': {
-        const step = Math.floor(t / 0.45);
-        const localT = t - step * 0.45;
-        const notes = [261.63, 329.63, 392.0, 349.23];
-        const env = localT < 0.28 ? Math.sin(Math.PI * (localT / 0.28)) : 0;
-        sample = formantTone(t, notes[step % notes.length]) * env * 0.82;
+        // 4-bar articulated dry sung melody with short natural breaths between phrases
+        const notes = [
+          261.63, 329.63, 392.0, 349.23, 329.63, 293.66, 261.63, 293.66,
+          329.63, 392.0, 440.0, 392.0, 349.23, 329.63, 293.66, 261.63,
+        ];
+        const step = Math.floor(t / 0.5) % notes.length;
+        const localT = t % 0.5;
+        const env = localT < 0.42 ? Math.sin(Math.PI * (localT / 0.42)) : 0.04;
+        sample = formantTone(t, notes[step]) * env * 0.78;
         break;
       }
       case 'rhythmic-groove': {
-        // Syncopated 120 BPM pluck pattern (beat = 0.5s) leaving space for echoes
+        // Exact 120 BPM (0.5 s beat) 4-bar syncopated pluck + light kit with pockets for 250 ms echoes
+        const beatIndex = Math.floor(t / 0.5) % 16;
         const beatT = t % 0.5;
-        const notes = [220, 261.63, 329.63, 293.66];
-        const note = notes[Math.floor(t / 0.5) % notes.length];
-        sample = pluckedString(beatT, note, 11) * 0.9;
+        const chordNotes = [
+          220.0, 261.63, 329.63, 261.63, 196.0, 246.94, 293.66, 246.94,
+          174.61, 220.0, 261.63, 220.0, 196.0, 246.94, 329.63, 293.66,
+        ];
+        const pluck = pluckedString(beatT, chordNotes[beatIndex], 9.5) * 0.72;
+        const kick = beatIndex % 2 === 0 ? drumHit(beatT, 130, 50, 14, 0.08, noise) * 0.42 : 0;
+        const hat = drumHit(beatT % 0.25, 340, 180, 38, 0.92, noise) * 0.14;
+        sample = pluck + kick + hat;
         break;
       }
       case 'mono-guitar': {
-        const notes = [196, 246.94, 293.66, 392];
-        const step = Math.floor(t / 0.5);
-        const localT = t - step * 0.5;
-        sample =
-          pluckedString(localT, notes[step % notes.length], 4.2) +
-          pluckedString(localT, notes[step % notes.length] * 1.498, 4.8) * 0.35;
+        // 4-bar clean electric-guitar-style arpeggio progression (G - Em - C - D)
+        const progressions: readonly (readonly number[])[] = [
+          [196.0, 246.94, 293.66, 392.0],
+          [164.81, 196.0, 246.94, 329.63],
+          [130.81, 196.0, 261.63, 329.63],
+          [146.83, 220.0, 293.66, 369.99],
+        ];
+        const bar = Math.floor(t / 2.0) % 4;
+        const barT = t % 2.0;
+        const step = Math.floor(barT / 0.25) % 8;
+        const chord = progressions[bar];
+        const note = chord[step % chord.length];
+        const localT = barT % 0.25;
+        const sustain = pluckedString(barT % 1.0, chord[0], 2.2) * 0.35;
+        const arp = pluckedString(localT, note, 4.4) * 0.62;
+        sample = arp + sustain;
         break;
       }
       case 'thin-synth-bass': {
-        const notes = [73.42, 73.42, 98, 82.41];
-        const step = Math.floor(t / 0.5);
-        const localT = t - step * 0.5;
-        const env = Math.exp(-localT * 4.5) * Math.min(1, localT / 0.005);
-        sample = (Math.sin(2 * Math.PI * notes[step % notes.length] * t) + 0.12 * Math.sin(4 * Math.PI * notes[step % notes.length] * t)) * env * 0.72;
+        // 4-bar fundamental-heavy synth bassline (D - F - G - A) ideal for harmonic saturation
+        const pattern = [
+          73.42, 73.42, 87.31, 73.42, 87.31, 87.31, 98.0, 87.31,
+          98.0, 98.0, 110.0, 98.0, 110.0, 98.0, 87.31, 73.42,
+        ];
+        const step = Math.floor(t / 0.5) % pattern.length;
+        const localT = t % 0.5;
+        const f = pattern[step];
+        const env = Math.exp(-localT * 3.8) * Math.min(1, localT / 0.006);
+        sample = (Math.sin(2 * Math.PI * f * t) + 0.14 * Math.sin(4 * Math.PI * f * t)) * env * 0.78;
         break;
       }
       case 'drum-fill': {
-        const step = Math.floor(t / 0.25);
-        const localT = t - step * 0.25;
-        if (step % 4 === 0) {
-          sample = drumHit(localT, 140, 52, 10, 0.08, noise) * 0.9;
-        } else if (step % 4 === 2) {
-          sample = drumHit(localT, 220, 120, 16, 0.65, noise) * 0.85;
+        // 4-bar full acoustic kit groove building into a tom/snare/crash fill in bar 4
+        const step = Math.floor(t / 0.25) % 32;
+        const localT = t % 0.25;
+        if (step >= 24) {
+          // Bar 4 fill: high/mid/low toms + snare roll + crash accent
+          const fillFreqs = [220, 210, 185, 165, 145, 130, 110, 98];
+          const f = fillFreqs[step - 24];
+          const tom = drumHit(localT, f * 1.45, f * 0.72, 11, 0.28, noise) * 0.75;
+          const snare = step % 2 === 1 ? drumHit(localT, 240, 130, 16, 0.7, noise) * 0.45 : 0;
+          const crash = step === 28 ? drumHit(t - 7.0, 520, 200, 3.2, 0.88, noise) * 0.55 : 0;
+          sample = tom + snare + crash;
         } else {
-          sample = drumHit(localT, 180, 90, 22, 0.78, noise) * 0.58;
+          const isKick = step % 4 === 0 || (step % 8 === 6);
+          const isSnare = step % 4 === 2;
+          const kick = isKick ? drumHit(localT, 145, 50, 10, 0.08, noise) * 0.8 : 0;
+          const snare = isSnare ? drumHit(localT, 230, 125, 15, 0.68, noise) * 0.72 : 0;
+          const hat = drumHit(localT % 0.125, 360, 210, 34, 0.92, noise) * 0.24;
+          sample = kick + snare + hat;
         }
         break;
       }
       case 'noisy-guitar': {
-        // Two electric guitar chords separated by audible 60/120 Hz hum + hiss (~-33 dBFS RMS)
+        // 4 clean electric-guitar chords separated by pauses with steady 60/120 Hz amp hum (~-30 dBFS RMS)
         const hum =
-          0.028 * Math.sin(2 * Math.PI * 60 * t) +
-          0.015 * Math.sin(2 * Math.PI * 120 * t) +
-          0.01 * noise;
+          0.036 * Math.sin(2 * Math.PI * 60 * t) +
+          0.02 * Math.sin(2 * Math.PI * 120 * t) +
+          0.012 * noise;
+        const chords: readonly { start: number; end: number; freqs: readonly number[] }[] = [
+          { start: 0.0, end: 1.05, freqs: [164.81, 246.94, 329.63] },
+          { start: 2.0, end: 3.05, freqs: [196.0, 293.66, 392.0] },
+          { start: 4.0, end: 5.05, freqs: [146.83, 220.0, 293.66] },
+          { start: 6.0, end: 7.05, freqs: [130.81, 196.0, 261.63] },
+        ];
         let chord = 0;
-        if (t >= 0.1 && t < 0.95) {
-          const lt = t - 0.1;
-          chord =
-            (pluckedString(lt, 164.81, 3.2) +
-              pluckedString(lt, 246.94, 3.5) +
-              pluckedString(lt, 329.63, 3.8)) *
-            0.65;
-        } else if (t >= 1.3 && t < 2.15) {
-          const lt = t - 1.3;
-          chord =
-            (pluckedString(lt, 196.0, 3.2) +
-              pluckedString(lt, 293.66, 3.5) +
-              pluckedString(lt, 392.0, 3.8)) *
-            0.65;
+        for (const c of chords) {
+          if (t >= c.start && t < c.end) {
+            const lt = t - c.start;
+            chord =
+              (pluckedString(lt, c.freqs[0], 2.8) +
+                pluckedString(lt, c.freqs[1], 3.1) +
+                pluckedString(lt, c.freqs[2], 3.4)) *
+              0.62;
+            break;
+          }
         }
         sample = chord + hum;
         break;
       }
       case 'master-mix': {
-        // Steady groove plus one sudden loud drum crash peak for Limiter testing
-        const beatT = t % 0.6;
-        const bass = 0.28 * Math.sin(2 * Math.PI * 65.41 * t) * Math.exp(-beatT * 4);
-        const kick = drumHit(beatT, 130, 48, 12, 0.1, noise) * 0.42;
-        const crash = t >= 1.2 ? drumHit(t - 1.2, 420, 160, 3.8, 0.72, noise) * 0.78 : 0;
-        const pad = 0.14 * formantTone(t, 261.63);
-        sample = bass + kick + crash + pad;
+        // 4-bar full mix (bass + drums + chord pad + accented crash peaks for brick-wall limiting)
+        const bar = Math.floor(t / 2.0) % 4;
+        const beatT = t % 0.5;
+        const step = Math.floor(t / 0.5) % 16;
+        const bassNotes = [65.41, 82.41, 73.42, 98.0];
+        const bass = 0.28 * Math.sin(2 * Math.PI * bassNotes[bar] * t) * Math.exp(-beatT * 3.5);
+        const kick = step % 2 === 0 ? drumHit(beatT, 135, 48, 12, 0.1, noise) * 0.42 : 0;
+        const snare = step % 4 === 2 ? drumHit(beatT, 220, 120, 15, 0.68, noise) * 0.36 : 0;
+        const crash =
+          step === 0 || step === 8
+            ? drumHit(t % 4.0, 480, 175, 3.6, 0.78, noise) * 0.65
+            : 0;
+        const pad =
+          (0.11 * formantTone(t, 261.63) + 0.09 * formantTone(t, 329.63) + 0.08 * formantTone(t, 392.0)) *
+          0.9;
+        sample = bass + kick + snare + crash + pad;
         break;
       }
     }
 
-    data[i] = clampSample(sample);
+    let edgeGain = 1;
+    if (fadeSamples > 0) {
+      if (i < fadeSamples) {
+        edgeGain = 0.5 - 0.5 * Math.cos((Math.PI * i) / fadeSamples);
+      } else if (i >= length - fadeSamples) {
+        const dist = length - 1 - i;
+        edgeGain = 0.5 - 0.5 * Math.cos((Math.PI * dist) / fadeSamples);
+      }
+    }
+
+    data[i] = clampSample(sample * edgeGain);
   }
 
   return buffer;
@@ -295,30 +363,42 @@ export interface DetunedVoiceSource {
   setFormantShift(multiplier: number, time: number): void;
 }
 
-const BASE_FORMANTS_HZ = [730, 1090] as const;
+const BASE_FORMANTS_HZ = [580, 1080, 2450] as const;
+const FORMANT_QS = [3.5, 4.0, 5.0] as const;
+const FORMANT_GAINS = [0.7, 0.45, 0.22] as const;
 
 export function createDetunedVoiceSource(ctx: AudioContextLike): DetunedVoiceSource {
   const osc: OscillatorNodeLike = ctx.createOscillator();
   osc.type = 'sawtooth';
   osc.frequency.setValueAtTime(220, ctx.currentTime);
 
-  const formant1: BiquadFilterNodeLike = ctx.createBiquadFilter();
-  formant1.type = 'bandpass';
-  formant1.frequency.setValueAtTime(BASE_FORMANTS_HZ[0], ctx.currentTime);
-  formant1.Q.setValueAtTime(4.5, ctx.currentTime);
+  const warmthFilter: BiquadFilterNodeLike = ctx.createBiquadFilter();
+  warmthFilter.type = 'lowpass';
+  warmthFilter.frequency.setValueAtTime(3200, ctx.currentTime);
+  warmthFilter.Q.setValueAtTime(0.7, ctx.currentTime);
 
-  const formant2: BiquadFilterNodeLike = ctx.createBiquadFilter();
-  formant2.type = 'bandpass';
-  formant2.frequency.setValueAtTime(BASE_FORMANTS_HZ[1], ctx.currentTime);
-  formant2.Q.setValueAtTime(5.0, ctx.currentTime);
+  const formants: BiquadFilterNodeLike[] = [];
+  const formantGains: GainNodeLike[] = [];
+
+  for (let i = 0; i < BASE_FORMANTS_HZ.length; i++) {
+    const bp = ctx.createBiquadFilter();
+    bp.type = 'bandpass';
+    bp.frequency.setValueAtTime(BASE_FORMANTS_HZ[i], ctx.currentTime);
+    bp.Q.setValueAtTime(FORMANT_QS[i], ctx.currentTime);
+
+    const g = ctx.createGain();
+    g.gain.value = FORMANT_GAINS[i];
+
+    osc.connect(bp);
+    bp.connect(g);
+    g.connect(warmthFilter);
+    formants.push(bp);
+    formantGains.push(g);
+  }
 
   const output: GainNodeLike = ctx.createGain();
   output.gain.value = 0.65;
-
-  osc.connect(formant1);
-  osc.connect(formant2);
-  formant1.connect(output);
-  formant2.connect(output);
+  warmthFilter.connect(output);
 
   let started = false;
   let stopped = false;
@@ -341,8 +421,11 @@ export function createDetunedVoiceSource(ctx: AudioContextLike): DetunedVoiceSou
         }
       }
       osc.disconnect();
-      formant1.disconnect();
-      formant2.disconnect();
+      for (let i = 0; i < formants.length; i++) {
+        formants[i].disconnect();
+        formantGains[i].disconnect();
+      }
+      warmthFilter.disconnect();
       output.disconnect();
     },
     setTargetPitchHz(hz: number, slewSeconds: number, time: number) {
@@ -355,8 +438,9 @@ export function createDetunedVoiceSource(ctx: AudioContextLike): DetunedVoiceSou
     },
     setFormantShift(multiplier: number, time: number) {
       const safeMult = Math.max(0.6, Math.min(1.6, multiplier));
-      formant1.frequency.setTargetAtTime(BASE_FORMANTS_HZ[0] * safeMult, time, 0.02);
-      formant2.frequency.setTargetAtTime(BASE_FORMANTS_HZ[1] * safeMult, time, 0.02);
+      for (let i = 0; i < formants.length; i++) {
+        formants[i].frequency.setTargetAtTime(BASE_FORMANTS_HZ[i] * safeMult, time, 0.02);
+      }
     },
   };
 }
