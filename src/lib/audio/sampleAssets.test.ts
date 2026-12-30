@@ -2,7 +2,7 @@
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { ALLOWED_AUDIO_LICENSES, AUDIO_CREDITS } from './audioCredits';
+import { ALLOWED_AUDIO_LICENSES, AUDIO_CREDITS, CC_BY_4_DEED_URL } from './audioCredits';
 import { parseOggVorbisDurationSeconds } from './oggDuration';
 import { AUDIO_SOURCE_CATALOG } from './sampleLoader';
 
@@ -13,7 +13,7 @@ const MIN_DURATION_SECONDS = 7.5;
 const MAX_DURATION_SECONDS = 20.0;
 
 describe('bundled Audio Sources and provenance registry', () => {
-  it('bundles valid 7.5–20 s Ogg Vorbis clips for every catalog slot under the 5 MB budget', () => {
+  it('bundles valid 7.5–20 s Ogg Vorbis Audio Sources for every catalog slot under the 5 MB budget', () => {
     let totalBytes = 0;
 
     for (const item of AUDIO_SOURCE_CATALOG) {
@@ -63,13 +63,31 @@ describe('bundled Audio Sources and provenance registry', () => {
     for (const item of AUDIO_SOURCE_CATALOG) {
       const row = rows.find((cells) => cells[0] === `\`${item.id}\``);
       expect(row, `AUDIO_LICENSES.md missing table row for ${item.id}`).toBeDefined();
-      const [, fileCell, , sourceUrlCell, authorCell, licenseCell, attributionCell, bpmCell, statusCell] = row!;
+      const [
+        ,
+        fileCell,
+        defaultWidgetCell,
+        sourceUrlCell,
+        authorCell,
+        licenseCell,
+        attributionCell,
+        bpmCell,
+        statusCell,
+      ] = row!;
 
       const credit = AUDIO_CREDITS.find((entry) => entry.id === item.id);
       expect(credit, `AUDIO_CREDITS missing entry for ${item.id}`).toBeDefined();
 
+      const parsedUrls = sourceUrlCell
+        .split(/\s*;\s*/)
+        .map((u) => u.trim())
+        .filter(Boolean);
+      expect(parsedUrls.length, `${item.id} needs at least one source URL`).toBeGreaterThanOrEqual(1);
+      for (const u of parsedUrls) {
+        expect(u).toMatch(/^https:\/\//);
+      }
+
       expect(fileCell).toBe(`\`public/audio/samples/${item.id}.ogg\``);
-      expect(sourceUrlCell).toMatch(/^https:\/\//);
       expect(authorCell.length).toBeGreaterThan(0);
       expect(ALLOWED_AUDIO_LICENSES).toContain(licenseCell);
       expect(statusCell).toBe('Verified');
@@ -77,17 +95,24 @@ describe('bundled Audio Sources and provenance registry', () => {
       if (licenseCell === 'CC-BY 4.0') {
         expect(attributionCell.length, `${item.id} CC-BY 4.0 requires attribution`).toBeGreaterThan(0);
         expect(attributionCell.toLowerCase(), `${item.id} CC-BY 4.0 attribution cannot be "none"`).not.toBe('none');
+        expect(credit!.attribution).toBe(attributionCell);
+        expect(credit!.licenseUrl).toBe(CC_BY_4_DEED_URL);
+      } else {
+        expect(attributionCell).toBe('none');
+        expect(credit!.attribution).toBeNull();
+        expect(credit!.licenseUrl).toBeNull();
       }
 
       if (item.id === 'rhythmic-groove') {
         expect(bpmCell).toBe('120');
       }
 
+      expect(credit!.label).toBe(item.label);
       expect(credit!.file).toBe(`public/audio/samples/${item.id}.ogg`);
+      expect(credit!.defaultWidget).toBe(defaultWidgetCell);
       expect(credit!.author).toBe(authorCell);
       expect(credit!.license).toBe(licenseCell);
-      expect(credit!.attribution).toBe(attributionCell);
-      expect(credit!.sourceUrl).toBe(sourceUrlCell);
+      expect(credit!.sourceUrls).toEqual(parsedUrls);
     }
   });
 });

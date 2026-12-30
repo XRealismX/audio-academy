@@ -1,6 +1,8 @@
 import type { ProceduralSourceKind } from './proceduralSources';
 
-export type AudioLicenseKind = 'CC0 1.0 Universal' | 'Public Domain' | 'CC-BY 4.0';
+export type PublicDomainLicenseKind = 'CC0 1.0 Universal' | 'Public Domain';
+export type AttributionLicenseKind = 'CC-BY 4.0';
+export type AudioLicenseKind = PublicDomainLicenseKind | AttributionLicenseKind;
 
 export const ALLOWED_AUDIO_LICENSES: readonly AudioLicenseKind[] = [
   'CC0 1.0 Universal',
@@ -8,18 +10,28 @@ export const ALLOWED_AUDIO_LICENSES: readonly AudioLicenseKind[] = [
   'CC-BY 4.0',
 ];
 
-export interface AudioCreditEntry {
+export const CC_BY_4_DEED_URL = 'https://creativecommons.org/licenses/by/4.0/';
+
+interface BaseAudioCreditEntry {
   readonly id: ProceduralSourceKind;
   readonly label: string;
   readonly file: string;
   readonly defaultWidget: string;
   readonly author: string;
-  readonly license: AudioLicenseKind;
-  /** `'none'` for CC0/Public Domain, or a non-empty credit string for CC-BY 4.0. */
-  readonly attribution: string;
-  readonly sourceUrl: string;
-  readonly bpm?: number;
+  readonly sourceUrls: readonly string[];
 }
+
+export type AudioCreditEntry =
+  | (BaseAudioCreditEntry & {
+      readonly license: PublicDomainLicenseKind;
+      readonly attribution: null;
+      readonly licenseUrl: null;
+    })
+  | (BaseAudioCreditEntry & {
+      readonly license: AttributionLicenseKind;
+      readonly attribution: string;
+      readonly licenseUrl: string;
+    });
 
 export const AUDIO_CREDITS: readonly AudioCreditEntry[] = [
   {
@@ -29,9 +41,13 @@ export const AUDIO_CREDITS: readonly AudioCreditEntry[] = [
     defaultWidget: 'EQ',
     author: 'Houstonbassdemo & Cary Bass-Deschenes (Wikimedia Commons)',
     license: 'CC-BY 4.0',
+    licenseUrl: CC_BY_4_DEED_URL,
     attribution:
-      'Electric bass by Houstonbassdemo & vocals by Cary Bass-Deschenes (CC-BY 4.0, Wikimedia Commons)',
-    sourceUrl: 'https://commons.wikimedia.org/wiki/File:Bass_played_with_a_pick.ogg',
+      'Electric bass by Houstonbassdemo & vocals by Cary Bass-Deschenes (CC-BY 4.0, Wikimedia Commons; edited and mixed)',
+    sourceUrls: [
+      'https://commons.wikimedia.org/wiki/File:Bass_played_with_a_pick.ogg',
+      'https://commons.wikimedia.org/wiki/File:Singin%27_in_the_Rain.mp3',
+    ],
   },
   {
     id: 'dynamic-vocal',
@@ -40,8 +56,10 @@ export const AUDIO_CREDITS: readonly AudioCreditEntry[] = [
     defaultWidget: 'Compression',
     author: 'Cary Bass-Deschenes (Wikimedia Commons)',
     license: 'CC-BY 4.0',
-    attribution: 'Vocals by Cary Bass-Deschenes (CC-BY 4.0, Wikimedia Commons)',
-    sourceUrl: 'https://commons.wikimedia.org/wiki/File:Singin%27_in_the_Rain.mp3',
+    licenseUrl: CC_BY_4_DEED_URL,
+    attribution:
+      'Vocals by Cary Bass-Deschenes (CC-BY 4.0, Wikimedia Commons; excerpted and level-contoured)',
+    sourceUrls: ['https://commons.wikimedia.org/wiki/File:Singin%27_in_the_Rain.mp3'],
   },
   {
     id: 'dry-vocal',
@@ -50,8 +68,9 @@ export const AUDIO_CREDITS: readonly AudioCreditEntry[] = [
     defaultWidget: 'Reverb',
     author: 'Cary Bass-Deschenes (Wikimedia Commons)',
     license: 'CC-BY 4.0',
-    attribution: 'Vocals by Cary Bass-Deschenes (CC-BY 4.0, Wikimedia Commons)',
-    sourceUrl: 'https://commons.wikimedia.org/wiki/File:Singin%27_in_the_Rain.mp3',
+    licenseUrl: CC_BY_4_DEED_URL,
+    attribution: 'Vocals by Cary Bass-Deschenes (CC-BY 4.0, Wikimedia Commons; excerpted)',
+    sourceUrls: ['https://commons.wikimedia.org/wiki/File:Singin%27_in_the_Rain.mp3'],
   },
   {
     id: 'rhythmic-groove',
@@ -60,10 +79,10 @@ export const AUDIO_CREDITS: readonly AudioCreditEntry[] = [
     defaultWidget: 'Delay',
     author: 'Maqsudjonpolatov (Nullsample Multitrack)',
     license: 'CC-BY 4.0',
+    licenseUrl: CC_BY_4_DEED_URL,
     attribution:
-      'Nullsample Multitrack stems (NULL-0001) by Maqsudjonpolatov (CC-BY 4.0, time-stretched to 120 BPM)',
-    sourceUrl: 'https://huggingface.co/datasets/Maqsudjonpolatov/nullsample-multitrack',
-    bpm: 120,
+      'Nullsample Multitrack stems (NULL-0001) by Maqsudjonpolatov (CC-BY 4.0; time-stretched to 120 BPM)',
+    sourceUrls: ['https://huggingface.co/datasets/Maqsudjonpolatov/nullsample-multitrack'],
   },
   {
     id: 'mono-guitar',
@@ -72,8 +91,9 @@ export const AUDIO_CREDITS: readonly AudioCreditEntry[] = [
     defaultWidget: 'Chorus',
     author: 'Julian-br (GuitarJam)',
     license: 'CC0 1.0 Universal',
-    attribution: 'none',
-    sourceUrl: 'https://huggingface.co/datasets/Julian-br/GuitarJam',
+    licenseUrl: null,
+    attribution: null,
+    sourceUrls: ['https://huggingface.co/datasets/Julian-br/GuitarJam'],
   },
   {
     id: 'thin-synth-bass',
@@ -82,8 +102,10 @@ export const AUDIO_CREDITS: readonly AudioCreditEntry[] = [
     defaultWidget: 'Saturation',
     author: 'Maqsudjonpolatov (Nullsample Multitrack)',
     license: 'CC-BY 4.0',
-    attribution: 'Nullsample Multitrack 808 bass stem (SINE-WAVE7) by Maqsudjonpolatov (CC-BY 4.0)',
-    sourceUrl: 'https://huggingface.co/datasets/Maqsudjonpolatov/nullsample-multitrack',
+    licenseUrl: CC_BY_4_DEED_URL,
+    attribution:
+      'Nullsample Multitrack 808 bass stem (SINE-WAVE7) by Maqsudjonpolatov (CC-BY 4.0; excerpted and low-passed)',
+    sourceUrls: ['https://huggingface.co/datasets/Maqsudjonpolatov/nullsample-multitrack'],
   },
   {
     id: 'drum-fill',
@@ -92,8 +114,9 @@ export const AUDIO_CREDITS: readonly AudioCreditEntry[] = [
     defaultWidget: 'Flanger',
     author: 'imakepitart (Wikimedia Commons)',
     license: 'Public Domain',
-    attribution: 'none',
-    sourceUrl: 'https://commons.wikimedia.org/wiki/File:Drums.ogg',
+    licenseUrl: null,
+    attribution: null,
+    sourceUrls: ['https://commons.wikimedia.org/wiki/File:Drums.ogg'],
   },
   {
     id: 'noisy-guitar',
@@ -102,8 +125,9 @@ export const AUDIO_CREDITS: readonly AudioCreditEntry[] = [
     defaultWidget: 'Noise Gate',
     author: 'Julian-br (GuitarJam)',
     license: 'CC0 1.0 Universal',
-    attribution: 'none',
-    sourceUrl: 'https://huggingface.co/datasets/Julian-br/GuitarJam',
+    licenseUrl: null,
+    attribution: null,
+    sourceUrls: ['https://huggingface.co/datasets/Julian-br/GuitarJam'],
   },
   {
     id: 'master-mix',
@@ -112,8 +136,10 @@ export const AUDIO_CREDITS: readonly AudioCreditEntry[] = [
     defaultWidget: 'Limiter',
     author: 'Silver Wings, United States Air Force Band',
     license: 'Public Domain',
-    attribution: 'none',
-    sourceUrl:
+    licenseUrl: null,
+    attribution: null,
+    sourceUrls: [
       'https://commons.wikimedia.org/wiki/File:Dance_the_Night_Away_-_Silver_Wings_-_United_States_Air_Force_Band.mp3',
+    ],
   },
 ];

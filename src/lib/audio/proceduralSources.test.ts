@@ -21,13 +21,14 @@ const ALL_SOURCE_KINDS: readonly ProceduralSourceKind[] = [
 ];
 
 describe('proceduralSources', () => {
-  it('generates deterministic, bounded, non-silent buffers for every effect source kind', async () => {
-    const rigA = createFakeAudioRig();
-    const rigB = createFakeAudioRig();
-    const ctxA = await rigA.audioService.acquireContext();
-    const ctxB = await rigB.audioService.acquireContext();
+  it.each(ALL_SOURCE_KINDS)(
+    'generates a deterministic, bounded, non-silent 8 s buffer for %s',
+    async (kind) => {
+      const rigA = createFakeAudioRig();
+      const rigB = createFakeAudioRig();
+      const ctxA = await rigA.audioService.acquireContext();
+      const ctxB = await rigB.audioService.acquireContext();
 
-    for (const kind of ALL_SOURCE_KINDS) {
       const bufA = createProceduralBuffer(ctxA, kind);
       const bufB = createProceduralBuffer(ctxB, kind);
 
@@ -64,8 +65,8 @@ describe('proceduralSources', () => {
       const tailRms = Math.sqrt(tailSumSq / edgeWindow);
       expect(headRms, `${kind} head should not be dead silence`).toBeGreaterThan(0.01);
       expect(tailRms, `${kind} tail should not be dead silence`).toBeGreaterThan(0.01);
-    }
-  });
+    },
+  );
 
   it('creates a looping buffer source that starts and stops cleanly', async () => {
     const rig = createFakeAudioRig();

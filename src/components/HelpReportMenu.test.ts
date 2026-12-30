@@ -77,9 +77,22 @@ describe('HelpReportMenu', () => {
       expect(dialog).toHaveTextContent(entry.license);
     }
 
-    const firstSourceButton = screen.getAllByRole('button', { name: /view source/i })[0];
-    await fireEvent.click(firstSourceButton);
-    expect(onOpenUrl).toHaveBeenCalledWith(AUDIO_CREDITS[0].sourceUrl);
+    const escapedLabel = AUDIO_CREDITS[0].label.replace('+', '\\+');
+    const source1Button = screen.getByRole('button', {
+      name: new RegExp(`view source 1 for ${escapedLabel}`, 'i'),
+    });
+    const source2Button = screen.getByRole('button', {
+      name: new RegExp(`view source 2 for ${escapedLabel}`, 'i'),
+    });
+    expect(source2Button).toBeInTheDocument();
+    await fireEvent.click(source1Button);
+    expect(onOpenUrl).toHaveBeenCalledWith(AUDIO_CREDITS[0].sourceUrls[0]);
+
+    const licenseButton = screen.getByRole('button', {
+      name: new RegExp(`view CC-BY 4\\.0 license deed for ${escapedLabel}`, 'i'),
+    });
+    await fireEvent.click(licenseButton);
+    expect(onOpenUrl).toHaveBeenCalledWith(AUDIO_CREDITS[0].licenseUrl);
 
     await fireEvent.keyDown(window, { key: 'Escape' });
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
