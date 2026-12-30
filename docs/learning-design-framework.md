@@ -79,4 +79,4 @@ Write in plain, conversational sentences. Prefer commas, colons, periods, or sho
 - [ ] Every **Knowledge Check** and **Applied Challenge** provides specific misconception-aware feedback (no bare "wrong" text).
 - [ ] Fresh scenarios test **transfer** and prompt brief self-monitoring (**reflection**).
 - [ ] Prose stays DAW-agnostic, avoids heavy em-dash chains, and matches [`GLOSSARY.md`](../GLOSSARY.md) vocabulary.
-- [ ] Content complies with [`docs/adr/0001-web-audio-api-only.md`](adr/0001-web-audio-api-only.md), [`docs/adr/0003-content-as-typed-typescript.md`](adr/0003-content-as-typed-typescript.md), and [`docs/adr/0005-hybrid-cc0-samples-and-synthesis.md`](adr/0005-hybrid-cc0-samples-and-synthesis.md).
+- [ ] Content complies with [`docs/adr/0001-web-audio-api-only.md`](adr/0001-web-audio-api-only.md), [`docs/adr/0003-content-as-typed-typescript.md`](adr/0003-content-as-typed-typescript.md), and [`docs/adr/0006-licensed-samples-and-synthesis.md`](adr/0006-licensed-samples-and-synthesis.md).
