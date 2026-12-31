@@ -22,6 +22,10 @@ _Avoid_: step, page, topic
 A playable interactive component driven by the **Web Audio API** (e.g. an oscillator with a frequency slider) that demonstrates a concept inside a **Lesson**.
 _Avoid_: exercise, demo, activity
 
+**Audio Source**:
+A looping audio signal (either a bundled real-world recording or a synthesized fallback) fed into an interactive **Widget** so the **Learner** can hear an effect in context.
+_Avoid_: track, sound, audio clip
+
 **Knowledge Check**:
 A short interactive verification prompt (multiple choice, ordering, matching, true/false with correction, scenario diagnosis, or exact/numeric fill-in-the-blank) with misconception-specific feedback confirming a **Lesson**'s concept was understood.
 _Avoid_: quiz, test, question

@@ -1,5 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/svelte';
 import { describe, expect, it, vi } from 'vitest';
+import { AUDIO_CREDITS } from '../lib/audio/audioCredits';
 import HelpReportMenu from './HelpReportMenu.svelte';
 
 describe('HelpReportMenu', () => {
@@ -56,5 +57,45 @@ describe('HelpReportMenu', () => {
     await fireEvent.pointerDown(document.body);
     expect(screen.queryByRole('menu')).not.toBeInTheDocument();
     expect(trigger).toHaveAttribute('aria-expanded', 'false');
+  });
+
+  it('opens an accessible Audio Credits modal listing every credit entry and restores focus on close', async () => {
+    const onOpenUrl = vi.fn().mockResolvedValue(undefined);
+    render(HelpReportMenu, { props: { version: '0.1.0', onOpenUrl } });
+    const trigger = screen.getByRole('button', { name: /help \/ report/i });
+
+    await fireEvent.click(trigger);
+    const creditsItem = screen.getByRole('menuitem', { name: /audio credits/i });
+    await fireEvent.click(creditsItem);
+
+    expect(screen.queryByRole('menu')).not.toBeInTheDocument();
+    const dialog = screen.getByRole('dialog', { name: /audio credits/i });
+    expect(dialog).toHaveAttribute('aria-modal', 'true');
+
+    for (const entry of AUDIO_CREDITS) {
+      expect(dialog).toHaveTextContent(entry.label);
+      expect(dialog).toHaveTextContent(entry.license);
+    }
+
+    const escapedLabel = AUDIO_CREDITS[0].label.replace('+', '\\+');
+    const source1Button = screen.getByRole('button', {
+      name: new RegExp(`view source 1 for ${escapedLabel}`, 'i'),
+    });
+    const source2Button = screen.getByRole('button', {
+      name: new RegExp(`view source 2 for ${escapedLabel}`, 'i'),
+    });
+    expect(source2Button).toBeInTheDocument();
+    await fireEvent.click(source1Button);
+    expect(onOpenUrl).toHaveBeenCalledWith(AUDIO_CREDITS[0].sourceUrls[0]);
+
+    const licenseButton = screen.getByRole('button', {
+      name: new RegExp(`view CC-BY 4\\.0 license deed for ${escapedLabel}`, 'i'),
+    });
+    await fireEvent.click(licenseButton);
+    expect(onOpenUrl).toHaveBeenCalledWith(AUDIO_CREDITS[0].licenseUrl);
+
+    await fireEvent.keyDown(window, { key: 'Escape' });
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(trigger).toHaveFocus();
   });
 });

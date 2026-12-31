@@ -6,6 +6,7 @@
     openExternalUrl,
     type IssueReportKind,
   } from '../lib/issueReport';
+  import AudioCreditsModal from './AudioCreditsModal.svelte';
 
   interface Props {
     readonly version: string;
@@ -14,6 +15,7 @@
 
   let { version, onOpenUrl = openExternalUrl }: Props = $props();
   let open = $state(false);
+  let creditsOpen = $state(false);
   let containerEl: HTMLDivElement | null = null;
   let triggerEl: HTMLButtonElement | null = null;
   let menuEl = $state<HTMLDivElement | null>(null);
@@ -101,6 +103,16 @@
       console.error('Failed to open issue report URL', err);
     }
   }
+
+  function openCredits(): void {
+    closeMenu(false);
+    creditsOpen = true;
+  }
+
+  function closeCredits(): void {
+    creditsOpen = false;
+    triggerEl?.focus();
+  }
 </script>
 
 <svelte:window onkeydown={handleWindowKeydown} onpointerdown={handleWindowPointerDown} />
@@ -135,6 +147,19 @@
           {option.label}
         </button>
       {/each}
+      <div class="my-1 border-t border-zinc-800" role="separator"></div>
+      <button
+        type="button"
+        role="menuitem"
+        onclick={openCredits}
+        class="flex w-full items-center rounded-md px-2.5 py-2 text-left text-xs font-medium text-zinc-200 transition-colors hover:bg-zinc-800 hover:text-amber-300 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-amber-400"
+      >
+        Audio Credits
+      </button>
     </div>
   {/if}
 </div>
+
+{#if creditsOpen}
+  <AudioCreditsModal onClose={closeCredits} {onOpenUrl} />
+{/if}
